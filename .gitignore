@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets
+.env
+backend/.env
+*.env
+!.env.example
+!backend/.env.example
+
+# Caches & Models
+.cache/
+
+# Local databases & runtime artifacts
+backend/chroma_db/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Backups & Node / Frontend build artifacts
+frontend_backup/
+node_modules/
+frontend/node_modules/
+frontend/dist/

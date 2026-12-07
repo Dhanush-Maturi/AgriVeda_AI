@@ -1,0 +1,1294 @@
+(() => {
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const R = document.documentElement;
+    R.classList.add('js');
+    if (navigator.connection?.saveData || matchMedia('(prefers-reduced-motion:reduce)').matches) {
+        R.classList.add('calm');
+    }
+
+    const E = {};
+    $$('[data-i]').forEach(e => { E[e.dataset.i] = e.textContent; });
+
+    const SB = {
+        disease: [
+            { id: 'paddy', d: 'Mancozeb 2g/L before 11 AM (10d).' },
+            { id: 'tomato', d: 'Prune lower leaves; Chlorothalonil 2g/L.' },
+            { id: 'cotton', d: 'Imidacloprid 0.5ml/L or 5% NSKE.' }
+        ],
+        soil: [
+            { id: 'alluvial', d: 'pH 6.6, 68% hum, 0mm rain. Spray safe.' }
+        ],
+        fert: {
+            crops: {
+                Paddy: { d: 45, m: 20, u1: 35, u2: 20 },
+                Wheat: { d: 50, m: 20, u1: 40, u2: 15 },
+                Tomato: { d: 55, m: 25, u1: 30, u2: 25 }
+            }
+        },
+        scheme: [
+            { id: 'pmkisan', d: '₹6,000/yr in 3 DBT payouts.' },
+            { id: 'pmfby', d: '2% Kharif, 1.5% Rabi cover.' },
+            { id: 'kcc', d: 'Loans ≤₹3L at 4%; ≤₹1.6L free.' }
+        ],
+        know: [
+            { id: 'sowing', d: 'Paddy 2cm, Wheat 4–5cm.' },
+            { id: 'drip', d: 'Straw mulch & drip save water.' }
+        ]
+    };
+
+    const T = {
+        en: {
+            ...E,
+            lang: 'en-IN', sa: 'Active', ss: 'Standby', td: 'Dark Mode', ts: 'Sunlight Mode',
+            ls: 'Listen', sp: 'Playing…', lb: 'Listen Aloud', sb2: 'Stop',
+            vo: 'Verified · ICAR', vf: 'Verified · Offline', bo: 'Live AI + Weather', bf: 'Offline · Saved',
+            do: 'Data: ~6 KB · <80 KB', df: '0 KB · Offline ready', up: 'Upload Leaf',
+            opt_menu: 'Menu Options', nd: 'Dashboard', bkd: 'Dashboard', no: 'Online', nf2: 'Offline',
+            bl: 'Leaf Scan', bs: 'Soil & Weather', bl_dock: 'Leaf', bs_dock: 'Soil & Weather', na: 'About',
+            about_eye: 'ABOUT AGRIVEDA', about_title: 'About AgriVeda',
+            about_desc: 'Offline-first AI farming companion built for Indian farmers in Telugu, Hindi, and English.',
+            nc_btn: 'New Chat', t1n: 'gpt-oss-20b · EN / TE / HI', t2n: 'E5-Small · MultiBERT · ddgs', s4b: '100% Free',
+            netOnSide: 'Online · Live AI', netOffSide: 'Offline · Phone AI',
+            netOnSub: '~6 KB light mode', netOffSub: '0 KB offline ready',
+            pk: {
+                leaf: { q: 'My paddy leaves have brown spots. Spray?', t: 'leaf.jpg · 74 KB', a: SB.disease[0].d },
+                soil: { q: 'Can I spray pesticide today?', t: 'GPS · 24°C · 68%', a: SB.soil[0].d },
+                fert: { q: 'How much urea for paddy at 25 days?', t: 'Paddy · 25d', a: 'Apply 35kg Urea/ac in 2–3cm water.' },
+                scheme: { q: 'Am I eligible for PM-KISAN?', t: 'PM-KISAN', a: SB.scheme[0].d }
+            },
+            views: {
+                voice: { e: 'VOICE ASSISTANT', t: 'Multilingual Voice Assistant', d: 'Speak or type in Telugu, Hindi, or English; listen to answers aloud.' },
+                disease: { e: 'CROP HEALTH', t: 'Crop Disease Detection', d: 'Upload a leaf photo (<80 KB for 2G) or describe symptoms for instant guidance.' },
+                soil: { e: 'FIELD CONDITIONS', t: 'Soil & Weather Intelligence', d: 'Check local rain chance, temperature, soil pH and spray safety before heading out.' },
+                fert: { e: 'NUTRIENT PLANNER', t: 'Fertilizer Selection', d: 'Calculate stage-wise NPK quantities and estimate cost within your farm budget.' },
+                scheme: { e: 'FARMER BENEFITS', t: 'Government Schemes', d: 'Explore PM-KISAN, PMFBY insurance and KCC loan eligibility, deadlines and steps.' },
+                know: { e: 'ICAR LIBRARY', t: 'Agricultural Knowledge Assistant', d: 'Offline-ready sowing depth, spraying rules and water-saving guides.' }
+            }
+        },
+        te: {
+            lang: 'te-IN', opt_menu: 'మెనూ ఆప్షన్లు', nd: 'డ్యాష్‌బోర్డ్', bkd: 'డ్యాష్‌బోర్డ్', no: 'ఆన్‌లైన్', nf2: 'ఆఫ్‌లైన్',
+            netOnSide: 'ఆన్‌లైన్ · లైవ్ AI', netOffSide: 'ఆఫ్‌లైన్ · ఫోన్ AI',
+            netOnSub: '~6 KB లైట్ మోడ్', netOffSub: '0 KB ఆఫ్‌లైన్ సిద్ధం',
+            td: 'డార్క్ మోడ్', ts: 'సన్‌లైట్ మోడ్', nf: 'ఫీచర్లు', nt: 'ట్రై', nh: 'విధానం', nc: 'తెరవండి →',
+            pl: '2G & ఆఫ్‌లైన్', h1: 'తెలివిగా సాగు చేయండి.', h1a: 'AI తో అధిక దిగుబడి.',
+            sb: 'మాట్లాడండి, ఆకు ఫోటో, వాతావరణం చూడండి.', c1: 'వాయిస్ సహాయం తెరవండి', c2: 'ఆకు స్కాన్ చేయండి',
+            nc_btn: 'కొత్త చాట్',
+            p1: 'తెలుగు', p2: '<80 KB', p3: 'ఉచితం', dn: 'మాట్లాడండి, ఆకు ఫోటో అప్‌లోడ్ చేయండి లేదా అంశం ఎంచుకోండి.',
+            kl: 'ఆకు', ks: 'వాతావరణం', kf: 'NPK', kc: 'పథకం', ls: 'వినండి', sp: 'వినిపిస్తోంది…',
+            lb: 'వినండి', sb2: 'ఆపండి', vo: 'ధృవీకరించబడింది · ICAR', vf: 'ధృవీకరించబడింది · ఆఫ్‌లైన్', bo: 'లైవ్ AI + వాతావరణం', bf: 'ఆఫ్‌లైన్ · సేవ్ చేయబడింది',
+            do: 'డేటా: ~6 KB · <80 KB', df: '0 KB · ఆఫ్‌లైన్ సిద్ధం', fe: 'రైతుల కోసం', ft: 'టూల్ తెరవడానికి ఆప్షన్ ఎంచుకోండి',
+            fl: 'కింది ఏదైనా కార్డ్ ఎంచుకోండి — ప్రతిదీ ప్రత్యేక పేజీలో తెరుచుకుంటుంది.',
+            f1t: 'వాయిస్ సహాయం', f1d: '3 భాషల్లో వినండి.', f2t: 'తెగుళ్ల స్కాన్', f2d: 'ఆకుతో మందు.',
+            f3t: 'నేల, వాతావరణం', f3d: 'వర్ష, ఉష్ణోగ్రత చూడండి.', f4t: 'ఎరువుల ఎంపిక', f4d: 'తగిన NPK మోతాదు.',
+            f5t: 'పథకాలు', f5d: 'PM-KISAN, PMFBY, KCC.', f6t: 'గైడ్లు', f6d: 'ICAR గైడ్లు ఫోన్‌లో.',
+            k1: 'ICAR', k2: 'స్ప్రే', k3: 'నీరు', tr: 'తెరవండి →',
+            bv: 'వాయిస్', bl: 'ఆకు స్కాన్', bs: 'నేల & వాతావరణం', bl_dock: 'ఆకు', bs_dock: 'నేల & వాతావరణం', bf2: 'ఎరువులు', bsc: 'పథకాలు', bk: 'గైడ్లు', na: 'గురించి',
+            about_eye: 'అగ్రివేద గురించి', about_title: 'అగ్రివేద గురించి',
+            about_desc: 'తెలుగు, హిందీ మరియు ఇంగ్లీష్‌లో భారతీయ రైతుల కోసం ఆన్‌లైన్ మరియు ఆఫ్‌లైన్ AI వ్యవసాయ సహాయకుడు.',
+            sr: '0 KB · ఆఫ్‌లైన్', up: 'ఫోటో',
+            he: 'నమ్మకమైన విధానం', ht: 'మీ ప్రశ్నకు సమాధానం ఎలా వస్తుంది — ఆన్‌లైన్ లేదా ఆఫ్‌లైన్', hs: 'ముందు 0-డేటా ఫోన్ మెమరీని చూస్తుంది.',
+            t1t: 'స్మార్ట్ రూటింగ్', t1d: 'Groq ఇంటెంట్ రౌటర్ & బహుభాషా అనువాదం.', t1n: 'gpt-oss-20b · EN / TE / HI',
+            t2t: 'ధృవీకరించబడిన జ్ఞానం', t2d: 'ChromaDB + FlashRank రీర్యాంకర్ & లైవ్ DuckDuckGo మండి శోధన.', t2n: 'E5-Small · MultiBERT · ddgs',
+            t3t: 'జియో & ML ఇంజిన్', t3d: 'లైవ్ వాతావరణ/శాటిలైట్ టెలిమెట్రీ + Kaggle ML పంట సిఫార్సు మోడల్.', t3n: 'Open-Meteo · crop_model.pkl',
+            t4t: 'నమ్మకమైన AI', t4d: 'Gemini మల్టీమోడల్/ప్రాంతీయ సమాధానాలు, Groq వేగం & Ollama ఆఫ్‌లైన్ బ్యాకప్.', ro: 'ఆన్‌లైన్: Gemini + Groq', rf: 'ఆఫ్‌లైన్: Ollama లోకల్', sa: 'సక్రియం', ss: 'సిద్ధం',
+            s1: '2G ఫోటో అప్‌లోడ్', s2: 'ఆఫ్‌లైన్ డేటా', s3: 'తెలుగు, హిందీ, ఇంగ్లీష్', s4: 'రైతులకు ఉచితం', s4b: '100% ఉచితం',
+            fn: 'భారతీయ రైతుల కోసం · తెలుగు, హిందీ & ఇంగ్లీష్',
+            pk: {
+                leaf: { q: 'వరి ఆకు మచ్చలు. మందు కొట్టాలా?', t: 'leaf.jpg · 74 KB', a: 'ఉదయం 11 గంటలోపు మాంకోజెబ్ 2గ్రా/లీటర్ పిచికారీ చేయండి.' },
+                soil: { q: 'ఈరోజు మందు స్ప్రే చేయవచ్చా?', t: 'GPS · 24°C · 68%', a: 'pH 6.6, 0mm వర్షం. స్ప్రే చేయడం సురక్షితం.' },
+                fert: { q: '25 రోజుల వరికి ఎంత యూరియా వేయాలి?', t: 'వరి · 25 రోజులు', a: '2–3 సెం.మీ. నీటిలో ఎకరానికి 35 కిలోల యూరియా వేయండి.' },
+                scheme: { q: 'నాకు PM-KISAN వస్తుందా?', t: 'PM-KISAN', a: 'సంవత్సరానికి ₹6,000 మూడు DBT విడతల్లో వస్తుంది.' }
+            },
+            views: {
+                voice: { e: 'వాయిస్ సహాయం', t: 'బహుభాషా వాయిస్ అసిస్టెంట్', d: 'తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో మాట్లాడండి లేదా టైప్ చేయండి; సమాధానం వినండి.' },
+                disease: { e: 'పంట ఆరోగ్యం', t: 'తెగుళ్ల గుర్తింపు', d: 'ఆకు ఫోటో అప్‌లోడ్ చేయండి (<80 KB) లేదా లక్షణాలను వివరించండి.' },
+                soil: { e: 'పొలం పరిస్థితి', t: 'నేల & వాతావరణ సమాచారం', d: 'వర్షం, ఉష్ణోగ్రత, నేల pH మరియు స్ప్రే భద్రతను పరిశీలించండి.' },
+                fert: { e: 'ఎరువుల ప్రణాళిక', t: 'ఎరువుల ఎంపిక', d: 'పంట దశల వారీగా NPK మోతాదు మరియు బడ్జెట్ ఖర్చును లెక్కించండి.' },
+                scheme: { e: 'రైతు ప్రయోజనాలు', t: 'ప్రభుత్వ పథకాలు', d: 'PM-KISAN, PMFBY బీమా మరియు KCC రుణ అర్హత, చివరి తేదీలు చూడండి.' },
+                know: { e: 'ICAR లైబ్రరీ', t: 'వ్యవసాయ గైడ్లు', d: 'విత్తన లోతు, స్ప్రే నియమాలు మరియు నీటి పొదుపు గైడ్లు.' }
+            }
+        },
+        hi: {
+            lang: 'hi-IN', opt_menu: 'मेनू विकल्प', nd: 'डैशबोर्ड', bkd: 'डैशबोर्ड', no: 'ऑनलाइन', nf2: 'ऑफ़लाइन',
+            netOnSide: 'ऑनलाइन · लाइव AI', netOffSide: 'ऑफ़लाइन · फ़ोन AI',
+            netOnSub: '~6 KB लाइट मोड', netOffSub: '0 KB ऑफ़लाइन तैयार',
+            td: 'डार्क मोड', ts: 'लाइट मोड', nf: 'सुविधाएँ', nt: 'आज़माएँ', nh: 'तकनीक', nc: 'खोलें →',
+            pl: '2G और ऑफ़लाइन', h1: 'समझदारी से खेती करें।', h1a: 'AI से बेहतर पैदावार।',
+            sb: 'बोलें, फोटो लें, मौसम व योजना जानें.', c1: 'वॉइस सहायक खोलें', c2: 'पत्ती स्कैन करें',
+            nc_btn: 'नई चैट',
+            p1: 'हिन्दी में जवाब', p2: '<80 KB फोटो', p3: 'मुफ़्त', dn: 'बोलें, पत्ती की फोटो डालें या विषय चुनें।',
+            kl: 'पत्ती', ks: 'मौसम', kf: 'NPK', kc: 'योजना', ls: 'सुनें', sp: 'बोल रहा है…',
+            lb: 'सुनें', sb2: 'रोकें', vo: 'सत्यापित · ICAR', vf: 'सत्यापित · ऑफ़लाइन', bo: 'लाइव AI + मौसम', bf: 'ऑफ़लाइन · सहेजा गया',
+            do: 'डेटा: ~6 KB · <80 KB', df: '0 KB · ऑफ़लाइन तैयार', fe: 'किसानों के लिए', ft: 'टूल खोलने के लिए विकल्प चुनें',
+            fl: 'नीचे कोई भी विकल्प चुनें — हर टूल अपने अलग पेज पर खुलेगा।',
+            f1t: 'वॉइस', f1d: '3 भाषाओं में।', f2t: 'रोग स्कैन', f2d: 'पत्ते से रोग जानें।',
+            f3t: 'मिट्टी, मौसम', f3d: 'बारिश व तापमान देखें.', f4t: 'खाद चयन', f4d: 'सही NPK जानें.',
+            f5t: 'योजनाएँ', f5d: 'PM-KISAN, PMFBY, KCC।', f6t: 'गाइड', f6d: 'ICAR गाइड फ़ोन में.',
+            k1: 'ICAR', k2: 'स्प्रे', k3: 'जल बचत', tr: 'खोलें →',
+            bv: 'वॉइस', bl: 'पत्ती स्कैन', bs: 'मिट्टी व मौसम', bl_dock: 'पत्ती', bs_dock: 'मिट्टी व मौसम', bf2: 'खाद चयन', bsc: 'योजनाएँ', bk: 'गाइड', na: 'हमारे बारे में',
+            about_eye: 'एग्रीवेदा के बारे में', about_title: 'एग्रीवेदा के बारे में',
+            about_desc: 'तेलुगु, हिन्दी और अंग्रेज़ी में भारतीय किसानों के लिए ऑनलाइन और ऑफ़लाइन AI कृषि सहायक।',
+            sr: 'ऑफ़लाइन · 0 KB', up: 'फोटो',
+            he: 'विश्वसनीय डिज़ाइन', ht: 'आपका सवाल कैसे हल होता है — ऑनलाइन या ऑफ़लाइन', hs: 'पहले 0-डेटा फ़ोन मेमोरी देखता है।',
+            t1t: 'स्मार्ट रूटिंग', t1d: 'Groq इंटेंट राउटर और बहुभाषी अनुवाद।', t1n: 'gpt-oss-20b · EN / TE / HI',
+            t2t: 'सत्यापित ज्ञान', t2d: 'ChromaDB + FlashRank रीरैंकर और लाइव DuckDuckGo मंडी खोज।', t2n: 'E5-Small · MultiBERT · ddgs',
+            t3t: 'जियो और ML इंजन', t3d: 'लाइव मौसम/सैटेलाइट टेलीमेट्री + Kaggle ML फसल सुझाव मॉडल।', t3n: 'Open-Meteo · crop_model.pkl',
+            t4t: 'विश्वसनीय AI', t4d: 'Gemini मल्टीमोडल/क्षेत्रीय उत्तर, Groq गति और Ollama ऑफ़लाइन बैकअप।', ro: 'ऑनलाइन: Gemini + Groq', rf: 'ऑफ़लाइन: Ollama लोकल', sa: 'चालू', ss: 'तैयार',
+            s1: '2G पत्ती अपलोड', s2: 'ऑफ़लाइन डेटा', s3: 'तेलुगु, हिन्दी, अंग्रेज़ी', s4: 'किसानों के लिए मुफ़्त', s4b: '100% मुफ़्त',
+            fn: 'भारतीय किसानों के लिए · तेलुगु, हिन्दी और अंग्रेज़ी',
+            pk: {
+                leaf: { q: 'धान की पत्ती पर भूरे धब्बे हैं. दवा?', t: 'leaf.jpg · 74 KB', a: 'सुबह 11 बजे से पहले मैंकोज़ेब 2g/लीटर छिड़कें।' },
+                soil: { q: 'क्या आज छिड़काव करना सही है?', t: 'GPS · 24°C · 68%', a: 'pH 6.6, बारिश 0mm। आज छिड़काव सुरक्षित है।' },
+                fert: { q: '25 दिन के धान में कितनी यूरिया डालें?', t: 'धान · 25 दिन', a: '2–3 सेमी पानी में 35 किग्रा/एकड़ यूरिया डालें।' },
+                scheme: { q: 'क्या मुझे PM-KISAN मिलेगा?', t: 'PM-KISAN', a: 'सालाना ₹6,000 तीन DBT किस्तों में मिलता है।' }
+            },
+            views: {
+                voice: { e: 'वॉइस सहायक', t: 'बहुभाषी वॉइस असिस्टेंट', d: 'हिन्दी, तेलुगु या अंग्रेज़ी में बोलकर या लिखकर पूछें और जवाब सुनें।' },
+                disease: { e: 'फसल स्वास्थ्य', t: 'फसल रोग पहचान', d: 'पत्ती की फोटो अपलोड करें (<80 KB) या लक्षण चुनकर तुरंत सलाह पाएं।' },
+                soil: { e: 'खेत की स्थिति', t: 'मिट्टी और मौसम जानकारी', d: 'बारिश, तापमान, मिट्टी pH और छिड़काव की सुरक्षा जांचें।' },
+                fert: { e: 'खाद योजना', t: 'खाद चयन और बजट', d: 'फसल और अवस्था के अनुसार NPK की मात्रा और खर्च जानें।' },
+                scheme: { e: 'सरकारी लाभ', t: 'सरकारी योजनाएँ', d: 'PM-KISAN, PMFBY बीमा और KCC ऋण की पात्रता व आवेदन प्रक्रिया देखें।' },
+                know: { e: 'ICAR लाइब्रेरी', t: 'कृषि ज्ञान गाइड', d: 'बुवाई की गहराई, छिड़काव नियम और जल बचत के तरीके।' }
+            }
+        }
+    };
+
+    const U = {
+        en: { ph: 'Photo', ds: 'Describe', up: 'Tap to upload or take a leaf photo', lite: 'Auto-compressed under 80 KB for 2G', smp: 'Or try a sample', sym: 'What do you see?', wh: 'What it is', td: 'What to do', sv: 'Severity', cf: 'Confidence', dl: '📍 Detect my location', or: 'or enter values', sl: 'Soil type', tp: '🌡️ Temperature', rn: '🌧️ Rain chance', pH: '🧪 Soil pH', cr: 'Best crops now', rt: 'Rain timing', ft: 'Fertilizing time', cp: 'Crop', sg: 'Growth stage', ac: '🌾 Land (acres)', bg: '💰 Budget (₹)', cs: 'Estimated cost', ok: 'Within budget', ask: 'Ask', act: 'Active', end: 'Last date', el: 'Who can apply', dc: 'Documents', bn: 'Benefit', ap: 'How to apply', ty: 'Type your question…', ex: 'Try asking', lng: 'Language', sp: 'Speak', or2: 'Or just ask', sc: 'Pick a scheme', tpk: 'Pick a topic' },
+        te: { ph: 'ఫోటో', ds: 'వివరించండి', up: 'ఆకు ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి', lite: '2G కోసం 80 KB లోపు కుదించబడుతుంది', smp: 'లేదా నమూనా చూడండి', sym: 'మీకు ఏమి కనిపిస్తోంది?', wh: 'ఇది ఏమిటి', td: 'ఏం చేయాలి', sv: 'తీవ్రత', cf: 'నమ్మకం', dl: '📍 నా లొకేషన్ గుర్తించు', or: 'లేదా విలువలు ఇవ్వండి', sl: 'నేల రకం', tp: '🌡️ ఉష్ణోగ్రత', rn: '🌧️ వర్ష అవకాశం', pH: '🧪 నేల pH', cr: 'ఇప్పుడు అనుకూల పంటలు', rt: 'వర్షం సమయం', ft: 'ఎరువు వేసే సమయం', cp: 'పంట', sg: 'దశ', ac: '🌾 భూమి (ఎకరాలు)', bg: '💰 బడ్జెట్ (₹)', cs: 'అంచనా ఖర్చు', ok: 'బడ్జెట్‌లో ఉంది', ask: 'అడగండి', act: 'అందుబాటులో', end: 'చివరి తేదీ', el: 'ఎవరు అర్హులు', dc: 'పత్రాలు', bn: 'లాభం', ap: 'ఎలా దరఖాస్తు చేయాలి', ty: 'మీ ప్రశ్న టైప్ చేయండి…', ex: 'ఇలా అడగండి', lng: 'భాష', sp: 'మాట్లాడండి', or2: 'లేదా ప్రశ్న అడగండి', sc: 'ఎంచుకోండి', tpk: 'అంశం ఎంచుకోండి' },
+        hi: { ph: 'फोटो', ds: 'बताइए', up: 'पत्ती की फोटो खींचें या अपलोड करें', lite: '2G के लिए 80 KB से कम में तैयार', smp: 'या नमूना देखें', sym: 'आपको क्या दिख रहा है?', wh: 'यह क्या है', td: 'क्या करें', sv: 'गंभीरता', cf: 'भरोसा', dl: '📍 मेरी लोकेशन पता करें', or: 'या मान दर्ज करें', sl: 'मिट्टी का प्रकार', tp: '🌡️ तापमान', rn: '🌧️ बारिश की संभावना', pH: '🧪 मिट्टी pH', cr: 'अभी उपयुक्त फसलें', rt: 'बारिश का समय', ft: 'खाद देने का समय', cp: 'फसल', sg: 'अवस्था', ac: '🌾 ज़मीन (एकड़)', bg: '💰 बजट (₹)', cs: 'अनुमानित खर्च', ok: 'बजट के अंदर', ask: 'पूछें', act: 'चालू', end: 'अंतिम तिथि', el: 'कौन पात्र है', dc: 'दस्तावेज़', bn: 'लाभ', ap: 'आवेदन कैसे करें', ty: 'अपना सवाल लिखें…', ex: 'ऐसे पूछें', lng: 'भाषा', sp: 'बोलें', or2: 'या सीधे पूछें', sc: 'चुनें', tpk: 'विषय चुनें' }
+    };
+
+    const L = {
+        en: {
+            crops: { Paddy: 'Paddy', Wheat: 'Wheat', Tomato: 'Tomato', Sugarcane: 'Sugarcane', Cotton: 'Cotton', Soybean: 'Soybean', Chickpea: 'Chickpea', Groundnut: 'Groundnut', Millets: 'Millets', Pulses: 'Pulses' },
+            stages: ['Basal', 'Vegetative', 'Flowering'],
+            fn: { Urea: 'Urea · nitrogen', DAP: 'DAP · phosphorus', MOP: 'MOP · potash' },
+            fnShort: { Urea: 'Urea', DAP: 'DAP', MOP: 'MOP' },
+            acUnit: 'ac', kgUnit: 'kg', left: 'left', tipLabel: 'Tip',
+            overBud: (diff, item) => `⚠️ ₹${diff} over budget. Buy ${item} first and add the rest in the next dose.`,
+            priceNote: 'Indicative shop prices (Urea ₹6, DAP ₹27, MOP ₹34 per kg). Check your local rate.',
+            tips: {
+                Paddy: [
+                    'Mix DAP and MOP evenly into the top soil before transplanting.',
+                    'Keep 2–3cm standing water and broadcast Urea evenly.',
+                    'Apply Urea and MOP on moist soil before panicle initiation.'
+                ],
+                Wheat: [
+                    'Drill DAP and MOP below the seed furrow at sowing.',
+                    'Top-dress Urea right after Day 21 irrigation.',
+                    'Apply Urea and MOP after second irrigation before booting.'
+                ],
+                Tomato: [
+                    'Add 4t FYM and mix DAP and MOP into beds before transplanting.',
+                    'Side-dress Urea near plant roots followed by light watering.',
+                    'Apply Urea, MOP, and Boron spray at bloom for fruit set.'
+                ]
+            },
+            soils: { Alluvial: 'Alluvial', Black: 'Black', 'Red Sandy': 'Red Sandy' },
+            qw: '⚡ Quick Weather',
+            presets: { sunny: 'Sunny', cloudy: 'Cloudy', rainy: 'Rainy' },
+            tempLbl: ['Cool', 'Warm', 'Very Hot'],
+            rainLbl: ['Low chance', 'Possible', 'High chance'],
+            rainShort: ['Low', 'Possible', 'High'],
+            phLbl: ['Acidic · Add lime', 'Balanced · Great for crops', 'Alkaline · Add gypsum'],
+            phShort: ['Acidic', 'Balanced', 'Alkaline'],
+            verdicts: {
+                stop: 'Pause spraying — rain is likely soon.',
+                hot: 'Too hot right now — spray after 5 PM.',
+                mild: 'Light showers possible — spray early morning.',
+                ok: 'Safe to spray today. Best before 11 AM.'
+            },
+            rainTimes: {
+                high: 'Rain likely within 18 hours. Keep sprays and fertilizer dry.',
+                mid: 'Light showers possible this week.',
+                low: 'Mostly dry this week. Plan normal irrigation.'
+            },
+            fertTimes: {
+                high: 'Wait 2 days after rain stops, then apply.',
+                hot: 'Apply in the evening with light irrigation.',
+                ok: 'Apply early morning when soil is moist.'
+            },
+            locNoSup: '⚠️ Location not supported. Enter values below.',
+            locFinding: '📡 Finding your location…',
+            locLive: 'Live Satellite & Weather',
+            locData: 'using sample field data',
+            locBlocked: '⚠️ Location blocked. Enter values below.',
+            disEmpty: 'Could not match that. Pick a symptom above or upload a photo.',
+            photoTag: '📷 Photo check', sampleTag: 'Sample result', descTag: 'From your description',
+            disFoot: 'Quick guide only. For a serious outbreak, confirm with your local agriculture officer.',
+            sym: [['🟡', 'Yellow leaves', 'yellow leaves'], ['🟤', 'Brown spots', 'brown spots'], ['🕳️', 'Holes in leaves', 'holes in leaves'], ['⚪', 'White powder', 'white powder'], ['🐛', 'Sticky, curled leaves', 'sticky curled leaves']],
+            dis: {
+                paddy: { n: 'Brown Spot (Paddy)', what: 'A fungal disease that makes brown oval spots on paddy leaves. Common when soil is low in potash.', steps: [['🧪', 'Spray Mancozeb, 2 g per litre of water'], ['⏰', 'Spray before 11 AM, never in strong sun'], ['🔁', 'Repeat after 10 days if spots spread'], ['🌱', 'Add potash (MOP) if soil is poor']] },
+                tomato: { n: 'Tomato Blight', what: 'Dark rings show on lower leaves first, then climb upward in humid, wet weather.', steps: [['✂️', 'Cut and burn the lowest infected leaves'], ['🧪', 'Spray Chlorothalonil, 2 g per litre'], ['💨', 'Keep plants spaced for air flow'], ['🚿', 'Water at the base, not on leaves']] },
+                cotton: { n: 'Cotton Aphids', what: 'Tiny sap-sucking insects gather under leaves, curl them and leave a sticky shine.', steps: [['🧪', 'Spray Imidacloprid, 0.5 ml per litre'], ['🌿', 'Or use 5% neem seed extract (NSKE)'], ['🔍', 'Check leaf undersides every week']] },
+                yellow: { n: 'Yellow Leaves (low nitrogen)', what: 'Pale yellow older leaves usually mean the crop needs more nitrogen.', steps: [['🌾', 'Top-dress Urea, about 20 kg per acre'], ['💧', 'Apply on moist soil, not before heavy rain'], ['🔍', 'If veins stay green, also check zinc or iron']] },
+                mildew: { n: 'Powdery Mildew', what: 'A white powder coats the leaves and weakens the plant in warm days and cool nights.', steps: [['🧪', 'Spray wettable sulphur, 3 g per litre'], ['✂️', 'Remove badly coated leaves'], ['🌬️', 'Avoid crowding and keep leaves dry']] },
+                worm: { n: 'Leaf-eating Caterpillar', what: 'Ragged holes and green droppings show caterpillars feeding, mostly at night.', steps: [['🔦', 'Check at dusk and hand-pick if few'], ['🌿', 'Spray 5% neem seed extract'], ['🪤', 'Use pheromone traps to track moths']] },
+                healthy: { n: 'Healthy Leaf', what: 'No clear sign of disease. Keep watching the underside of leaves.', steps: [['🔍', 'Check leaf undersides weekly'], ['💧', 'Avoid wetting leaves late evening'], ['🌱', 'Keep fertilizer balanced']] }
+            },
+            sch: {
+                pmkisan: { n: 'PM-KISAN', k: '₹6,000 per year', sub: '3 payments of ₹2,000 straight to your bank account', end: 'Open all year', endNote: 'Payments come in Apr–Jul, Aug–Nov and Dec–Mar', elig: ['Own cultivable land', 'Aadhaar linked to your bank account', 'eKYC completed'], docs: ['Aadhaar', 'Land record', 'Bank passbook'], apply: 'Register at pmkisan.gov.in or your nearest CSC. Income-tax payers and institutional landholders are not eligible.' },
+                pmfby: { n: 'PMFBY Crop Insurance', k: 'Cover for crop loss', sub: 'Pay only 2% (Kharif) or 1.5% (Rabi) of the sum insured', end: 'Before the season cut-off', endNote: 'Usual last dates: 31 Jul (Kharif), 31 Dec (Rabi). Confirm with your bank or CSC.', elig: ['Any farmer growing a notified crop', 'Loan farmers are enrolled by the bank', 'Report crop loss within 72 hours'], docs: ['Aadhaar', 'Land or sowing certificate', 'Bank passbook'], apply: 'Apply through your bank, CSC or pmfby.gov.in before sowing season ends.' },
+                kcc: { n: 'Kisan Credit Card', k: 'Farm loan at 4%', sub: 'Up to ₹3 lakh at 4% with timely repayment; up to ₹1.6 lakh without collateral', end: 'Open all year', endNote: 'Renew every year with timely repayment', elig: ['Farmers, tenant farmers and sharecroppers', 'Animal husbandry and fisheries farmers', 'Land or tenancy proof'], docs: ['Aadhaar', 'Land record or tenancy proof', 'Passport photo'], apply: 'Visit any bank branch or cooperative society.' }
+            },
+            knTag: 'ICAR Guide',
+            kn: {
+                sowing: { t: 'Sowing Depth', d: 'Paddy 2cm, Wheat 4–5cm.', m: ['🌾 Wheat 4–5 cm', '🌱 Paddy 2 cm', '💰 15% seed saved'] },
+                pest: { t: 'Spray Rules', d: 'Spray in the morning or evening and keep a 7-day gap between sprays.', m: ['⏰ Morning / evening', '🧪 Exact dose', '📅 7-day gap'] },
+                drip: { t: 'Save 45% Water', d: 'Straw mulch and drip irrigation save water and cut weeds.', m: ['💧 45% saved', '🌿 Less weeds', '📈 More yield'] }
+            }
+        },
+        te: {
+            crops: { Paddy: 'వరి', Wheat: 'గోధుమ', Tomato: 'టమాట', Sugarcane: 'చెరకు', Cotton: 'పత్తి', Soybean: 'సోయాబీన్', Chickpea: 'శనగలు', Groundnut: 'వేరుశనగ', Millets: 'చిరుధాన్యాలు', Pulses: 'పప్పుధాన్యాలు' },
+            stages: ['ప్రారంభ దశ', 'పెరుగుదల దశ', 'పూత దశ'],
+            fn: { Urea: 'యూరియా · నత్రజని', DAP: 'DAP · ఫాస్పరస్', MOP: 'MOP · పొటాష్' },
+            fnShort: { Urea: 'యూరియా', DAP: 'DAP', MOP: 'MOP' },
+            acUnit: 'ఎకరాలు', kgUnit: 'కిలోలు', left: 'మిగిలింది', tipLabel: 'సూచన',
+            overBud: (diff, item) => `⚠️ బడ్జెట్ కంటే ₹${diff} ఎక్కువ. ముందు ${item} కొని, మిగతాది తదుపరి దఫాలో వేయండి.`,
+            priceNote: 'సూచన ధరలు (యూరియా ₹6, DAP ₹27, MOP ₹34/కిలో). మీ స్థానిక రేటు చూడండి.',
+            tips: {
+                Paddy: [
+                    'నాట్లు వేసే ముందు DAP మరియు MOP ను దమ్ము నేలలో సమానంగా కలపండి.',
+                    'యూరియా వేసేటప్పుడు పొలంలో 2–3 సెం.మీ. నీరు ఉంచండి.',
+                    'పూతకు ముందు తడి నేలపై యూరియా మరియు MOP వేయండి.'
+                ],
+                Wheat: [
+                    'విత్తేటప్పుడు DAP మరియు MOP ను నాగలి చాలులో వేయండి.',
+                    '21వ రోజు నీరు కట్టిన తర్వాత యూరియా పైపాటుగా వేయండి.',
+                    'కంకి దశకు ముందు నీటి తడి తర్వాత యూరియా మరియు MOP వేయండి.'
+                ],
+                Tomato: [
+                    'నాటే ముందు 4 టన్నుల పశువుల ఎరువుతో పాటు DAP, MOP పాదుల్లో కలపండి.',
+                    'మొక్కల మొదళ్ల దగ్గర యూరియా వేసి తేలికపాటి నీరు కట్టండి.',
+                    'పూత సమయంలో యూరియా, MOP తో పాటు బోరాన్ పిచికారీ చేయండి.'
+                ]
+            },
+            soils: { Alluvial: 'ఒండ్రు నేల', Black: 'నల్ల రేగడి', 'Red Sandy': 'ఎర్ర ఇసుక' },
+            qw: '⚡ త్వరిత వాతావరణం',
+            presets: { sunny: 'ఎండగా', cloudy: 'మబ్బుగా', rainy: 'వర్షం' },
+            tempLbl: ['చల్లగా', 'వెచ్చగా', 'చాలా వేడి'],
+            rainLbl: ['తక్కువ అవకాశం', 'అవకాశం ఉంది', 'ఎక్కువ అవకాశం'],
+            rainShort: ['తక్కువ', 'అవకాశం', 'ఎక్కువ'],
+            phLbl: ['ఆమ్ల నేల · సున్నం కలపండి', 'సమతుల్యం · పంటలకు ఉత్తమం', 'క్షార నేల · జిప్సం వేయండి'],
+            phShort: ['ఆమ్లం', 'సమతుల్యం', 'క్షారం'],
+            verdicts: {
+                stop: 'స్ప్రే ఆపండి — త్వరలో వర్షం పడే అవకాశం ఉంది.',
+                hot: 'ఇప్పుడు చాలా వేడిగా ఉంది — సాయంత్రం 5 తర్వాత స్ప్రే చేయండి.',
+                mild: 'చిరుజల్లుల అవకాశం — ఉదయాన్నే స్ప్రే చేయండి.',
+                ok: 'ఈరోజు స్ప్రే చేయవచ్చు. ఉదయం 11 గంటలోపు ఉత్తమం.'
+            },
+            rainTimes: {
+                high: '18 గంటల్లో వర్షం రావచ్చు. స్ప్రేలు, ఎరువులు పొడిగా ఉంచండి.',
+                mid: 'ఈ వారం తేలికపాటి వర్షాలు పడవచ్చు.',
+                low: 'ఈ వారం పొడిగా ఉంటుంది. సాధారణ నీటి తడులు ఇవ్వండి.'
+            },
+            fertTimes: {
+                high: 'వర్షం తగ్గిన 2 రోజుల తర్వాత వేయండి.',
+                hot: 'సాయంత్రం వేళ తేలికపాటి నీటి తడితో వేయండి.',
+                ok: 'నేల తడిగా ఉన్న ఉదయాన్నే వేయండి.'
+            },
+            locNoSup: '⚠️ లొకేషన్ సపోర్ట్ లేదు. కింది విలువలు ఇవ్వండి.',
+            locFinding: '📡 మీ లొకేషన్ గుర్తిస్తోంది…',
+            locLive: 'లైవ్ శాటిలైట్ & వాతావరణం',
+            locData: 'నమూనా పొలం డేటాతో చూపిస్తోంది',
+            locBlocked: '⚠️ లొకేషన్ అనుమతి లేదు. కింది విలువలు ఇవ్వండి.',
+            disEmpty: 'సరిపోలలేదు. పైన లక్షణం ఎంచుకోండి లేదా ఫోటో అప్‌లోడ్ చేయండి.',
+            photoTag: '📷 ఫోటో పరీక్ష', sampleTag: 'నమూనా ఫలితం', descTag: 'మీ వివరణ ఆధారంగా',
+            disFoot: 'ఇది ప్రాథమిక గైడ్ మాత్రమే. తీవ్ర సమస్య ఉంటే స్థానిక వ్యవసాయ అధికారిని సంప్రదించండి.',
+            sym: [['🟡', 'పసుపు ఆకులు', 'yellow leaves'], ['🟤', 'గోధుమ మచ్చలు', 'brown spots'], ['🕳️', 'ఆకుల్లో రంధ్రాలు', 'holes in leaves'], ['⚪', 'తెల్ల పొడి', 'white powder'], ['🐛', 'జిగట, ముడుచుకున్న ఆకులు', 'sticky curled leaves']],
+            dis: {
+                paddy: { n: 'గోధుమ మచ్చ తెగులు (వరి)', what: 'వరి ఆకులపై గోధుమ రంగు మచ్చలు కలిగించే శిలీంధ్ర తెగులు. నేలలో పొటాష్ తక్కువగా ఉన్నప్పుడు వస్తుంది.', steps: [['🧪', 'లీటరు నీటికి 2 గ్రా. మాంకోజెబ్ పిచికారీ చేయండి'], ['⏰', 'ఉదయం 11 లోపు స్ప్రే చేయండి, ఎండలో వద్దు'], ['🔁', 'మచ్చలు తగ్గకపోతే 10 రోజుల తర్వాత మళ్లీ వేయండి'], ['🌱', 'నేల బలం తక్కువైతే పొటాష్ (MOP) వేయండి']] },
+                tomato: { n: 'టమాట ఆకు మాడు తెగులు', what: 'తేమ, వర్షపు వాతావరణంలో ముందుగా కింది ఆకులపై నల్ల వలయాలు కనిపించి పైకి వ్యాపిస్తాయి.', steps: [['✂️', 'తెగులు సోకిన కింది ఆకులను కోసి కాల్చేయండి'], ['🧪', 'లీటరు నీటికి 2 గ్రా. క్లోరోథలోనిల్ స్ప్రే చేయండి'], ['💨', 'గాలి ఆడేలా మొక్కల మధ్య దూరం ఉంచండి'], ['🚿', 'ఆకులపై కాకుండా మొక్క మొదట్లో నీరు పోయండి']] },
+                cotton: { n: 'పత్తి పేనుబంక', what: 'ఆకుల కింది భాగంలో చిన్న పురుగులు చేరి రసం పీల్చి ఆకులను ముడుచుకునేలా చేసి జిగటను వదులుతాయి.', steps: [['🧪', 'లీటరు నీటికి 0.5 మి.లీ. ఇమిడాక్లోప్రిడ్ స్ప్రే చేయండి'], ['🌿', 'లేదా 5% వేప గింజల కషాయం (NSKE) వాడండి'], ['🔍', 'ప్రతి వారం ఆకుల కింది భాగాన్ని పరిశీలించండి']] },
+                yellow: { n: 'పసుపు ఆకులు (నత్రజని లోపం)', what: 'పాత ఆకులు లేత పసుపు రంగులోకి మారడం అంటే పంటకు నత్రజని అవసరం ఉందని అర్థం.', steps: [['🌾', 'ఎకరానికి సుమారు 20 కిలోల యూరియా వేయండి'], ['💧', 'భారీ వర్షానికి ముందు కాకుండా తడి నేలలో వేయండి'], ['🔍', 'ఈనెలు ఆకుపచ్చగా ఉంటే జింక్ లేదా ఐరన్ లోపం చూడండి']] },
+                mildew: { n: 'బూడిద తెగులు', what: 'వేడి పగలు, చల్లని రాత్రులలో ఆకులపై తెల్లని పొడి కప్పి మొక్కను బలహీనపరుస్తుంది.', steps: [['🧪', 'లీటరు నీటికి 3 గ్రా. నీటిలో కరిగే గంధకం స్ప్రే చేయండి'], ['✂️', 'ఎక్కువగా సోకిన ఆకులను తొలగించండి'], ['🌬️', 'మొక్కలు దట్టంగా ఉండకుండా ఆకులు పొడిగా ఉంచండి']] },
+                worm: { n: 'ఆకు తినే గొంగళి పురుగు', what: 'ఆకులలో రంధ్రాలు మరియు ఆకుపచ్చ విసర్జన రాత్రిపూట పురుగులు తింటున్నాయని చూపుతాయి.', steps: [['🔦', 'సాయంత్రం వేళ తనిఖీ చేసి తక్కువగా ఉంటే ఏరివేయండి'], ['🌿', '5% వేప గింజల కషాయం పిచికారీ చేయండి'], ['🪤', 'పురుగులను గుర్తించడానికి లింగాకర్షక బుట్టలు పెట్టండి']] },
+                healthy: { n: 'ఆరోగ్యకరమైన ఆకు', what: 'ఎలాంటి తెగులు సంకేతం లేదు. ఆకుల కింది భాగాన్ని గమనిస్తూ ఉండండి.', steps: [['🔍', 'వారానికోసారి ఆకుల కింద తనిఖీ చేయండి'], ['💧', 'సాయంత్రం ఆలస్యంగా ఆకులు తడవకుండా చూడండి'], ['🌱', 'సమతుల్య ఎరువులు కొనసాగించండి']] }
+            },
+            sch: {
+                pmkisan: { n: 'PM-KISAN', k: 'సంవత్సరానికి ₹6,000', sub: 'నేరుగా మీ బ్యాంకు ఖాతాకు ₹2,000 చొప్పున 3 విడతలు', end: 'ఏడాది పొడవునా అందుబాటులో', endNote: 'ఏప్రిల్–జూలై, ఆగస్టు–నవంబర్, డిసెంబర్–మార్చిలో జమ అవుతాయి', elig: ['సాగు భూమి కలిగి ఉండాలి', 'ఆధార్ బ్యాంకు ఖాతాతో లింక్ అయి ఉండాలి', 'eKYC పూర్తి చేసి ఉండాలి'], docs: ['ఆధార్ కార్డు', 'భూమి పత్రాలు', 'బ్యాంకు పాస్‌బుక్'], apply: 'pmkisan.gov.in లేదా సమీప CSC లో నమోదు చేయండి. ఆదాయపు పన్ను చెల్లింపుదారులు అర్హులు కారు.' },
+                pmfby: { n: 'PMFBY పంట బీమా', k: 'పంట నష్టానికి బీమా రక్షణ', sub: 'బీమా మొత్తంలో ఖరీఫ్‌కు 2% లేదా రబీకి 1.5% మాత్రమే చెల్లించండి', end: 'సీజన్ గడువుకు ముందే', endNote: 'సాధారణ చివరి తేదీలు: జూలై 31 (ఖరీఫ్), డిసెంబర్ 31 (రబీ). బ్యాంక్/CSC లో నిర్ధారించండి.', elig: ['నోటిఫైడ్ పంట వేసే ఏ రైతైనా', 'రుణ రైతులను బ్యాంకు నమోదు చేస్తుంది', 'పంట నష్టాన్ని 72 గంటల్లో తెలియజేయాలి'], docs: ['ఆధార్ కార్డు', 'భూమి లేదా సాగు ధృవీకరణ పత్రం', 'బ్యాంకు పాస్‌బుక్'], apply: 'విత్తన సీజన్ ముగియకముందే మీ బ్యాంకు, CSC లేదా pmfby.gov.in ద్వారా దరఖాస్తు చేయండి.' },
+                kcc: { n: 'కిసాన్ క్రెడిట్ కార్డు (KCC)', k: '4% వడ్డీతో వ్యవసాయ రుణం', sub: 'సకాలంలో చెల్లిస్తే ₹3 లక్షల వరకు 4% వడ్డీకి; ₹1.6 లక్షల వరకు హామీ లేకుండా', end: 'ఏడాది పొడవునా అందుబాటులో', endNote: 'సకాలంలో చెల్లిస్తూ ప్రతి సంవత్సరం పునరుద్ధరించండి', elig: ['రైతులు, కౌలు రైతులు మరియు భాగస్వామ్య సాగుదారులు', 'పశుపోషణ మరియు మత్స్య రైతులు', 'భూమి లేదా కౌలు ఆధారం'], docs: ['ఆధార్ కార్డు', 'భూమి లేదా కౌలు పత్రం', 'పాస్‌పోర్ట్ ఫోటో'], apply: 'సమీపంలోని ఏదైనా బ్యాంకు శాఖ లేదా సహకార సంఘాన్ని సంప్రదించండి.' }
+            },
+            knTag: 'ICAR గైడ్',
+            kn: {
+                sowing: { t: 'విత్తన లోతు', d: 'వరి 2 సెం.మీ., గోధుమ 4–5 సెం.మీ. లోతులో విత్తండి.', m: ['🌾 గోధుమ 4–5 సెం.మీ.', '🌱 వరి 2 సెం.మీ.', '💰 15% విత్తన పొదుపు'] },
+                pest: { t: 'స్ప్రే నియమాలు', d: 'ఉదయం లేదా సాయంత్రం మాత్రమే స్ప్రే చేయండి; రెండు స్ప్రేల మధ్య 7 రోజుల విరామం ఉంచండి.', m: ['⏰ ఉదయం / సాయంత్రం', '🧪 ఖచ్చితమైన మోతాదు', '📅 7 రోజుల విరామం'] },
+                drip: { t: '45% నీరు ఆదా చేయండి', d: 'గడ్డి మల్చింగ్ మరియు డ్రిప్ సాగుతో నీరు ఆదా అవుతుంది, కలుపు తగ్గుతుంది.', m: ['💧 45% నీటి పొదుపు', '🌿 తక్కువ కలుపు', '📈 అధిక దిగుబడి'] }
+            }
+        },
+        hi: {
+            crops: { Paddy: 'धान', Wheat: 'गेहूं', Tomato: 'टमाटर', Sugarcane: 'गन्ना', Cotton: 'कपास', Soybean: 'सोयाबीन', Chickpea: 'चना', Groundnut: 'मूंगफली', Millets: 'मोटे अनाज', Pulses: 'दालें' },
+            stages: ['बुवाई आधार', 'वानस्पतिक', 'फूल अवस्था'],
+            fn: { Urea: 'यूरिया · नाइट्रोजन', DAP: 'DAP · फॉस्फोरस', MOP: 'MOP · पोटाश' },
+            fnShort: { Urea: 'यूरिया', DAP: 'DAP', MOP: 'MOP' },
+            acUnit: 'एकड़', kgUnit: 'किग्रा', left: 'बचा है', tipLabel: 'सुझाव',
+            overBud: (diff, item) => `⚠️ बजट से ₹${diff} अधिक। पहले ${item} खरीदें और बाकी अगली खुराक में डालें।`,
+            priceNote: 'अनुमानित बाज़ार भाव (यूरिया ₹6, DAP ₹27, MOP ₹34/किग्रा)। स्थानीय दर जांचें।',
+            tips: {
+                Paddy: [
+                    'रोपाई से पहले DAP और MOP को मिट्टी में अच्छी तरह मिलाएं।',
+                    'यूरिया डालने के लिए खेत में 2–3 सेमी पानी बनाए रखें।',
+                    'फूल आने से पहले नम मिट्टी में यूरिया और MOP डालें।'
+                ],
+                Wheat: [
+                    'बुवाई के समय बीज के नीचे DAP और MOP की बेसल खुराक डालें।',
+                    '21वें दिन की सिंचाई के बाद यूरिया की टॉप-ड्रेसिंग करें।',
+                    'बाली निकलने से पहले सिंचाई के बाद यूरिया और MOP डालें।'
+                ],
+                Tomato: [
+                    'रोपाई से पहले क्यारी में 4 टन गोबर खाद के साथ DAP और MOP मिलाएं।',
+                    'पौधों के पास यूरिया डालकर हल्की सिंचाई करें।',
+                    'फूल आने पर फल सेटिंग के लिए यूरिया, MOP और बोरॉन डालें।'
+                ]
+            },
+            soils: { Alluvial: 'दोमट मिट्टी', Black: 'काली मिट्टी', 'Red Sandy': 'लाल रेतीली' },
+            qw: '⚡ त्वरित मौसम',
+            presets: { sunny: 'धूप', cloudy: 'बादल', rainy: 'बारिश' },
+            tempLbl: ['ठंडा', 'गर्म', 'बहुत गर्म'],
+            rainLbl: ['कम संभावना', 'संभावना है', 'ज़्यादा संभावना'],
+            rainShort: ['कम', 'संभावित', 'अधिक'],
+            phLbl: ['अम्लीय · चूना मिलाएं', 'संतुलित · फसलों के लिए उत्तम', 'क्षारीय · जिप्सम मिलाएं'],
+            phShort: ['अम्लीय', 'संतुलित', 'क्षारीय'],
+            verdicts: {
+                stop: 'छिड़काव रोकें — जल्द बारिश होने की संभावना है।',
+                hot: 'अभी बहुत गर्मी है — शाम 5 बजे के बाद छिड़काव करें।',
+                mild: 'हल्की बौछारें संभव हैं — सुबह जल्दी छिड़काव करें।',
+                ok: 'आज छिड़काव सुरक्षित है। सुबह 11 बजे से पहले करें।'
+            },
+            rainTimes: {
+                high: '18 घंटे में बारिश संभव है। स्प्रे और खाद सूखा रखें।',
+                mid: 'इस सप्ताह हल्की बारिश हो सकती है।',
+                low: 'इस सप्ताह मौसम शुष्क रहेगा। सामान्य सिंचाई करें।'
+            },
+            fertTimes: {
+                high: 'बारिश रुकने के 2 दिन बाद खाद डालें।',
+                hot: 'शाम को हल्की सिंचाई के साथ डालें।',
+                ok: 'सुबह जल्दी जब मिट्टी में नमी हो तब डालें।'
+            },
+            locNoSup: '⚠️ लोकेशन समर्थित नहीं है। नीचे मान दर्ज करें।',
+            locFinding: '📡 आपकी लोकेशन खोजी जा रही है…',
+            locLive: 'लाइव सैटेलाइट और मौसम',
+            locData: 'नमूना खेत डेटा दिखाया जा रहा है',
+            locBlocked: '⚠️ लोकेशन ब्लॉक है। नीचे मान दर्ज करें।',
+            disEmpty: 'मिलान नहीं हो सका। ऊपर लक्षण चुनें या फोटो अपलोड करें।',
+            photoTag: '📷 फोटो जांच', sampleTag: 'नमूना परिणाम', descTag: 'आपके विवरण से',
+            disFoot: 'यह केवल त्वरित मार्गदर्शन है। गंभीर प्रकोप के लिए स्थानीय कृषि अधिकारी से सलाह लें।',
+            sym: [['🟡', 'पीली पत्तियां', 'yellow leaves'], ['🟤', 'भूरे धब्बे', 'brown spots'], ['🕳️', 'पत्ती में छेद', 'holes in leaves'], ['⚪', 'सफ़ेद पाउडर', 'white powder'], ['🐛', 'चिपचिपी, मुड़ी पत्तियां', 'sticky curled leaves']],
+            dis: {
+                paddy: { n: 'भूरा धब्बा रोग (धान)', what: 'फफूंद जनित रोग जिससे धान की पत्तियों पर भूरे अंडाकार धब्बे बनते हैं। पोटाश की कमी वाली मिट्टी में अधिक होता है।', steps: [['🧪', 'मैंकोज़ेब 2 ग्राम प्रति लीटर पानी में छिड़कें'], ['⏰', 'सुबह 11 बजे से पहले छिड़कें, तेज धूप में नहीं'], ['🔁', 'धब्बे बढ़ें तो 10 दिन बाद दोबारा छिड़कें'], ['🌱', 'मिट्टी कमजोर हो तो पोटाश (MOP) डालें']] },
+                tomato: { n: 'टमाटर झुलसा रोग', what: 'नमी वाले मौसम में पहले निचली पत्तियों पर गहरे घेरे दिखते हैं, फिर ऊपर फैलते हैं।', steps: [['✂️', 'सबसे नीचे की संक्रमित पत्तियां काटकर जला दें'], ['🧪', 'क्लोरोथैलोनिल 2 ग्राम प्रति लीटर छिड़कें'], ['💨', 'हवा के लिए पौधों के बीच दूरी रखें'], ['🚿', 'पत्तियों पर नहीं, जड़ के पास पानी दें']] },
+                cotton: { n: 'कपास माहू (चेपा)', what: 'छोटे रस चूसने वाले कीड़े पत्तियों के नीचे जमा होकर उन्हें मोड़ देते हैं और चिपचिपापन छोड़ते हैं।', steps: [['🧪', 'इमिडाक्लोप्रिड 0.5 मिली प्रति लीटर छिड़कें'], ['🌿', 'या 5% नीम बीज अर्क (NSKE) का उपयोग करें'], ['🔍', 'हर सप्ताह पत्तियों के नीचे जांच करें']] },
+                yellow: { n: 'पीली पत्तियां (नाइट्रोजन की कमी)', what: 'पुरानी पत्तियों का हल्का पीला पड़ना आमतौर पर नाइट्रोजन की कमी दर्शाता है।', steps: [['🌾', 'लगभग 20 किग्रा प्रति एकड़ यूरिया टॉप-ड्रेस करें'], ['💧', 'नम मिट्टी में डालें, भारी बारिश से पहले नहीं'], ['🔍', 'यदि नसें हरी रहें तो जिंक या आयरन जांचें']] },
+                mildew: { n: 'चूर्णिल आसिता (सफ़ेद फफूंद)', what: 'गर्म दिन और ठंडी रातों में पत्तियों पर सफ़ेद पाउडर जम जाता है और पौधा कमजोर होता है।', steps: [['🧪', 'घुलनशील सल्फर 3 ग्राम प्रति लीटर छिड़कें'], ['✂️', 'ज़्यादा ढकी हुई पत्तियां हटा दें'], ['🌬️', 'पौधों की भीड़ कम करें और पत्तियां सूखी रखें']] },
+                worm: { n: 'पत्ती खाने वाली सुंडी', what: 'कटे-फटे छेद और हरा मल दिखाते हैं कि सुंडी ज्यादातर रात में पत्तियां खा रही है।', steps: [['🔦', 'शाम को जांचें और कम हों तो हाथ से चुन लें'], ['🌿', '5% नीम बीज अर्क छिड़कें'], ['🪤', 'पतंगों को पकड़ने के लिए फेरोमोन ट्रैप लगाएं']] },
+                healthy: { n: 'स्वस्थ पत्ती', what: 'रोग का कोई स्पष्ट संकेत नहीं है। पत्तियों के निचले हिस्से पर नजर रखें।', steps: [['🔍', 'हर सप्ताह पत्तियों के नीचे जांच करें'], ['💧', 'देर शाम पत्तियों को गीला करने से बचें'], ['🌱', 'खाद को संतुलित रखें']] }
+            },
+            sch: {
+                pmkisan: { n: 'PM-KISAN', k: '₹6,000 प्रति वर्ष', sub: 'सीधे आपके बैंक खाते में ₹2,000 की 3 किस्तें', end: 'पूरे वर्ष खुला', endNote: 'भुगतान अप्रैल–जुलाई, अगस्त–नवंबर और दिसंबर–मार्च में आते हैं', elig: ['कृषि योग्य भूमि के मालिक हों', 'आधार बैंक खाते से लिंक हो', 'eKYC पूरा हो'], docs: ['आधार', 'भूमि अभिलेख', 'बैंक पासबुक'], apply: 'pmkisan.gov.in या नजदीकी CSC पर पंजीकरण करें। आयकर दाता पात्र नहीं हैं।' },
+                pmfby: { n: 'PMFBY फसल बीमा', k: 'फसल नुकसान का बीमा कवर', sub: 'बीमा राशि का केवल 2% (खरीफ) या 1.5% (रबी) भुगतान करें', end: 'सीजन की अंतिम तिथि से पहले', endNote: 'सामान्य अंतिम तिथियां: 31 जुलाई (खरीफ), 31 दिसंबर (रबी)। बैंक या CSC से पुष्टि करें।', elig: ['अधिसूचित फसल उगाने वाला कोई भी किसान', 'ऋणी किसान बैंक द्वारा स्वतः जुड़ते हैं', '72 घंटे के भीतर नुकसान की रिपोर्ट करें'], docs: ['आधार', 'भूमि या बुवाई प्रमाणपत्र', 'बैंक पासबुक'], apply: 'बुवाई सीजन समाप्त होने से पहले बैंक, CSC या pmfby.gov.in से आवेदन करें।' },
+                kcc: { n: 'किसान क्रेडिट कार्ड (KCC)', k: '4% ब्याज पर कृषि ऋण', sub: 'समय पर चुकाने पर ₹3 लाख तक 4% ब्याज; ₹1.6 लाख तक बिना गारंटी', end: 'पूरे वर्ष खुला', endNote: 'समय पर भुगतान कर हर वर्ष नवीनीकरण करें', elig: ['किसान, बटाईदार और पट्टेदार किसान', 'पशुपालन और मत्स्य किसान', 'भूमि या पट्टे का प्रमाण'], docs: ['आधार', 'भूमि या पट्टा प्रमाणपत्र', 'पासपोर्ट फोटो'], apply: 'किसी भी बैंक शाखा या सहकारी समिति में जाएं।' }
+            },
+            knTag: 'ICAR गाइड',
+            kn: {
+                sowing: { t: 'बुवाई की गहराई', d: 'धान 2 सेमी, गेहूं 4–5 सेमी गहराई पर बोएं।', m: ['🌾 गेहूं 4–5 सेमी', '🌱 धान 2 सेमी', '💰 15% बीज बचत'] },
+                pest: { t: 'छिड़काव नियम', d: 'सुबह या शाम को छिड़काव करें और दो स्प्रे के बीच 7 दिन का अंतर रखें।', m: ['⏰ सुबह / शाम', '🧪 सटीक मात्रा', '📅 7 दिन अंतर'] },
+                drip: { t: '45% पानी बचाएं', d: 'पुआल मल्चिंग और ड्रिप सिंचाई से पानी बचता है और खरपतवार कम होते हैं।', m: ['💧 45% पानी बचत', '🌿 कम खरपतवार', '📈 अधिक उपज'] }
+            }
+        }
+    };
+
+    const u = k => (U[lang] && U[lang][k]) || U.en[k];
+    const l = () => L[lang] || L.en;
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    let lang = 'en';
+    let on = navigator.onLine !== false ? 1 : 0;
+    let spk = 0;
+    let pk = 'leaf';
+    let cq = null;
+    let view = 'dashboard';
+    let tab = 'disease';
+    const sel = { vq: null };
+
+    const HASH_MAP = {
+        '': 'dashboard', dashboard: 'dashboard', voice: 'voice', disease: 'disease',
+        soil: 'soil', fert: 'fert', fertilizer: 'fert', scheme: 'scheme', schemes: 'scheme',
+        know: 'know', handbook: 'know', about: 'about'
+    };
+
+    const VIEW_HASH = {
+        dashboard: '#dashboard', voice: '#voice', disease: '#disease',
+        soil: '#soil', fert: '#fertilizer', scheme: '#schemes', know: '#handbook', about: '#about'
+    };
+
+    const match = q => {
+        const s = q.toLowerCase().trim(), t = T[lang], lx = l(), F = SB.fert.crops;
+        if (/^(hi|hello|hey|namaste|namaskaram|నమస్తే|నమస్కారం|नमस्ते|हेलो)\b/.test(s)) {
+            return {
+                tag: 'AgriVeda AI',
+                a: lang === 'te'
+                    ? 'నమస్కారం! ఆకు మచ్చలు, యూరియా మోతాదు, ఈరోజు వర్షం లేదా PM-KISAN గురించి అడగండి.'
+                    : lang === 'hi'
+                        ? 'नमस्ते! पत्ती के धब्बे, यूरिया की मात्रा, आज की बारिश या PM-KISAN के बारे में पूछें।'
+                        : 'Namaste! Ask me about paddy spots, urea dose, spraying today, or PM-KISAN.'
+            };
+        }
+        if (/cotton|aphid|పత్తి|कपास/.test(s)) return { tag: lx.dis.cotton.n, a: lx.dis.cotton.steps[0][1] };
+        if (/tomato|blight|టమాట|टमाटर/.test(s)) return { tag: lx.dis.tomato.n, a: lx.dis.tomato.steps[1][1] };
+        if (/pmfby|insur|crop cover|బీమా|बीमा/.test(s)) return { tag: lx.sch.pmfby.n, a: lx.sch.pmfby.sub };
+        if (/kcc|loan|credit|రుణ|ऋण|कर्ज/.test(s)) return { tag: lx.sch.kcc.n, a: lx.sch.kcc.sub };
+        if (/pm|kisan|scheme|పథక|योजना|₹/.test(s)) return { tag: lx.sch.pmkisan.n, a: t.pk.scheme.a };
+        if (/urea|dap|mop|npk|fert|manure|ఎరువ|खाद|यूरिया/.test(s)) {
+            const c = /wheat|గోధుమ|गेहूं/.test(s) ? 'Wheat' : /tomato|టమాట|टमाटर/.test(s) ? 'Tomato' : 'Paddy';
+            return {
+                tag: `NPK · ${lx.crops[c]}`,
+                a: lang === 'te'
+                    ? `${lx.crops[c]}: నాటేటప్పుడు DAP ${F[c].d} కిలోలు, పైపాటుగా యూరియా ${F[c].u1} కిలోలు/ఎకరాకు వేయండి. ${lx.tips[c]}`
+                    : lang === 'hi'
+                        ? `${lx.crops[c]}: बुवाई पर DAP ${F[c].d} किग्रा, टॉप-ड्रेसिंग में यूरिया ${F[c].u1} किग्रा/एकड़ डालें। ${lx.tips[c]}`
+                        : `${c}: DAP ${F[c].d}kg/ac at planting, Urea ${F[c].u1}kg/ac top-dress. ${lx.tips[c]}`
+            };
+        }
+        if (/rain|weather|soil|spray today|gps|temperature|వర్ష|వాతావరణ|मौसम|बारिश|मिट्टी/.test(s)) return { tag: T[lang].bs, a: t.pk.soil.a };
+        if (/sow|seed|depth|విత్తన|बीज|बुवाई/.test(s)) return { tag: lx.knTag, a: lx.kn.sowing.d };
+        if (/drip|mulch|water|irrigat|నీరు|सिंचाई|पानी/.test(s)) return { tag: lx.knTag, a: lx.kn.drip.d };
+        if (/spot|leaf|pest|paddy|rice|yellow|వరి|ఆకు|धान|पत्ती|रोग|తెగు/.test(s)) return { tag: T[lang].kl, a: t.pk.leaf.a };
+        return {
+            tag: lx.knTag,
+            a: lang === 'te'
+                ? 'దీనికి ఆఫ్‌లైన్ సమాధానం లేదు. వరి మచ్చలు, యూరియా మోతాదు, ఈరోజు వర్షం, PM-KISAN లేదా విత్తన లోతు అని అడగండి.'
+                : lang === 'hi'
+                    ? 'इसके लिए अभी ऑफ़लाइन उत्तर सहेजा नहीं गया है। धान के धब्बे, यूरिया मात्रा, आज की बारिश, PM-KISAN या बुवाई गहराई पूछें।'
+                    : 'No verified answer saved offline for this yet. Try: paddy spots, urea dose, rain today, PM-KISAN, sowing depth.'
+        };
+    };
+
+    const tb = $('#themeBtn');
+    const setTheme = t => {
+        const d = t === 'dark';
+        R.dataset.theme = d ? 'dark' : 'sun';
+        $('#themeIcon').setAttribute('href', d ? '#i-sun' : '#i-moon');
+        $('#themeLabel').textContent = d ? T[lang].ts : T[lang].td;
+        tb.setAttribute('aria-pressed', String(d));
+        $('meta[name=theme-color]').content = d ? '#0E2217' : '#183F2B';
+        try { localStorage.setItem('aa-theme', R.dataset.theme); } catch (e) { }
+    };
+    let sv = null;
+    try { sv = localStorage.getItem('aa-theme'); } catch (e) { }
+    setTheme(sv === 'dark' ? 'dark' : 'sun');
+    tb.addEventListener('click', () => setTheme(R.dataset.theme === 'dark' ? 'sun' : 'dark'));
+
+    let sbText = '';
+    const escDisE = { paddy: '🌾', tomato: '🍅', cotton: '🐛', yellow: '🟡', mildew: '⚪', worm: '🕳️', healthy: '✅' };
+    const DIS_SEV = { paddy: 55, tomato: 45, cotton: 35, yellow: 30, mildew: 40, worm: 50, healthy: 5 };
+    const DIS_CONF = { paddy: 88, tomato: 84, cotton: 80, yellow: 72, mildew: 78, worm: 75, healthy: 90 };
+
+    const dmatch = q => {
+        const s = q.toLowerCase();
+        return /tomato|blight|టమాట|टमाटर/.test(s) ? 'tomato' : /cotton|aphid|curl|sticky|పత్తి|कपास/.test(s) ? 'cotton' : /yellow|పసుపు|पीला|पीली/.test(s) ? 'yellow' : /white|powder|mildew|తెల్ల|सफ़ेद/.test(s) ? 'mildew' : /hole|eaten|caterpillar|worm|రంధ్ర|छेद/.test(s) ? 'worm' : /spot|brown|paddy|rice|వరి|మచ్చ|धान|धब्बे/.test(s) ? 'paddy' : null;
+    };
+
+    const SCH_META = { pmkisan: '💰', pmfby: '🛡️', kcc: '💳' };
+    const smatch = q => {
+        const s = q.toLowerCase();
+        const k = /pmfby|insur|crop cover|బీమా|बीमा/.test(s) ? 'pmfby' : /kcc|loan|credit|రుణ|ऋण|कर्ज/.test(s) ? 'kcc' : 'pmkisan';
+        const d = l().sch[k];
+        return {
+            k,
+            a: /date|last|deadline|end|when|చివరి|తేదీ|अंतिम|तिथि/.test(s) ? `📅 ${d.end}. ${d.endNote}` : /eligib|who|can i|అర్హ|पात्र/.test(s) ? `✅ ${d.elig.join(' · ')}` : `${d.k}. ${d.sub}.`
+        };
+    };
+
+    const SOILC = { Alluvial: ['Paddy', 'Wheat', 'Sugarcane'], Black: ['Cotton', 'Soybean', 'Chickpea'], 'Red Sandy': ['Groundnut', 'Millets', 'Pulses'] };
+    const SOILE = { Alluvial: '🟤', Black: '⚫', 'Red Sandy': '🔴' };
+    const KN_E = { sowing: '🌱', pest: '🧴', drip: '💧' };
+    const PR = { Urea: 6, DAP: 27, MOP: 34 };
+    const FC = { Urea: '#0F6B43', DAP: '#E0A93B', MOP: '#B46E3A' };
+
+    const fmt = {
+        temp: v => `${v}°C · ${l().tempLbl[v < 22 ? 0 : v >= 34 ? 2 : 1]}`,
+        rain: v => `${v}% · ${l().rainShort[v >= 60 ? 2 : v >= 30 ? 1 : 0]}`,
+        ph: v => `${v.toFixed(1)} · ${l().phShort[v < 5.5 ? 0 : v > 7.8 ? 2 : 1]}`,
+        acres: v => `${v} ${l().acUnit}`,
+        budget: v => '₹' + v.toLocaleString('en-IN')
+    };
+
+    const S = {
+        health: null,
+        disease: { mode: 'photo', resKey: 'paddy', sample: 1, img: null, info: '', loading: false, error: null, apiRes: null },
+        soil: { soil: 'Alluvial', temp: 28, rain: 25, ph: 6.6, humidity: 65, wind: null, precipMm: null, lat: null, lon: null, landData: null, topCrops: null, mlLoading: false, noteKey: '', coords: '', ans: null, loading: false, error: null, apiRes: null },
+        fert: { crop: 'Paddy', stage: 0, acres: 1, budget: 3000, ans: null, loading: false, error: null, apiRes: null },
+        scheme: { open: 'pmkisan', ans: null, loading: false, error: null, apiRes: null },
+        voice: { msgs: [] },
+        know: { topic: 'sowing', ans: null, loading: false, error: null, apiRes: null }
+    };
+
+    const API_BASE = (window.AGRIVEDA_API_BASE || (location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '')).replace(/\/$/, '');
+    const apiUrl = p => `${API_BASE}${p}`;
+    let apiReqSeq = 0;
+    let mlCropTimer = null;
+    let mlCropSeq = 0;
+
+    const apiJson = async (path, opts = {}, timeoutMs = 45000) => {
+        const ctl = new AbortController();
+        const tid = setTimeout(() => ctl.abort(), timeoutMs);
+        try {
+            const res = await fetch(apiUrl(path), { ...opts, signal: ctl.signal });
+            const txt = await res.text();
+            let data = null;
+            try { data = txt ? JSON.parse(txt) : null; } catch { data = null; }
+            if (!res.ok) {
+                const detail = (data && (data.detail || data.message)) || txt || `HTTP ${res.status}`;
+                throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+            }
+            if (!data || typeof data !== 'object') throw new Error('Invalid server response');
+            return data;
+        } finally {
+            clearTimeout(tid);
+        }
+    };
+
+    const apiHealth = () => apiJson('/api/health', { method: 'GET' }, 4000);
+    const apiChat = (query, extra = {}) => apiJson('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            query,
+            language: lang,
+            lat: S.soil.lat ?? undefined,
+            lon: S.soil.lon ?? undefined,
+            soil_type: S.soil.soil,
+            ph: S.soil.ph,
+            geo_context: {
+                lat: S.soil.lat ?? undefined,
+                lon: S.soil.lon ?? undefined,
+                soil_type: S.soil.soil,
+                ph: S.soil.ph,
+                temperature: S.soil.temp,
+                humidity: S.soil.humidity,
+                rain_chance: S.soil.rain
+            },
+            force_offline: !on,
+            ...extra
+        })
+    });
+    const apiChatUpload = (fileOrBlob, query, filename = 'leaf.jpg') => {
+        const fd = new FormData();
+        fd.append('image', fileOrBlob, filename);
+        fd.append('query', query);
+        if (S.soil.lat !== null && S.soil.lon !== null) {
+            fd.append('lat', String(S.soil.lat));
+            fd.append('lon', String(S.soil.lon));
+        }
+        fd.append('force_offline', String(!on));
+        return apiJson('/api/chat/upload', { method: 'POST', body: fd }, 60000);
+    };
+    const apiLand = (lat, lon) => apiJson(
+        `/api/land?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&lang=${encodeURIComponent(lang)}&soil_type=${encodeURIComponent(S.soil.soil)}&ph=${encodeURIComponent(S.soil.ph)}`,
+        { method: 'GET' },
+        12000
+    );
+    const apiRecommendCrops = () => apiJson('/api/crops/recommend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            temperature: S.soil.temp,
+            humidity: S.soil.humidity,
+            rain_chance: S.soil.rain,
+            ph: S.soil.ph,
+            soil_type: S.soil.soil,
+            lat: S.soil.lat ?? undefined,
+            lon: S.soil.lon ?? undefined
+        })
+    }, 8000);
+
+    const refreshMlCrops = (delayMs = 0) => {
+        if (mlCropTimer) clearTimeout(mlCropTimer);
+        mlCropTimer = setTimeout(async () => {
+            const seq = ++mlCropSeq;
+            S.soil.mlLoading = true;
+            try {
+                const res = await apiRecommendCrops();
+                if (seq !== mlCropSeq) return;
+                if (Array.isArray(res?.top_crops) && res.top_crops.length) {
+                    S.soil.topCrops = res.top_crops;
+                }
+            } catch {
+                // retain previous topCrops cleanly if unreachable
+            } finally {
+                S.soil.mlLoading = false;
+                if (view === 'tool' && tab === 'soil') renderOut();
+            }
+        }, delayMs);
+    };
+
+    const loadingText = () => lang === 'te' ? 'సమాధానం సిద్ధం చేస్తోంది...' : lang === 'hi' ? 'सलाह तैयार की जा रही है...' : 'Fetching AgriVeda advisory...';
+    const renderLoading = (msg) => `<div class="agri-loading" role="status">⏳ ${esc(msg || loadingText())}</div>`;
+    const renderError = (msg) => `<div class="agri-err" role="alert">⚠️ ${esc(msg)}</div>`;
+
+    const renderAgriResponseCard = res => {
+        if (!res || typeof res === 'string') return `<div class="agri-card"><div class="agri-direct">${esc(res || '')}</div></div>`;
+        const steps = Array.isArray(res.action_steps) ? res.action_steps.slice(0, 3).filter(Boolean) : [];
+        const metrics = res.key_metrics && typeof res.key_metrics === 'object' ? Object.entries(res.key_metrics).filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '') : [];
+        const warn = typeof res.warning === 'string' && res.warning.trim() ? res.warning.trim() : '';
+        const src = res.source_used || 'agriveda';
+        return `<div class="agri-card">`
+            + `<div class="agri-direct">${esc(res.direct_answer || '')}</div>`
+            + (steps.length ? `<ol class="agri-steps">${steps.map((st, i) => `<li><span class="agri-step-n">${i + 1}</span><span>${esc(st)}</span></li>`).join('')}</ol>` : '')
+            + (metrics.length ? `<div class="agri-metrics">${metrics.map(([k, v]) => `<span class="agri-metric-pill"><span>${esc(k)}:</span> ${esc(v)}</span>`).join('')}</div>` : '')
+            + (warn ? `<div class="agri-warning" role="alert">⚠️ <span>${esc(warn)}</span></div>` : '')
+            + `<div class="agri-source">⚡ ${esc(src)}</div>`
+            + `</div>`;
+    };
+
+    const agriToSpeechText = res => {
+        if (!res) return '';
+        if (typeof res === 'string') return res;
+        const parts = [res.direct_answer || ''];
+        if (Array.isArray(res.action_steps) && res.action_steps.length) parts.push(...res.action_steps.slice(0, 3));
+        if (res.warning) parts.push(res.warning);
+        return parts.filter(Boolean).join('. ');
+    };
+
+    const buildLandAgriResponse = (land, lx) => {
+        const w = land?.weather || {};
+        const sg = land?.soilgrids || {};
+        const advs = Array.isArray(land?.advisories) ? land.advisories : [];
+        const metrics = {};
+        if (typeof w.temperature_2m === 'number') metrics.Temp = `${w.temperature_2m}°C`;
+        if (typeof w.precipitation === 'number') metrics.Rain = `${w.precipitation} mm`;
+        if (typeof w.precipitation_probability === 'number') metrics['Rain Chance'] = `${w.precipitation_probability}%`;
+        if (typeof w.wind_speed_10m === 'number') metrics.Wind = `${w.wind_speed_10m} km/h`;
+        if (typeof w.relative_humidity_2m === 'number') metrics.Humidity = `${w.relative_humidity_2m}%`;
+        if (typeof sg.phh2o === 'number') metrics['Soil pH'] = String(sg.phh2o);
+        const steps = advs.slice(0, 3).map(a => {
+            if (a?.message) return String(a.message).trim();
+            return `${a?.title || ''}${a?.detail ? ': ' + a.detail : ''}`.trim();
+        }).filter(Boolean);
+        const conciseDirect = advs.length && land?.weather
+            ? advs.slice(0, 2).map(a => a?.message).filter(Boolean).join(' ')
+            : (land?.land_summary || lx.locLive || lx.locData);
+        return {
+            direct_answer: conciseDirect,
+            action_steps: steps.length ? steps : [lx.locLive || lx.locData],
+            key_metrics: Object.keys(metrics).length ? metrics : null,
+            warning: !land?.weather ? lx.locData : null,
+            source_used: land?.weather ? 'Live Weather + ML Crop Model' : 'offline_sample'
+        };
+    };
+
+    const ring = (p, c, sm) => `<div class="ring${sm ? ' sm' : ''}" style="--p:${p};--c:${c}" role="img" aria-label="${p}%"><b>${p}%</b></div>`;
+    const sevC = p => p < 34 ? '#2E9E62' : p < 60 ? '#E0A93B' : '#C4572B';
+    const qform = () => `<form class="sb-form" autocomplete="off"><button type="button" class="btn btn-outline sb-mic" data-act="mic"><svg class="ic"><use href="#i-mic"/></svg>${u('sp')}</button><input name="q" type="text" placeholder="${esc(u('ty'))}" aria-label="${esc(u('ty'))}"><button type="submit" class="btn btn-primary">${u('ask')}</button></form>`;
+    const slider = (k, lab, mn, mx, st, v) => `<label class="sl"><span>${lab}<output>${fmt[k](v)}</output></span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
+    const opt = (d, v, l2, on2) => `<button class="sb-opt" data-${d}="${v}" aria-pressed="${!!on2}">${l2}</button>`;
+    const empty = (e, t) => `<div class="empty"><span>${e}</span><p>${t}</p></div>`;
+
+    const fertCalc = () => {
+        const s = S.fert, x = SB.fert.crops[s.crop];
+        const b = s.stage === 0 ? [['DAP', x.d], ['MOP', x.m]] : s.stage === 1 ? [['Urea', x.u1]] : [['Urea', x.u2], ['MOP', Math.round(x.m * .8)]];
+        const rows = b.map(([n, k]) => {
+            const kg = Math.round(k * s.acres * 10) / 10;
+            return { n, kg, c: Math.round(kg * PR[n]) };
+        });
+        const cropTips = l().tips[s.crop];
+        const tip = Array.isArray(cropTips) ? (cropTips[s.stage] || cropTips[0]) : cropTips;
+        return { rows, total: rows.reduce((a, r) => a + r.c, 0), tip };
+    };
+
+    const showOut = () => {
+        if (view !== 'dashboard' && innerWidth < 900) {
+            $('#sbOut').scrollIntoView({ behavior: R.classList.contains('calm') ? 'auto' : 'smooth', block: 'nearest' });
+        }
+    };
+
+    const renderIn = () => {
+        const el = $('#sbIn'), s = S[tab], lx = l();
+        let h = '';
+        if (tab === 'voice') {
+            h = '';
+        } else if (tab === 'disease') {
+            const m = s.mode;
+            h = `<div class="seg2"><button data-dm="photo" aria-pressed="${m === 'photo'}">📷 ${u('ph')}</button><button data-dm="text" aria-pressed="${m === 'text'}">✍️ ${u('ds')}</button></div>` + (m === 'photo'
+                ? `<button class="drop" data-act="upload"><svg class="ic"><use href="#i-cam"/></svg><b>${u('up')}</b><small>${u('lite')}</small></button><p class="sb-l">${u('smp')}</p><div class="opts">${['paddy', 'tomato', 'cotton'].map(k => opt('smp', k, escDisE[k] + ' ' + lx.dis[k].n.split(' (')[0], s.resKey === k && !s.img)).join('')}</div>`
+                : `<p class="sb-l">${u('sym')}</p><div class="opts">${lx.sym.map(([e, lbl, k]) => opt('sym', k, e + ' ' + lbl)).join('')}</div>${qform()}`);
+        } else if (tab === 'soil') {
+            const wPreset = (k, e, lbl, t2, r2) => `<button class="sb-opt" data-wpre="${k}" aria-pressed="${s.temp === t2 && s.rain === r2}">${e} ${lbl}</button>`;
+            const noteTxt = s.noteKey === 'live'
+                ? `📍 ${s.coords} · ${lx.locLive || 'Live Satellite & Weather'}`
+                : s.noteKey === 'finding'
+                    ? lx.locFinding
+                    : s.noteKey === 'offline'
+                        ? `📍 ${s.coords} · ${lx.locData}`
+                        : s.noteKey === 'blocked'
+                            ? lx.locBlocked
+                            : s.noteKey === 'nosup'
+                                ? lx.locNoSup
+                                : '';
+            h = `<div class="soil-grp"><button class="btn btn-outline wide" data-act="loc">${u('dl')}</button>${noteTxt ? `<p class="fine loc-ok" id="locNote">${esc(noteTxt)}</p>` : `<p class="fine" id="locNote"></p>`}<p class="sb-l">${lx.qw}</p><div class="opts">${wPreset('sunny', '☀️', lx.presets.sunny, 30, 10)}${wPreset('cloudy', '⛅', lx.presets.cloudy, 26, 40)}${wPreset('rainy', '🌧️', lx.presets.rainy, 23, 80)}</div></div><div class="soil-grp"><p class="sb-l">${u('sl')}</p><div class="opts">${Object.keys(SOILC).map(k => opt('soil', k, SOILE[k] + ' ' + lx.soils[k], k === s.soil)).join('')}</div>${slider('temp', u('tp'), 10, 45, 1, s.temp)}${slider('rain', u('rn'), 0, 100, 5, s.rain)}${slider('ph', u('pH'), 4.5, 9, .1, s.ph)}</div><div class="soil-grp"><p class="sb-l">💬 ${u('or2')}</p>${qform()}</div>`;
+        } else if (tab === 'fert') {
+            h = `<p class="sb-l">${u('cp')}</p><div class="opts">${[['Paddy', '🌾'], ['Wheat', '🌿'], ['Tomato', '🍅']].map(([k, e]) => opt('crop', k, e + ' ' + lx.crops[k], k === s.crop)).join('')}</div><p class="sb-l">${u('sg')}</p><div class="opts">${['🌱', '🌿', '🌸'].map((e, i) => opt('stage', i, `${e} ${lx.stages[i]}`, i === s.stage)).join('')}</div>${slider('acres', u('ac'), .5, 10, .5, s.acres)}${slider('budget', u('bg'), 500, 20000, 500, s.budget)}<div class="or">${u('or2')}</div>${qform()}`;
+        } else if (tab === 'scheme') {
+            h = `<p class="sb-l">${u('sc')}</p><div class="sch">${Object.entries(lx.sch).map(([k, d]) => `<button class="sch-card" data-sch="${k}" aria-pressed="${k === s.open}"><span class="e">${SCH_META[k]}</span><span><b>${d.n}</b><small>${d.k}</small><span class="badges"><i class="bdg">● ${u('act')}</i><i class="bdg d">📅 ${d.end}</i></span></span></button>`).join('')}</div><div class="or">${u('or2')}</div>${qform()}`;
+        } else {
+            h = `<p class="sb-l">${u('tpk')}</p><div class="opts">${Object.entries(lx.kn).map(([k, d]) => opt('know', k, KN_E[k] + ' ' + d.t, k === s.topic && !s.ans)).join('')}</div>${qform()}`;
+        }
+        el.innerHTML = h;
+    };
+
+    const renderOut = () => {
+        const el = $('#sbOut'), s = S[tab], lx = l();
+        let h = '';
+        if (tab === 'voice') {
+            const m = s.msgs;
+            const body = m.length
+                ? m.map(x => `<div class="bub u">${esc(x.q)}</div><div class="bub a">${x.loading ? renderLoading() : x.err ? renderError(x.err) : x.res ? renderAgriResponseCard(x.res) : `<small>✅ ${esc(x.tag || 'AgriVeda')} · ${on ? T[lang].vo : T[lang].vf}</small>${esc(x.a || '')}`}</div>`).join('')
+                : `<div class="voice-welcome"><p class="sb-l">💡 ${u('ex')}</p><div class="voice-chips">${[['leaf', '🌾'], ['soil', '🌤️'], ['fert', '🧪'], ['scheme', '💰']].map(([k, e]) => `<button class="sb-opt voice-chip" data-ex="${k}">${e} ${esc(T[lang].pk[k].q)}</button>`).join('')}</div></div>`;
+            h = `<div class="thread" id="thread">${body}</div><div class="voice-bar">${qform()}</div>`;
+            const lastDone = [...m].reverse().find(x => x.res || x.a);
+            sbText = lastDone ? (lastDone.res ? agriToSpeechText(lastDone.res) : lastDone.a) : '';
+        } else if (tab === 'disease') {
+            if (s.loading) {
+                h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${renderLoading()}</div>`;
+                sbText = '';
+            } else if (s.error || s.apiRes) {
+                h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${s.error ? renderError(s.error) : renderAgriResponseCard(s.apiRes)}</div>`;
+                sbText = s.apiRes ? agriToSpeechText(s.apiRes) : '';
+            } else {
+                const k = s.resKey;
+                if (!k) {
+                    h = empty('🤔', lx.disEmpty);
+                    sbText = '';
+                } else {
+                    const d = lx.dis[k], sev = DIS_SEV[k], conf = DIS_CONF[k];
+                    h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}<div class="res-top"><span class="big-e">${escDisE[k]}</span><div><span class="sb-tag">${s.img ? lx.photoTag : s.sample ? lx.sampleTag : lx.descTag}</span><h4>${esc(d.n)}</h4></div></div><div class="gauges"><div class="g">${ring(sev, sevC(sev))}<small>${u('sv')}</small></div><div class="g">${ring(conf, '#0F6B43')}<small>${u('cf')}</small></div>${s.img ? `<p class="fine info">${esc(s.info)}</p>` : ''}</div><p class="what"><b>${u('wh')}</b>${d.what}</p><h5>${u('td')}</h5><ol class="steps">${d.steps.map(([e, txt]) => `<li><span>${e}</span>${txt}</li>`).join('')}</ol><p class="fine">${lx.disFoot}</p></div>`;
+                    sbText = `${d.n}. ${d.what} ${d.steps.map(x => x[1]).join('. ')}`;
+                }
+            }
+        } else if (tab === 'soil') {
+            const t = s.temp, r = s.rain, p = s.ph;
+            const v = r >= 60 ? ['stop', '⏸️', lx.verdicts.stop] : t >= 34 ? ['warn', '🌡️', lx.verdicts.hot] : r >= 30 ? ['warn', '🌦️', lx.verdicts.mild] : ['ok', '✅', lx.verdicts.ok];
+            const tl = lx.tempLbl[t < 22 ? 0 : t >= 34 ? 2 : 1];
+            const rl = lx.rainLbl[r >= 60 ? 2 : r >= 30 ? 1 : 0];
+            const ps = lx.phLbl[p < 5.5 ? 0 : p > 7.8 ? 2 : 1];
+            const rt = r >= 60 ? lx.rainTimes.high : r >= 30 ? lx.rainTimes.mid : lx.rainTimes.low;
+            const ft = r >= 60 ? lx.fertTimes.high : t >= 34 ? lx.fertTimes.hot : lx.fertTimes.ok;
+            const cr = Array.isArray(s.topCrops) && s.topCrops.length
+                ? s.topCrops.map(x => `${lx.crops[x.crop] || x.crop} (${x.confidence_pct}%)`)
+                : SOILC[s.soil].map(c => lx.crops[c]);
+            const extraAns = s.loading ? `<div class="ans">${renderLoading()}</div>` : s.error ? `<div class="ans">${renderError(s.error)}</div>` : s.apiRes ? `<div class="ans">${renderAgriResponseCard(s.apiRes)}</div>` : s.ans ? `<div class="ans">💬 ${esc(s.ans)}</div>` : '';
+            h = `<div class="verdict ${v[0]}"><span>${v[1]}</span><div>${v[2]}</div></div><div class="tiles"><div class="tile"><div class="thermo"><i style="height:${Math.round((t - 10) / 35 * 100)}%"></i></div><b>${t}°C</b><small>${tl}</small></div><div class="tile">${ring(r, r >= 60 ? '#3B7FB5' : '#6FA8D6', 1)}<small>${rl}</small></div><div class="tile"><div class="ph"><i style="left:${Math.round((p - 4.5) / 4.5 * 100)}%"></i></div><b>pH ${p.toFixed(1)}</b><small>${ps}</small></div></div><div class="sug"><div><em>🌾</em><span><small>${u('cr')}</small><p>${cr.join(' · ')}</p></span></div><div><em>🌧️</em><span><small>${u('rt')}</small><p>${rt}</p></span></div><div><em>🧪</em><span><small>${u('ft')}</small><p>${ft}</p></span></div></div>${extraAns}`;
+            sbText = s.apiRes ? agriToSpeechText(s.apiRes) : `${v[2]} ${rt} ${u('cr')}: ${cr.join(', ')}. ${u('ft')}: ${ft}`;
+        } else if (tab === 'fert') {
+            const c = fertCalc(), s2 = S.fert, over = c.total > s2.budget, pc = Math.min(100, Math.round(c.total / s2.budget * 100));
+            let a = 0;
+            const g = c.rows.map(r => {
+                const q = c.total ? r.c / c.total * 100 : 0;
+                const x = `${FC[r.n]} ${a}% ${a + q}%`;
+                a += q;
+                return x;
+            }).join(',');
+            const cropLbl = lx.crops[s2.crop], stageLbl = lx.stages[s2.stage];
+            const firstItem = lx.fnShort[c.rows[0].n];
+            const budMsg = over
+                ? lx.overBud((c.total - s2.budget).toLocaleString('en-IN'), firstItem)
+                : `✅ ${u('ok')}: ₹${(s2.budget - c.total).toLocaleString('en-IN')} ${lx.left}`;
+            const sumLine = c.rows.map(r => `${lx.fnShort[r.n]} ${r.kg} ${lx.kgUnit}`).join(' + ');
+            const extraAns = s2.loading ? `<div class="ans">${renderLoading()}</div>` : s2.error ? `<div class="ans">${renderError(s2.error)}</div>` : s2.apiRes ? `<div class="ans">${renderAgriResponseCard(s2.apiRes)}</div>` : s2.ans ? `<div class="ans">💬 ${esc(s2.ans)}</div>` : '';
+            h = `<div class="fert-top"><div class="donut" style="background:conic-gradient(${g})"><b>₹${c.total.toLocaleString('en-IN')}</b><small>${u('cs')}</small></div><ul class="legend">${c.rows.map(r => `<li><i style="background:${FC[r.n]}"></i><span>${lx.fn[r.n]}</span><b>${r.kg} ${lx.kgUnit}</b></li>`).join('')}</ul></div><div class="bud-w"><div class="bud${over ? ' over' : ''}"><i style="width:${pc}%"></i></div><p class="${over ? 'warn-t' : 'ok-t'}">${budMsg}</p></div><div class="sug"><div><em>${s2.crop === 'Tomato' ? '🍅' : s2.crop === 'Wheat' ? '🌿' : '🌾'}</em><span><small>${cropLbl} · ${stageLbl} · ${s2.acres} ${lx.acUnit}</small><p>${sumLine}</p></span></div><div><em>💡</em><span><small>${lx.tipLabel}</small><p>${c.tip}</p></span></div></div>${extraAns}<p class="fine">${lx.priceNote}</p>`;
+            sbText = s2.apiRes ? agriToSpeechText(s2.apiRes) : `${cropLbl}, ${stageLbl}. ${sumLine}. ${u('cs')} ₹${c.total}. ${budMsg}`;
+        } else if (tab === 'scheme') {
+            const d = lx.sch[s.open];
+            const extraAns = s.loading ? `<div class="ans">${renderLoading()}</div>` : s.error ? `<div class="ans">${renderError(s.error)}</div>` : s.apiRes ? `<div class="ans">${renderAgriResponseCard(s.apiRes)}</div>` : s.ans ? `<div class="ans">💬 ${esc(s.ans)}</div>` : '';
+            h = `${extraAns}<div class="res-top"><span class="big-e">${SCH_META[s.open]}</span><div><span class="sb-tag">● ${u('act')}</span><h4>${d.n}</h4></div></div><div class="benefit"><small>${u('bn')}</small><b>${d.k}</b><p>${d.sub}</p></div><div class="deadline"><span>📅</span><div><small>${u('end')}</small><b>${d.end}</b><p>${d.endNote}</p></div></div><h5>${u('el')}</h5><ul class="chk">${d.elig.map(x => `<li>✅ ${x}</li>`).join('')}</ul><h5>${u('dc')}</h5><div class="opts">${d.docs.map(x => `<span class="sb-pill">📄 ${x}</span>`).join('')}</div><h5>${u('ap')}</h5><p class="what">${d.apply}</p>`;
+            sbText = s.apiRes ? agriToSpeechText(s.apiRes) : `${d.n}. ${d.k}. ${d.sub}. ${d.end}. ${d.endNote}. ${u('el')}: ${d.elig.join(', ')}.`;
+        } else {
+            if (s.loading || s.error || s.apiRes) {
+                h = `<div class="res-top"><span class="big-e">📘</span><div><h4>${esc(s.ans?.t || u('tpk'))}</h4></div></div>${s.loading ? renderLoading() : s.error ? renderError(s.error) : renderAgriResponseCard(s.apiRes)}`;
+                sbText = s.apiRes ? agriToSpeechText(s.apiRes) : '';
+            } else {
+                const k = lx.kn[s.topic], d = s.ans || { t: k.t, g: lx.knTag, d: k.d, m: k.m };
+                h = `<div class="res-top"><span class="big-e">${s.ans ? '📘' : KN_E[s.topic]}</span><div><span class="sb-tag">${esc(d.g || lx.knTag)}</span><h4>${esc(d.t)}</h4></div></div><p class="what">${esc(d.d)}</p>${d.m ? `<ul class="sb-metrics">${d.m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+                sbText = `${d.t}. ${d.d}`;
+            }
+        }
+        el.innerHTML = h;
+        const th = $('#thread');
+        if (th) th.scrollTop = th.scrollHeight;
+        const lb = $('#sbListen');
+        if (lb) lb.disabled = !sbText;
+    };
+
+    const renderView = () => {
+        const isDash = view === 'dashboard', isAbout = view === 'about', isTool = view === 'tool';
+        const dashEl = $('#view-dashboard'), aboutEl = $('#view-about'), toolEl = $('#view-tool');
+
+        dashEl.hidden = !isDash;
+        dashEl.classList.toggle('active', isDash);
+        aboutEl.hidden = !isAbout;
+        aboutEl.classList.toggle('active', isAbout);
+        toolEl.hidden = !isTool;
+        toolEl.classList.toggle('active', isTool);
+
+        const activeKey = isDash ? 'dashboard' : isAbout ? 'about' : tab;
+        $$('.side-opt').forEach(b => {
+            const act = b.dataset.nav === activeKey;
+            b.classList.toggle('on', act);
+            if (act) b.setAttribute('aria-current', 'page');
+            else b.removeAttribute('aria-current');
+        });
+        $$('.dock [data-dock]').forEach(b => b.classList.toggle('on', b.dataset.dock === activeKey));
+
+        if (isTool) {
+            $('#sandbox').classList.toggle('voice-mode', tab === 'voice');
+            const meta = (T[lang].views && T[lang].views[tab]) || T.en.views[tab];
+            $('#toolEyebrow').textContent = meta.e;
+            $('#toolTitle').textContent = meta.t;
+            $('#toolDesc').textContent = meta.d;
+            renderIn();
+            renderOut();
+            if (tab === 'soil' && !S.soil.topCrops && !S.soil.mlLoading) refreshMlCrops(0);
+            const vc = $('#voiceClear');
+            if (vc) vc.hidden = !(tab === 'voice' && S.voice.msgs.length > 0);
+        } else {
+            $('#sandbox').classList.remove('voice-mode');
+        }
+    };
+
+    const navigate = (target, val, pushHash = true) => {
+        if (target === 'dashboard' || target === 'about') {
+            view = target;
+        } else {
+            view = 'tool';
+            tab = target;
+            if (val) {
+                if (target === 'scheme') { S.scheme.open = val; S.scheme.ans = null; }
+                if (target === 'know') { S.know.topic = val; S.know.ans = null; }
+            }
+        }
+        if (pushHash) {
+            const nextHash = VIEW_HASH[view === 'tool' ? tab : view] || '#dashboard';
+            if (location.hash !== nextHash) history.pushState(null, '', nextHash);
+        }
+        renderView();
+        scrollTo({ top: 0, behavior: R.classList.contains('calm') ? 'auto' : 'smooth' });
+    };
+
+    const applyHash = () => {
+        const raw = location.hash.replace(/^#/, '').toLowerCase();
+        const mapped = HASH_MAP[raw];
+        if (!mapped || mapped === 'dashboard' || mapped === 'about') view = mapped || 'dashboard';
+        else { view = 'tool'; tab = mapped; }
+        renderView();
+    };
+
+    const both = () => { renderIn(); renderOut(); showOut(); };
+
+    const submitQ = async v => {
+        const s = S[tab];
+        const reqId = ++apiReqSeq;
+        if (tab === 'voice') {
+            const entry = { q: v, loading: true, res: null, err: null };
+            s.msgs.push(entry);
+            renderOut();
+            const vc = $('#voiceClear');
+            if (vc) vc.hidden = false;
+            $('#sbOut input[name=q]')?.focus();
+            try {
+                const res = await apiChat(v);
+                entry.loading = false;
+                entry.res = res;
+            } catch (err) {
+                entry.loading = false;
+                if (!on) {
+                    const r = match(v);
+                    entry.a = r.a;
+                    entry.tag = r.tag;
+                } else {
+                    entry.err = err?.message || 'Unable to reach AgriVeda backend';
+                }
+            }
+            if (tab === 'voice') renderOut();
+            return;
+        }
+        if (tab === 'disease') {
+            s.sample = 0;
+            s.img = null;
+            s.mode = 'text';
+            s.info = v;
+        } else if (tab === 'fert') {
+            const q = v.toLowerCase();
+            if (/wheat|గోధుమ|गेहूं/.test(q)) s.crop = 'Wheat';
+            else if (/tomato|టమాట|टमाटर/.test(q)) s.crop = 'Tomato';
+            else if (/paddy|rice|వరి|धान/.test(q)) s.crop = 'Paddy';
+            const m = q.match(/(\d+)\s*(day|days|రోజు|दिन)/);
+            if (m) s.stage = +m[1] <= 20 ? 0 : +m[1] <= 45 ? 1 : 2;
+        } else if (tab === 'scheme') {
+            const m = smatch(v);
+            s.open = m.k;
+        } else if (tab === 'know') {
+            s.ans = { g: 'AgriVeda', t: v, d: '' };
+        }
+        s.loading = true;
+        s.error = null;
+        s.apiRes = null;
+        if (tab === 'soil') renderOut();
+        else both();
+        showOut();
+        try {
+            const res = await apiChat(v);
+            if (reqId !== apiReqSeq && S[tab] !== s) return;
+            s.loading = false;
+            s.apiRes = res;
+        } catch (err) {
+            if (!on) {
+                const r = match(v);
+                s.loading = false;
+                if (tab === 'know') s.ans = { g: r.tag, t: v, d: r.a };
+                else s.ans = r.a;
+            } else {
+                s.loading = false;
+                s.error = err?.message || 'Unable to reach AgriVeda backend';
+            }
+        }
+        renderOut();
+        showOut();
+    };
+
+    const sbIn = $('#sbIn'), sandboxEl = $('#sandbox');
+    sandboxEl.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const d = b.dataset, s = S[tab], lx = l();
+        if (d.act === 'upload') $('#leafFile').click();
+        else if (d.act === 'mic') runMic(b, submitQ);
+        else if (d.act === 'loc') {
+            const n = $('#locNote');
+            if (!navigator.geolocation) {
+                S.soil.noteKey = 'nosup';
+                n.textContent = lx.locNoSup;
+                return;
+            }
+            n.textContent = lx.locFinding;
+            navigator.geolocation.getCurrentPosition(async p => {
+                const lat = Number(p.coords.latitude.toFixed(4));
+                const lon = Number(p.coords.longitude.toFixed(4));
+                Object.assign(S.soil, {
+                    lat, lon, noteKey: 'finding', loading: true, error: null, ans: null,
+                    coords: `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`
+                });
+                both();
+                try {
+                    const land = await apiLand(lat, lon);
+                    const w = land?.weather || null;
+                    const sg = land?.soilgrids || null;
+                    if (w && typeof w.temperature_2m === 'number') S.soil.temp = Math.min(45, Math.max(10, Math.round(w.temperature_2m)));
+                    if (w && typeof w.relative_humidity_2m === 'number') S.soil.humidity = Math.round(w.relative_humidity_2m);
+                    if (w && typeof w.wind_speed_10m === 'number') S.soil.wind = w.wind_speed_10m;
+                    if (w && typeof w.precipitation === 'number') S.soil.precipMm = w.precipitation;
+                    if (w && typeof w.precipitation_probability === 'number') {
+                        S.soil.rain = Math.min(100, Math.max(0, Math.round(w.precipitation_probability)));
+                    } else if (w && typeof w.precipitation === 'number') {
+                        S.soil.rain = Math.min(100, Math.max(0, Math.round(w.precipitation * 15)));
+                    }
+                    if (sg && typeof sg.phh2o === 'number') S.soil.ph = Math.min(9, Math.max(4.5, Number(sg.phh2o.toFixed(1))));
+                    if (Array.isArray(land?.top_crops) && land.top_crops.length) S.soil.topCrops = land.top_crops;
+                    S.soil.noteKey = w ? 'live' : 'offline';
+                    S.soil.landData = land;
+                    S.soil.apiRes = buildLandAgriResponse(land, l());
+                    S.soil.loading = false;
+                } catch (err) {
+                    S.soil.noteKey = 'offline';
+                    S.soil.loading = false;
+                    S.soil.error = err?.message || 'Unable to fetch live weather/soil telemetry';
+                }
+                both();
+            }, () => {
+                S.soil.noteKey = 'blocked';
+                renderIn();
+            }, { timeout: 8000 });
+        }
+        else if (d.dm) { s.mode = d.dm; renderIn(); }
+        else if (d.smp) { s.resKey = d.smp; s.sample = 1; s.img = null; s.loading = false; s.error = null; s.apiRes = null; both(); }
+        else if (d.sym) { const i = sbIn.querySelector('input[name=q]'); i.value = d.sym; sbIn.querySelector('form').requestSubmit(); }
+        else if (d.wpre) {
+            const P = { sunny: [30, 10], cloudy: [26, 40], rainy: [23, 80] }[d.wpre];
+            if (P) { S.soil.temp = P[0]; S.soil.rain = P[1]; S.soil.ans = null; S.soil.apiRes = null; S.soil.error = null; renderIn(); renderOut(); refreshMlCrops(0); }
+        }
+        else if (d.soil) { s.soil = d.soil; s.ans = null; s.apiRes = null; s.error = null; renderIn(); renderOut(); if (tab === 'soil') refreshMlCrops(0); }
+        else if (d.crop) { s.crop = d.crop; s.ans = null; s.apiRes = null; s.error = null; renderIn(); renderOut(); }
+        else if (d.stage !== undefined) { s.stage = +d.stage; s.ans = null; s.apiRes = null; s.error = null; renderIn(); renderOut(); }
+        else if (d.sch) { s.open = d.sch; s.ans = null; s.apiRes = null; s.error = null; both(); }
+        else if (d.know) { s.topic = d.know; s.ans = null; s.apiRes = null; s.error = null; both(); }
+        else if (d.ex) submitQ(T[lang].pk[d.ex].q);
+    });
+
+    sandboxEl.addEventListener('submit', e => {
+        const f = e.target;
+        if (!f.matches('.sb-form')) return;
+        e.preventDefault();
+        const v = f.q.value.trim();
+        if (!v) return;
+        f.reset();
+        submitQ(v);
+    });
+
+    sbIn.addEventListener('input', e => {
+        const r = e.target;
+        if (r.type !== 'range') return;
+        const k = r.dataset.k, v = +r.value, s = S[tab];
+        s[k] = v; s.ans = null;
+        r.parentElement.querySelector('output').textContent = fmt[k](v);
+        renderOut();
+        if (tab === 'soil') refreshMlCrops(150);
+    });
+
+    const render = () => {
+        const t = T[lang];
+        R.lang = lang;
+        $$('[data-i]').forEach(e => {
+            const k = e.dataset.i;
+            if (t[k] !== undefined) e.textContent = t[k];
+        });
+        const LANG_NAMES = { en: 'English', te: 'తెలుగు', hi: 'हिन्दी' };
+        $('#langLabel').textContent = LANG_NAMES[lang] || 'English';
+        $$('#langMenu [data-lang]').forEach(li => li.setAttribute('aria-selected', String(li.dataset.lang === lang)));
+        $('#themeLabel').textContent = R.dataset.theme === 'dark' ? t.ts : t.td;
+        $('#phIn').placeholder = u('ty');
+        const p = cq || t.pk[pk];
+        $$('.pk').forEach(b => b.classList.toggle('on', !cq && b.dataset.pk === pk));
+        $('#query').textContent = p.q;
+        if (cq?.loading) {
+            $('#scanTag').textContent = '...';
+            $('#answer').innerHTML = renderLoading();
+        } else if (cq?.err) {
+            $('#scanTag').textContent = '⚠️';
+            $('#answer').innerHTML = renderError(cq.err);
+        } else if (cq?.res) {
+            $('#scanTag').textContent = cq.res.source_used || (on ? p.t : `${p.t} (${t.nf2})`);
+            $('#answer').innerHTML = renderAgriResponseCard(cq.res);
+        } else {
+            $('#scanTag').textContent = on ? p.t : `${p.t} (${t.nf2})`;
+            $('#answer').textContent = p.a;
+        }
+        $('#listenText').textContent = spk ? t.sp : t.ls;
+        $('#sbListenTx').textContent = spk ? t.sb2 : t.lb;
+        $('#verText').textContent = on ? t.vo : t.vf;
+        $('#badgeText').textContent = on ? t.bo : t.bf;
+        $('#dataText').textContent = on ? t.do : t.df;
+        $('#sideNetTitle').textContent = on ? t.netOnSide : t.netOffSide;
+        $('#sideNetSub').textContent = on ? t.netOnSub : t.netOffSub;
+        $('#netLabelTop').textContent = on ? t.no : t.nf2;
+        $('#phNetLabel').textContent = on ? t.no : t.nf2;
+        $$('.sb-badge').forEach(b => { b.textContent = on ? t.bo : t.sr; });
+        renderView();
+    };
+
+    const probeHealth = async () => {
+        try { S.health = await apiHealth(); } catch { S.health = null; }
+    };
+
+    const renderNet = () => {
+        on = navigator.onLine !== false ? 1 : 0;
+        $('#preview').classList.toggle('off', !on);
+        $('#netPillTop').classList.toggle('off', !on);
+        $('#phNet').classList.toggle('off', !on);
+        $('.side-status').classList.toggle('off', !on);
+        $('#badgeIcon').setAttribute('href', on ? '#i-wifi' : '#i-off');
+        $('.r-on').classList.toggle('on', !!on);
+        $('.r-off').classList.toggle('on', !on);
+        const t = T[lang];
+        $('.r-on .st').textContent = on ? t.sa : t.ss;
+        $('.r-off .st').textContent = on ? t.ss : t.sa;
+        render();
+        probeHealth();
+    };
+
+    const say = txt => {
+        if (!('speechSynthesis' in window)) return;
+        if (spk) {
+            speechSynthesis.cancel();
+            spk = 0;
+            $('#listenBtn').classList.remove('speaking');
+            $('#sbListen')?.classList.remove('speaking');
+            return render();
+        }
+        speechSynthesis.cancel();
+        const u2 = new SpeechSynthesisUtterance(txt);
+        u2.lang = T[lang].lang;
+        spk = 1;
+        $('#listenBtn').classList.add('speaking');
+        $('#sbListen')?.classList.add('speaking');
+        render();
+        u2.onend = u2.onerror = () => {
+            spk = 0;
+            $('#listenBtn').classList.remove('speaking');
+            $('#sbListen')?.classList.remove('speaking');
+            render();
+        };
+        speechSynthesis.speak(u2);
+    };
+
+    const kb = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+
+    $('#leafFile').addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const url = URL.createObjectURL(f), im = new Image();
+        im.onload = () => {
+            URL.revokeObjectURL(url);
+            const sc = Math.min(1, 480 / Math.max(im.width, im.height));
+            const w = Math.round(im.width * sc), h = Math.round(im.height * sc);
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const cx = cv.getContext('2d');
+            cx.drawImage(im, 0, 0, w, h);
+            const px = cx.getImageData(0, 0, w, h).data;
+            let g = 0, y = 0;
+            for (let i = 0; i < px.length; i += 16) {
+                if (px[i + 1] > px[i] + 12 && px[i + 1] > px[i + 2]) g++;
+                else if (px[i] > px[i + 2] + 20) y++;
+            }
+            const spot = y > g * .35;
+            const enc = q => cv.toBlob(bl => {
+                if (bl.size > 78000 && q > .35) return enc(q - .15);
+                const r = new FileReader();
+                r.onload = async () => {
+                    const resKey = spot ? 'paddy' : 'healthy';
+                    const sizeInfo = `📦 ${kb(f.size)} → ${kb(bl.size)} (<80 KB)`;
+                    S.disease = { mode: 'photo', img: r.result, info: sizeInfo, resKey, sample: 0, loading: true, error: null, apiRes: null };
+                    cq = { q: `${f.name} (${kb(f.size)})`, t: `${kb(bl.size)} (<80 KB)`, loading: true };
+                    navigate('disease');
+                    render();
+                    try {
+                        const promptQ = lang === 'te'
+                            ? 'ఈ పంట ఆకు ఫోటోను పరిశీలించి తెగులు, తీవ్రత మరియు నివారణ చర్యలు చెప్పండి.'
+                            : lang === 'hi'
+                                ? 'इस फसल की पत्ती की फोटो देखकर रोग, गंभीरता और उपचार के उपाय बताएं।'
+                                : 'Identify the crop leaf disease, severity, and practical treatment steps from this photo.';
+                        const apiRes = await apiChatUpload(bl, promptQ, (f.name || 'leaf').replace(/\.[^.]+$/, '') + '.jpg');
+                        S.disease.loading = false;
+                        S.disease.apiRes = apiRes;
+                        cq = { q: `${f.name} (${kb(f.size)})`, t: apiRes.source_used, res: apiRes };
+                    } catch (err) {
+                        S.disease.loading = false;
+                        S.disease.error = err?.message || 'Image diagnosis request failed';
+                        cq = { q: `${f.name} (${kb(f.size)})`, t: '⚠️', err: S.disease.error };
+                    }
+                    render();
+                };
+                r.readAsDataURL(bl);
+            }, 'image/jpeg', q);
+            enc(.68);
+        };
+        im.src = url;
+        e.target.value = '';
+    });
+
+    const submitHeroChat = async v => {
+        const reqId = ++apiReqSeq;
+        cq = { q: v, t: 'AgriVeda', loading: true };
+        render();
+        try {
+            const res = await apiChat(v);
+            if (reqId !== apiReqSeq) return;
+            cq = { q: v, t: res.source_used || 'agriveda', res };
+        } catch (err) {
+            if (!on) {
+                const r = match(v);
+                cq = { q: v, t: r.tag, a: r.a };
+            } else {
+                cq = { q: v, t: '⚠️', err: err?.message || 'Unable to reach AgriVeda backend' };
+            }
+        }
+        render();
+    };
+
+    $('#phCam').addEventListener('click', () => $('#leafFile').click());
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const runMic = (btn, cb) => {
+        if (!SR) {
+            const q = T[lang].pk.leaf.q;
+            if (cb) return cb(q);
+            return submitHeroChat(q);
+        }
+        const rc = new SR();
+        rc.lang = T[lang].lang;
+        btn.classList.add('listening');
+        rc.onresult = ev => {
+            const v = ev.results[0][0].transcript;
+            if (cb) return cb(v);
+            submitHeroChat(v);
+        };
+        rc.onend = rc.onerror = () => btn.classList.remove('listening');
+        rc.start();
+    };
+
+    $('#phMic').addEventListener('click', () => runMic($('#phMic')));
+
+    const langBtn = $('#langBtn'), langMenu = $('#langMenu'), langDD = $('#langDD');
+    const setLangMenu = open => {
+        langMenu.hidden = !open;
+        langBtn.setAttribute('aria-expanded', String(open));
+    };
+    langBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        setLangMenu(langMenu.hidden);
+    });
+    $$('#langMenu [data-lang]').forEach(li => li.addEventListener('click', e => {
+        e.stopPropagation();
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        spk = 0;
+        $('#listenBtn').classList.remove('speaking');
+        $('#sbListen')?.classList.remove('speaking');
+        cq = null;
+        lang = li.dataset.lang;
+        setLangMenu(false);
+        renderNet();
+    }));
+    document.addEventListener('click', e => {
+        if (!langMenu.hidden && !langDD.contains(e.target)) setLangMenu(false);
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !langMenu.hidden) { setLangMenu(false); langBtn.focus(); }
+    });
+
+    addEventListener('online', renderNet);
+    addEventListener('offline', renderNet);
+
+    $$('.pk').forEach(b => b.addEventListener('click', () => { cq = null; pk = b.dataset.pk; render(); }));
+
+    $('#phForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const v = $('#phIn').value.trim();
+        if (!v) return;
+        $('#phIn').value = '';
+        submitHeroChat(v);
+    });
+
+    $('#listenBtn').addEventListener('click', () => say(cq?.res ? agriToSpeechText(cq.res) : $('#answer').textContent));
+    $('#sbListen').addEventListener('click', () => { if (sbText) say(sbText); });
+    $('#voiceClear').addEventListener('click', () => {
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        spk = 0;
+        S.voice.msgs = [];
+        renderView();
+    });
+
+    $$('[data-nav]').forEach(el => el.addEventListener('click', e => {
+        e.preventDefault();
+        navigate(el.dataset.nav);
+    }));
+
+    $$('[data-dock]').forEach(el => el.addEventListener('click', () => {
+        navigate(el.dataset.dock);
+    }));
+
+    addEventListener('hashchange', applyHash);
+
+    applyHash();
+    renderNet();
+})();

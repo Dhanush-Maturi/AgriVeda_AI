@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sun">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriVeda – Grow Smarter. Farm Better. With AI.</title>
+<meta name="description" content="AgriVeda: offline-first AI farming assistant in Telugu, Hindi and English.">
+<meta name="theme-color" content="#183F2B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F3D2A'/%3E%3Cpath d='M6 18c0-7 4-11 12-11 0 8-4 12-11 12M6 18l6-6' fill='none' stroke='%23B7E4C7' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#0F6B46"/><path d="M8 23C8 13.5 13.5 8 24 8c0 10.5-5.5 16-16 16M8 23l9-9" fill="none" stroke="#F7F5EB" stroke-width="2.3" stroke-linecap="round"/><circle cx="22.5" cy="22.5" r="2.8" fill="#F5C451"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a11 11 0 0 1 14 0M1.4 9a16 16 0 0 1 21.2 0M8.5 16.1a6 6 0 0 1 7 0M12 20h.01"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><path d="M2 2l20 20M16.7 11.1A11 11 0 0 1 19 12.5M5 12.5a11 11 0 0 1 5.2-2.9M8.5 16.1a6 6 0 0 1 7 0M12 20h.01"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10zM2 21c0-3 1.9-5.5 5.2-7.2 2-1 4-1.6 6.8-2"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M12 3v1.5M4.2 6.2l1 1M19.8 6.2l-1 1M2.5 13H4M7 12a5 5 0 0 1 9.6-1.9M6.5 20h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.4 12.5 3.8 3.8 0 0 0 6.5 20z"/></symbol>
+<symbol id="i-sprout" viewBox="0 0 24 24"><path d="M7 20h10M12 20v-9M12 11C12 7 9 5 5 5c0 4 2 6 7 6zM12 13c0-3.5 2.5-6 7-6 0 4-2.5 6-7 6z"/></symbol>
+<symbol id="i-gov" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10l10-7 10 7z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav"><div class="nav-in">
+  <a class="brand" href="#dashboard" data-nav="dashboard"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg><span>AgriVeda</span></a>
+  <div class="nav-tools">
+    <span class="net-pill" id="netPillTop" aria-live="polite"><i class="net-dot"></i><span id="netLabelTop">Online</span></span>
+    <div class="lang-dd" id="langDD">
+      <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+        <svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>
+        <span id="langLabel">English</span>
+        <svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg>
+      </button>
+      <ul class="lang-menu" id="langMenu" role="listbox" aria-label="Select language" hidden>
+        <li role="option" data-lang="en" lang="en" aria-selected="true"><span>English</span><svg class="ic ck" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li role="option" data-lang="te" lang="te" aria-selected="false"><span>తెలుగు</span><svg class="ic ck" aria-hidden="true"><use href="#i-check"/></svg></li>
+        <li role="option" data-lang="hi" lang="hi" aria-selected="false"><span>हिन्दी</span><svg class="ic ck" aria-hidden="true"><use href="#i-check"/></svg></li>
+      </ul>
+    </div>
+    <button class="btn btn-ghost" id="themeBtn" aria-pressed="false" aria-label="Theme"><svg class="ic" aria-hidden="true"><use id="themeIcon" href="#i-moon"/></svg><span id="themeLabel">Dark Mode</span></button>
+  </div>
+</div></header>
+
+<div class="app-shell wrap">
+  <aside class="sidebar" aria-label="App options">
+    <p class="side-label" data-i="opt_menu">Menu Options</p>
+    <nav class="side-nav" id="sideNav">
+      <button class="side-opt on" data-nav="dashboard" aria-current="page"><svg class="ic"><use href="#i-home"/></svg><span data-i="nd">Dashboard</span></button>
+      <button class="side-opt" data-nav="voice"><svg class="ic"><use href="#i-mic"/></svg><span data-i="bv">Voice</span></button>
+      <button class="side-opt" data-nav="disease"><svg class="ic"><use href="#i-leaf"/></svg><span data-i="bl">Leaf Scan</span></button>
+      <button class="side-opt" data-nav="soil"><svg class="ic"><use href="#i-cloud"/></svg><span data-i="bs">Soil &amp; Weather</span></button>
+      <button class="side-opt" data-nav="fert"><svg class="ic"><use href="#i-sprout"/></svg><span data-i="bf2">Fertilizer</span></button>
+      <button class="side-opt" data-nav="scheme"><svg class="ic"><use href="#i-gov"/></svg><span data-i="bsc">Schemes</span></button>
+      <button class="side-opt" data-nav="know"><svg class="ic"><use href="#i-book"/></svg><span data-i="bk">Handbook</span></button>
+      <button class="side-opt" data-nav="about"><svg class="ic"><use href="#i-info"/></svg><span data-i="na">About</span></button>
+    </nav>
+    <div class="side-status">
+      <span class="side-st-dot" id="sideDot"></span>
+      <div>
+        <strong id="sideNetTitle">Online · Live AI</strong>
+        <small id="sideNetSub" data-i="s2">Offline data</small>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" class="workspace">
+    <input type="file" id="leafFile" accept="image/*" hidden>
+
+    <!-- VIEW: DASHBOARD -->
+    <section class="view active" id="view-dashboard" data-view="dashboard">
+      <div class="hero-card">
+        <img class="hero-bg" src="assets/hero.jpg" alt="Terraced green crop fields with a young sprout" fetchpriority="high">
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="pill"><span class="pill-dot"></span><span data-i="pl">Works on 2G &amp; Offline</span></p>
+            <h1><span data-i="h1">Grow Smarter. Farm Better.</span> <em class="h1-ac" data-i="h1a">With AI.</em></h1>
+            <p class="sub" data-i="sb">Ask by voice, snap a leaf, or check weather &amp; schemes in 3 languages.</p>
+            <div class="cta-row">
+              <button class="btn btn-light btn-lg" data-nav="voice"><svg class="ic"><use href="#i-mic"/></svg><span data-i="c1">Open Voice Assistant</span></button>
+              <button class="btn btn-glass btn-lg" data-nav="disease"><svg class="ic"><use href="#i-leaf"/></svg><span data-i="c2">Scan Crop Leaf</span></button>
+            </div>
+            <ul class="hero-proof">
+              <li><svg class="ic"><use href="#i-check"/></svg><span data-i="p1">Voice answers in your language</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span data-i="p2">Leaf check under 80 KB</span></li>
+              <li><svg class="ic"><use href="#i-check"/></svg><span data-i="p3">Free for Indian farmers</span></li>
+            </ul>
+          </div>
+
+          <div class="hero-stage">
+            <div class="phone" id="preview">
+              <div class="ph-head">
+                <div class="ph-brand"><span class="ph-dot"></span><strong>AgriVeda</strong></div>
+                <span class="ph-net" id="phNet" aria-live="polite"><i class="net-dot"></i><span id="phNetLabel">Online</span></span>
+              </div>
+              <div class="ph-status"><svg class="ic"><use id="badgeIcon" href="#i-wifi"/></svg><span id="badgeText"></span></div>
+              <div class="ph-picks">
+                <button class="pk on" data-pk="leaf" data-i="kl">Leaf</button><button class="pk" data-pk="soil" data-i="ks">Weather</button><button class="pk" data-pk="fert" data-i="kf">NPK</button><button class="pk" data-pk="scheme" data-i="kc">Scheme</button>
+              </div>
+              <div class="chat">
+                <div class="bubble msg-user"><p id="query"></p><span class="scan-tag"><svg class="ic"><use href="#i-cam"/></svg><span id="scanTag"></span></span></div>
+                <div class="bubble msg-ai"><p class="ver"><svg class="ic"><use href="#i-shield"/></svg><span id="verText"></span></p><p id="answer"></p>
+                  <button class="listen" id="listenBtn"><svg class="ic"><use href="#i-vol"/></svg><span id="listenText">Listen</span><span class="wave"><i></i><i></i><i></i><i></i></span></button>
+                </div>
+              </div>
+              <form class="ph-ask" id="phForm">
+                <button type="button" class="ph-ic" id="phCam" aria-label="Upload leaf photo"><svg class="ic"><use href="#i-cam"/></svg></button>
+                <button type="button" class="ph-ic" id="phMic" aria-label="Speak question"><svg class="ic"><use href="#i-mic"/></svg></button>
+                <input id="phIn" type="text" placeholder="Ask or speak…" aria-label="Ask a question">
+                <button type="submit" class="ph-go" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>
+              </form>
+              <p class="data-bar"><svg class="ic"><use href="#i-zap"/></svg><span id="dataText"></span></p>
+            </div>
+            <p class="demo-note" data-i="dn">Speak, upload a leaf photo, or tap a topic.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ABOUT -->
+    <section class="view" id="view-about" data-view="about" hidden>
+      <div class="view-head">
+        <button class="btn btn-outline btn-back" data-nav="dashboard"><svg class="ic"><use href="#i-back"/></svg><span data-i="bkd">Dashboard</span></button>
+        <div class="view-title-wrap">
+          <p class="eyebrow" data-i="about_eye">ABOUT AGRIVEDA</p>
+          <h2 data-i="about_title">About AgriVeda</h2>
+          <p class="lead" data-i="about_desc">Offline-first AI farming companion built for Indian farmers in Telugu, Hindi, and English.</p>
+        </div>
+        <span class="sb-badge" data-i="sr">Offline · 0 KB</span>
+      </div>
+
+      <div class="about-stack">
+        <div class="arch-box">
+          <div class="arch-head">
+            <div><p class="eyebrow" data-i="he">RELIABLE BY DESIGN</p><h2 data-i="ht">How your question gets answered — online or offline</h2></div>
+            <p class="arch-sub" data-i="hs">Checks zero-data phone memory first.</p>
+          </div>
+          <ol class="tiers">
+            <li class="tier"><span class="step-num">01</span><h3 data-i="t1t">Smart Routing</h3><p data-i="t1d">Groq intent router &amp; multilingual translation.</p><span class="tech-note" data-i="t1n">gpt-oss-20b · EN / TE / HI</span></li>
+            <li class="tier"><span class="step-num">02</span><h3 data-i="t2t">Verified Knowledge</h3><p data-i="t2d">ChromaDB + FlashRank reranker &amp; live DuckDuckGo mandi search.</p><span class="tech-note" data-i="t2n">E5-Small · MultiBERT · ddgs</span></li>
+            <li class="tier"><span class="step-num">03</span><h3 data-i="t3t">Geo &amp; ML Engine</h3><p data-i="t3d">Live weather/satellite telemetry + Kaggle ML crop recommendation model.</p><span class="tech-note" data-i="t3n">Open-Meteo · crop_model.pkl</span></li>
+            <li class="tier"><span class="step-num">04</span><h3 data-i="t4t">Resilient AI</h3><p data-i="t4d">Gemini multimodal/regional answers with Groq speed &amp; Ollama offline fallback.</p>
+              <div class="routes">
+                <p class="route r-on on"><svg class="ic"><use href="#i-wifi"/></svg><span data-i="ro">Online: Gemini + Groq</span><em class="st">Active</em></p>
+                <p class="route r-off"><svg class="ic"><use href="#i-off"/></svg><span data-i="rf">Offline: Ollama Local</span><em class="st">Standby</em></p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <ul class="specs">
+          <li><b>&lt; 80 KB</b><span data-i="s1">2G leaf uploads</span></li>
+          <li><b>0 KB</b><span data-i="s2">Offline data</span></li>
+          <li><b>3+</b><span data-i="s3">Telugu, Hindi, English</span></li>
+          <li><b data-i="s4b">100% Free</b><span data-i="s4">Open for farmers</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- VIEW: TOOL WORKSPACE (Voice, Leaf Scan, Soil & Weather, Fertilizer Selection, Schemes, Handbook) -->
+    <section class="view" id="view-tool" data-view="tool" hidden>
+      <div class="view-head">
+        <button class="btn btn-outline btn-back" data-nav="dashboard"><svg class="ic"><use href="#i-back"/></svg><span data-i="bkd">Dashboard</span></button>
+        <div class="view-title-wrap">
+          <p class="eyebrow" id="toolEyebrow">AGRIVEDA TOOL</p>
+          <h2 id="toolTitle">Tool Name</h2>
+          <p class="lead" id="toolDesc">Tool description</p>
+        </div>
+        <span class="sb-badge" data-i="sr">Offline · 0 KB</span>
+      </div>
+
+      <div class="sandbox" id="sandbox">
+        <div class="sb-body">
+          <div class="sb-in" id="sbIn"></div>
+          <div class="sb-out" id="sbOut" aria-live="polite"></div>
+        </div>
+        <div class="sb-foot">
+          <div class="sb-foot-left">
+            <button class="btn btn-outline" id="sbListen"><svg class="ic"><use href="#i-vol"/></svg><span id="sbListenTx">Listen Aloud</span></button>
+            <button class="btn btn-outline" id="voiceClear" hidden><svg class="ic"><use href="#i-refresh"/></svg><span data-i="nc_btn">New Chat</span></button>
+          </div>
+          <div class="sb-next-row">
+            <button class="btn btn-outline" data-nav="dashboard"><svg class="ic"><use href="#i-home"/></svg><span data-i="nd">Dashboard</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="foot wrap">
+  <span class="brand"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>AgriVeda</span>
+  <span data-i="fn">Built for Indian farmers · Telugu, Hindi &amp; English</span>
+  <div class="foot-links">
+    <a href="#dashboard" data-nav="dashboard" data-i="nd">Dashboard</a>
+    <a href="#fertilizer" data-nav="fert" data-i="bf2">Fertilizer</a>
+    <a href="#schemes" data-nav="scheme" data-i="bsc">Schemes</a>
+    <a href="#about" data-nav="about" data-i="na">About</a>
+  </div>
+</footer>
+
+<nav class="dock" id="dock" aria-label="Quick options">
+  <button data-dock="dashboard" class="on"><svg class="ic"><use href="#i-home"/></svg><span data-i="nd">Dashboard</span></button>
+  <button data-dock="voice"><svg class="ic"><use href="#i-mic"/></svg><span data-i="bv">Voice</span></button>
+  <button data-dock="disease"><svg class="ic"><use href="#i-leaf"/></svg><span data-i="bl_dock">Leaf</span></button>
+  <button data-dock="soil"><svg class="ic"><use href="#i-cloud"/></svg><span data-i="bs_dock">Soil &amp; Weather</span></button>
+  <button data-dock="fert"><svg class="ic"><use href="#i-sprout"/></svg><span data-i="bf2">Fertilizer</span></button>
+  <button data-dock="scheme"><svg class="ic"><use href="#i-gov"/></svg><span data-i="bsc">Schemes</span></button>
+  <button data-dock="know"><svg class="ic"><use href="#i-book"/></svg><span data-i="bk">Handbook</span></button>
+  <button data-dock="about"><svg class="ic"><use href="#i-info"/></svg><span data-i="na">About</span></button>
+</nav>
+
+<script src="script.js" defer></script>
+</body>
+</html>

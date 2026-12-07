@@ -1,0 +1,30 @@
+# Core Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+python-dotenv>=1.0.1
+python-multipart>=0.0.12
+
+# Vector DB & Multilingual CPU Embeddings + Reranker
+chromadb>=0.5.15
+sentence-transformers>=3.1.0
+flashrank>=0.2.9
+
+# Deterministic Crop ML Inference
+scikit-learn>=1.6.0
+joblib>=1.4.0
+pandas>=2.2.0
+
+# HTTP Client, Image Processing & Online AI Integrations
+httpx>=0.27.2
+pillow>=10.0.0
+groq>=0.11.0
+google-genai>=0.5.0
+ddgs>=9.0.0
+
+# Offline Voice (lazy-loaded on CPU with int8)
+faster-whisper>=1.0.3
+
+# Testing
+pytest>=8.3.0
