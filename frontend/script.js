@@ -49,7 +49,7 @@
             lang: 'en-IN', sa: 'Active', ss: 'Standby', td: 'Dark Mode', ts: 'Sunlight Mode',
             ls: 'Listen', sp: 'Playing…', lb: 'Listen Aloud', sb2: 'Stop',
             vo: 'Verified · ICAR', vf: 'Verified · Offline', bo: 'Live AI + Weather', bf: 'Offline · Saved',
-            do: 'Fast upload · <80 KB', df: 'Offline ready', up: 'Upload Leaf',
+            do: 'Fast AI photo scan', df: 'Offline ready', up: 'Upload Leaf',
             opt_menu: 'Menu Options', nd: 'Dashboard', bkd: 'Dashboard', no: 'Online', nf2: 'Offline', more_btn: 'More',
             bl: 'Leaf Scan', bs: 'Soil & Weather', bl_dock: 'Leaf', bs_dock: 'Soil & Weather', na: 'About',
             about_eye: 'ABOUT AGRIVEDA', about_title: 'About AgriVeda',
@@ -74,16 +74,20 @@
         },
         te: {
             lang: 'te-IN', opt_menu: 'మెనూ ఆప్షన్లు', nd: 'డ్యాష్‌బోర్డ్', nhome: 'హోమ్', nav_cta: 'AI ని అడగండి', bkd: 'డ్యాష్‌బోర్డ్', no: 'ఆన్‌లైన్', nf2: 'ఆఫ్‌లైన్', more_btn: 'మరిన్ని',
-            cap1: '3 భాషల్లో వాయిస్', cap2: 'ఆకు స్కాన్ < 80 KB', cap3: 'లైవ్ వాతావరణం & మండి', cap4: 'ఆఫ్‌లైన్ సిద్ధం',
+            cap1: '3 భాషల్లో వాయిస్', cap2: 'తక్షణ ఆకు స్కాన్', cap3: 'లైవ్ వాతావరణం & మండి', cap4: 'ఆఫ్‌లైన్ సిద్ధం',
             netOnSide: 'ఆన్‌లైన్ · లైవ్ AI', netOffSide: 'ఆఫ్‌లైన్ · ఫోన్ AI',
             netOnSub: 'ఆఫ్‌లైన్ బ్యాకప్ సిద్ధం', netOffSub: 'ఆఫ్‌లైన్ మోడ్ సిద్ధం',
+            bento_ml_eye: 'పంట మోడల్', bento_ml_title: 'తగిన పంటలు',
+            bento_rain_eye: 'తేమ & వర్షం', bento_rain_title: 'స్ప్రే సమయం',
+            spark_today: 'ఈరోజు', spark_3day: '3 రోజులు',
+            sparkPeak: 'గరిష్టం', sparkMoisture: 'నేల తేమ', sparkHum: 'తేమ',
             td: 'డార్క్ మోడ్', ts: 'సన్‌లైట్ మోడ్', nf: 'ఫీచర్లు', nt: 'ట్రై', nh: 'విధానం', nc: 'తెరవండి →',
             pl: 'ICAR ధృవీకృతం · లైవ్ AI & ఆఫ్‌లైన్', h1: 'తెలివిగా సాగు చేయండి.', h1a: 'AI తో అధిక దిగుబడి.',
             sb: 'మాట్లాడండి, ఆకు ఫోటో, వాతావరణం చూడండి.', c1: 'అగ్రివేదను అడగండి', c2: 'ఆకు పరీక్షించండి',
             nc_btn: 'కొత్త చాట్',
-            p1: 'తెలుగు', p2: '<80 KB', p3: 'ఉచితం', dn: 'మాట్లాడండి, ఆకు ఫోటో అప్‌లోడ్ చేయండి లేదా కింది అంశాన్ని ఎంచుకోండి.',
+            p1: 'తెలుగు', p2: 'వేగవంతమైన AI నిర్ధారణ', p3: 'ఉచితం', dn: 'మాట్లాడండి, ఆకు ఫోటో అప్‌లోడ్ చేయండి లేదా కింది అంశాన్ని ఎంచుకోండి.',
             fc_crop_t: 'పంట గైడ్లు & హ్యాండ్‌బుక్', fc_crop_d: 'ICAR విత్తన లోతు, స్ప్రే నియమాలు & నీటి పొదుపు సూచనలు.',
-            fc_leaf_t: 'ఆకు తెగుళ్ల నిర్ధారణ', fc_leaf_d: 'ఆకు ఫోటో తీయండి (<80 KB) లేదా లక్షణాలతో మందు తెలుసుకోండి.',
+            fc_leaf_t: 'ఆకు తెగుళ్ల నిర్ధారణ', fc_leaf_d: 'ఆకు ఫోటో తీయండి లేదా లక్షణాలతో తక్షణ మందు తెలుసుకోండి.',
             fc_soil_t: 'నేల & పంట అనుకూలత', fc_soil_d: 'మీ నేల రకం, pH బట్టి లాభదాయకమైన పంటలు చూడండి.',
             fc_weather_t: 'వాతావరణం & స్ప్రే సమాచారం', fc_weather_d: 'GPS వర్షపాతం, ఉష్ణోగ్రత మరియు స్ప్రే సమయ సూచనలు.',
             fc_fert_t: 'ఎరువులు & NPK ప్రణాళిక', fc_fert_d: 'మీ బడ్జెట్ ప్రకారం యూరియా, DAP, MOP మోతాదు లెక్కించండి.',
@@ -91,7 +95,7 @@
             dash_demo_eye: 'త్వరిత సమాధానం', dash_demo_title: 'ఇక్కడే ప్రశ్న అడగండి లేదా ఆకు ఫోటో పరీక్షించండి',
             kl: 'ఆకు', ks: 'వాతావరణం', kf: 'NPK', kc: 'పథకం', ls: 'వినండి', sp: 'వినిపిస్తోంది…',
             lb: 'వినండి', sb2: 'ఆపండి', vo: 'ధృవీకరించబడింది · ICAR', vf: 'ధృవీకరించబడింది · ఆఫ్‌లైన్', bo: 'లైవ్ AI + వాతావరణం', bf: 'ఆఫ్‌లైన్ · సేవ్ చేయబడింది',
-            do: 'వేగవంతమైన అప్‌లోడ్ · <80 KB', df: 'ఆఫ్‌లైన్ సిద్ధం', fe: 'రైతుల కోసం', ft: 'టూల్ తెరవడానికి ఆప్షన్ ఎంచుకోండి',
+            do: 'వేగవంతమైన AI ఫోటో స్కాన్', df: 'ఆఫ్‌లైన్ సిద్ధం', fe: 'రైతుల కోసం', ft: 'టూల్ తెరవడానికి ఆప్షన్ ఎంచుకోండి',
             fl: 'కింది ఏదైనా కార్డ్ ఎంచుకోండి — ప్రతిదీ ప్రత్యేక పేజీలో తెరుచుకుంటుంది.',
             f1t: 'వాయిస్ సహాయం', f1d: '3 భాషల్లో వినండి.', f2t: 'తెగుళ్ల స్కాన్', f2d: 'ఆకుతో మందు.',
             f3t: 'నేల, వాతావరణం', f3d: 'వర్ష, ఉష్ణోగ్రత చూడండి.', f4t: 'ఎరువుల ఎంపిక', f4d: 'తగిన NPK మోతాదు.',
@@ -101,7 +105,7 @@
             about_eye: 'అగ్రివేద గురించి', about_title: 'అగ్రివేద గురించి',
             about_desc: 'తెలుగు, హిందీ మరియు ఇంగ్లీష్‌లో భారతీయ రైతుల కోసం ఆన్‌లైన్ మరియు ఆఫ్‌లైన్ AI వ్యవసాయ సహాయకుడు.',
             sr: '0 KB · ఆఫ్‌లైన్', up: 'ఫోటో',
-            he: 'నమ్మకమైన విధానం', ht: 'మీ ప్రశ్నకు సమాధానం ఎలా వస్తుంది — ఆన్‌లైన్ లేదా ఆఫ్‌లైన్', hs: 'ముందు 0-డేటా ఫోన్ మెమరీని చూస్తుంది.',
+            he: 'నమ్మకమైన విధానం', ht: 'మీ ప్రశ్నకు సమాధానం ఎలా వస్తుంది — ఆన్‌లైన్ లేదా ఆఫ్‌లైన్', hs: 'లైవ్ క్లౌడ్ AI & తక్షణ ఆఫ్‌లైన్ బ్యాకప్.',
             t1t: 'స్మార్ట్ రూటింగ్', t1d: 'Groq ఇంటెంట్ రౌటర్ & బహుభాషా అనువాదం.', t1n: 'gpt-oss-20b · EN / TE / HI',
             t2t: 'ధృవీకరించబడిన జ్ఞానం', t2d: 'ChromaDB + FlashRank రీర్యాంకర్ & లైవ్ DuckDuckGo మండి శోధన.', t2n: 'E5-Small · MultiBERT · ddgs',
             t3t: 'జియో & ML ఇంజిన్', t3d: 'లైవ్ వాతావరణ/శాటిలైట్ టెలిమెట్రీ + Kaggle ML పంట సిఫార్సు మోడల్.', t3n: 'Open-Meteo · crop_model.pkl',
@@ -125,16 +129,20 @@
         },
         hi: {
             lang: 'hi-IN', opt_menu: 'मेनू विकल्प', nd: 'डैशबोर्ड', nhome: 'होम', nav_cta: 'AI से पूछें', bkd: 'डैशबोर्ड', no: 'ऑनलाइन', nf2: 'ऑफ़लाइन', more_btn: 'अधिक',
-            cap1: '3 भाषाओं में वॉइस', cap2: 'पत्ती स्कैन < 80 KB', cap3: 'लाइव मौसम व मंडी', cap4: 'ऑफ़लाइन तैयार',
+            cap1: '3 भाषाओं में वॉइस', cap2: 'त्वरित पत्ती स्कैन', cap3: 'लाइव मौसम व मंडी', cap4: 'ऑफ़लाइन तैयार',
             netOnSide: 'ऑनलाइन · लाइव AI', netOffSide: 'ऑफ़लाइन · फ़ोन AI',
             netOnSub: 'ऑफ़लाइन बैकअप तैयार', netOffSub: 'ऑफ़लाइन मोड तैयार',
+            bento_ml_eye: 'फ़सल मॉडल', bento_ml_title: 'उपयुक्त फ़सलें',
+            bento_rain_eye: 'नमी व बारिश', bento_rain_title: 'स्प्रे समय',
+            spark_today: 'आज', spark_3day: '3 दिन',
+            sparkPeak: 'चरम', sparkMoisture: 'मिट्टी नमी', sparkHum: 'नमी',
             td: 'डार्क मोड', ts: 'लाइट मोड', nf: 'सुविधाएँ', nt: 'आज़माएँ', nh: 'तकनीक', nc: 'खोलें →',
             pl: 'ICAR-सत्यापित · लाइव AI व ऑफ़लाइन', h1: 'समझदारी से खेती करें।', h1a: 'AI से बेहतर पैदावार।',
             sb: 'बोलें, फोटो लें, मौसम व योजना जानें।', c1: 'एग्रीवेदा से पूछें', c2: 'पत्ती जांच करें',
             nc_btn: 'नई चैट',
-            p1: 'हिन्दी में जवाब', p2: '<80 KB फोटो', p3: 'मुफ़्त', dn: 'बोलें, पत्ती की फोटो डालें या नीचे कोई विषय चुनें।',
+            p1: 'हिन्दी में जवाब', p2: 'तेज़ AI पत्ती जांच', p3: 'मुफ़्त', dn: 'बोलें, पत्ती की फोटो डालें या नीचे कोई विषय चुनें।',
             fc_crop_t: 'फसल गाइड और हैंडबुक', fc_crop_d: 'ICAR बुवाई गहराई, छिड़काव नियम और जल बचत सलाह।',
-            fc_leaf_t: 'पत्ती रोग पहचान', fc_leaf_d: 'पत्ती की फोटो अपलोड करें (<80 KB) या लक्षण चुनें।',
+            fc_leaf_t: 'पत्ती रोग पहचान', fc_leaf_d: 'पत्ती की फोटो अपलोड करें या लक्षण चुनकर तुरंत सलाह पाएं।',
             fc_soil_t: 'मिट्टी और उपयुक्त फसलें', fc_soil_d: 'मिट्टी के प्रकार और pH के अनुसार उपयुक्त फसलें देखें।',
             fc_weather_t: 'मौसम और छिड़काव जांच', fc_weather_d: 'GPS बारिश, तापमान और लाइव छिड़काव सुरक्षा सलाह।',
             fc_fert_t: 'खाद और NPK योजना', fc_fert_d: 'अपने बजट के अनुसार यूरिया, DAP और MOP की मात्रा जानें।',
@@ -142,7 +150,7 @@
             dash_demo_eye: 'त्वरित सहायता', dash_demo_title: 'यहीं सवाल पूछें, बोलें या पत्ती की फोटो जांचें',
             kl: 'पत्ती', ks: 'मौसम', kf: 'NPK', kc: 'योजना', ls: 'सुनें', sp: 'बोल रहा है…',
             lb: 'सुनें', sb2: 'रोकें', vo: 'सत्यापित · ICAR', vf: 'सत्यापित · ऑफ़लाइन', bo: 'लाइव AI + मौसम', bf: 'ऑफ़लाइन · सहेजा गया',
-            do: 'तेज़ अपलोड · <80 KB', df: 'ऑफ़लाइन तैयार', fe: 'किसानों के लिए', ft: 'टूल खोलने के लिए विकल्प चुनें',
+            do: 'तेज़ AI फोटो स्कैन', df: 'ऑफ़लाइन तैयार', fe: 'किसानों के लिए', ft: 'टूल खोलने के लिए विकल्प चुनें',
             fl: 'नीचे कोई भी विकल्प चुनें — हर टूल अपने अलग पेज पर खुलेगा।',
             f1t: 'वॉइस', f1d: '3 भाषाओं में।', f2t: 'रोग स्कैन', f2d: 'पत्ते से रोग जानें।',
             f3t: 'मिट्टी, मौसम', f3d: 'बारिश व तापमान देखें.', f4t: 'खाद चयन', f4d: 'सही NPK जानें.',
@@ -152,7 +160,7 @@
             about_eye: 'एग्रीवेदा के बारे में', about_title: 'एग्रीवेदा के बारे में',
             about_desc: 'तेलुगु, हिन्दी और अंग्रेज़ी में भारतीय किसानों के लिए ऑनलाइन और ऑफ़लाइन AI कृषि सहायक।',
             sr: 'ऑफ़लाइन · 0 KB', up: 'फोटो',
-            he: 'विश्वसनीय डिज़ाइन', ht: 'आपका सवाल कैसे हल होता है — ऑनलाइन या ऑफ़लाइन', hs: 'पहले 0-डेटा फ़ोन मेमोरी देखता है।',
+            he: 'विश्वसनीय डिज़ाइन', ht: 'आपका सवाल कैसे हल होता है — ऑनलाइन या ऑफ़लाइन', hs: 'लाइव क्लाउड AI और तुरंत ऑफ़लाइन बैकअप।',
             t1t: 'स्मार्ट रूटिंग', t1d: 'Groq इंटेंट राउटर और बहुभाषी अनुवाद।', t1n: 'gpt-oss-20b · EN / TE / HI',
             t2t: 'सत्यापित ज्ञान', t2d: 'ChromaDB + FlashRank रीरैंकर और लाइव DuckDuckGo मंडी खोज।', t2n: 'E5-Small · MultiBERT · ddgs',
             t3t: 'जियो और ML इंजन', t3d: 'लाइव मौसम/सैटेलाइट टेलीमेट्री + Kaggle ML फसल सुझाव मॉडल।', t3n: 'Open-Meteo · crop_model.pkl',
@@ -215,6 +223,7 @@
             stages: ['Basal', 'Vegetative', 'Flowering'],
             fn: { Urea: 'Urea · nitrogen', DAP: 'DAP · phosphorus', MOP: 'MOP · potash' },
             fnShort: { Urea: 'Urea', DAP: 'DAP', MOP: 'MOP' },
+            npkEye: 'NPK LEVELS', npkTitle: 'Nutrient Breakdown',
             acUnit: 'ac', kgUnit: 'kg', left: 'left', tipLabel: 'Tip',
             overBud: (diff, item) => `₹${diff} over budget. Buy ${item} first and add the rest in the next dose.`,
             priceNote: 'Indicative shop prices (Urea ₹6, DAP ₹27, MOP ₹34 per kg). Check your local rate.',
@@ -294,6 +303,7 @@
             stages: ['ప్రారంభ దశ', 'పెరుగుదల దశ', 'పూత దశ'],
             fn: { Urea: 'యూరియా · నత్రజని', DAP: 'DAP · ఫాస్పరస్', MOP: 'MOP · పొటాష్' },
             fnShort: { Urea: 'యూరియా', DAP: 'DAP', MOP: 'MOP' },
+            npkEye: 'NPK స్థాయిలు', npkTitle: 'పోషకాల విభజన',
             acUnit: 'ఎకరాలు', kgUnit: 'కిలోలు', left: 'మిగిలింది', tipLabel: 'సూచన',
             overBud: (diff, item) => `బడ్జెట్ కంటే ₹${diff} ఎక్కువ. ముందు ${item} కొని, మిగతాది తదుపరి దఫాలో వేయండి.`,
             priceNote: 'సూచన ధరలు (యూరియా ₹6, DAP ₹27, MOP ₹34/కిలో). మీ స్థానిక రేటు చూడండి.',
@@ -373,6 +383,7 @@
             stages: ['बुवाई आधार', 'वानस्पतिक', 'फूल अवस्था'],
             fn: { Urea: 'यूरिया · नाइट्रोजन', DAP: 'DAP · फॉस्फोरस', MOP: 'MOP · पोटाश' },
             fnShort: { Urea: 'यूरिया', DAP: 'DAP', MOP: 'MOP' },
+            npkEye: 'NPK स्तर', npkTitle: 'पोषक तत्व विवरण',
             acUnit: 'एकड़', kgUnit: 'किग्रा', left: 'बचा है', tipLabel: 'सुझाव',
             overBud: (diff, item) => `बजट से ₹${diff} अधिक। पहले ${item} खरीदें और बाकी अगली खुराक में डालें।`,
             priceNote: 'अनुमानित बाज़ार भाव (यूरिया ₹6, DAP ₹27, MOP ₹34/किग्रा)। स्थानीय दर जांचें।',
@@ -515,6 +526,7 @@
         };
     };
 
+    let uiReady = false;
     const tb = $('#themeBtn');
     const setTheme = t => {
         const d = t !== 'sun';
@@ -524,6 +536,7 @@
         tb.setAttribute('aria-pressed', String(d));
         $('meta[name=theme-color]').content = d ? '#07120C' : '#F7F5EB';
         try { localStorage.setItem('aa-theme', R.dataset.theme); } catch (e) { }
+        if (uiReady && view === 'tool' && (tab === 'soil' || tab === 'fert' || tab === 'disease')) renderOut();
     };
     let sv = null;
     try { sv = localStorage.getItem('aa-theme'); } catch (e) { }
@@ -597,7 +610,7 @@
         drip: () => uiIcon('drop')
     };
     const PR = { Urea: 6, DAP: 27, MOP: 34 };
-    const FC = { Urea: '#0F6B43', DAP: '#E0A93B', MOP: '#B46E3A' };
+    const FC = { Urea: '#E1F12E', DAP: '#FFB555', MOP: '#A86A3D' };
 
     const fmt = {
         temp: v => `${v}°C · ${l().tempLbl[v < 22 ? 0 : v >= 34 ? 2 : 1]}`,
@@ -610,7 +623,7 @@
     const S = {
         health: null,
         disease: { mode: 'photo', resKey: 'paddy', sample: 1, img: null, info: '', loading: false, error: null, apiRes: null },
-        soil: { soil: 'Alluvial', temp: 28, rain: 25, ph: 6.6, humidity: 65, wind: null, precipMm: null, lat: null, lon: null, landData: null, topCrops: null, mlLoading: false, noteKey: '', coords: '', ans: null, loading: false, error: null, apiRes: null },
+        soil: { soil: 'Alluvial', temp: 28, rain: 25, ph: 6.6, humidity: 65, wind: null, precipMm: null, lat: null, lon: null, landData: null, topCrops: null, mlLoading: false, sparkRange: 'today', noteKey: '', coords: '', ans: null, loading: false, error: null, apiRes: null },
         fert: { crop: 'Paddy', stage: 0, acres: 1, budget: 3000, ans: null, loading: false, error: null, apiRes: null },
         scheme: { open: 'pmkisan', ans: null, loading: false, error: null, apiRes: null },
         voice: { msgs: [] },
@@ -772,9 +785,120 @@
     };
 
     const ring = (p, c, sm) => `<div class="ring${sm ? ' sm' : ''}" style="--p:${p};--c:${c}" role="img" aria-label="${p}%"><b>${p}%</b></div>`;
+    const ML_RING_COLORS = ['#FFB555', '#E1F12E', '#EDF0C2'];
+    const ML_RING_GEO = [
+        [124, 62, 42],
+        [86, 102, 37],
+        [162, 102, 37]
+    ];
+    const getMlCropItems = (s, lx) => {
+        if (Array.isArray(s.topCrops) && s.topCrops.length) {
+            return s.topCrops.slice(0, 3).map((x, i) => ({
+                label: lx.crops[x.crop] || x.crop,
+                pct: Math.min(100, Math.max(0, Math.round(Number(x.confidence_pct) || 0))),
+                color: ML_RING_COLORS[i % 3]
+            }));
+        }
+        const defaults = [68, 20, 12];
+        return (SOILC[s.soil] || SOILC.Alluvial).slice(0, 3).map((c, i) => ({
+            label: lx.crops[c] || c,
+            pct: defaults[i] || 10,
+            color: ML_RING_COLORS[i % 3]
+        }));
+    };
+    const buildOverlapRingsHTML = (s, lx) => {
+        const items = getMlCropItems(s, lx);
+        const circles = items.map((it, i) => {
+            const [cx, cy, r] = ML_RING_GEO[i];
+            const circ = +(2 * Math.PI * r).toFixed(2);
+            const dashOffset = +(circ * (1 - it.pct / 100)).toFixed(2);
+            return `<g>
+                <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="6.5"/>
+                <circle class="ml-ring-arc" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 ${cx} ${cy})"/>
+                <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#F3F6EF" font-size="14" font-weight="800" font-family="Plus Jakarta Sans,sans-serif" style="font-variant-numeric:tabular-nums">${it.pct}%</text>
+            </g>`;
+        }).join('');
+        const pills = items.map(it =>
+            `<div class="ml-ring-pill"><span class="ml-ring-dot" style="background:${it.color}"></span><span class="ml-ring-name">${esc(it.label)}</span><span class="ml-ring-pct">${it.pct}%</span></div>`
+        ).join('');
+        return `<div class="ml-rings-wrap"><svg class="ml-rings-svg" viewBox="0 0 248 156" role="img" aria-label="${esc(items.map(it => `${it.label} ${it.pct}%`).join(', '))}">${circles}</svg><div class="ml-ring-list">${pills}</div></div>`;
+    };
+    const buildRainSparklineHTML = (s, lx) => {
+        const base = Math.min(100, Math.max(0, Number(s.rain) || 0));
+        const hum = typeof s.humidity === 'number' ? Math.round(s.humidity) : 65;
+        const w = s.landData?.weather;
+        const smRaw = typeof w?.soil_moisture_0_to_1cm === 'number'
+            ? Math.round(w.soil_moisture_0_to_1cm * 100)
+            : Math.min(95, Math.max(12, Math.round(base * 0.55 + hum * 0.35)));
+        const probLive = typeof w?.precipitation_probability === 'number' ? w.precipitation_probability : base;
+        const clampP = v => Math.min(100, Math.max(4, Math.round(v)));
+        const is3d = s.sparkRange === '3day';
+        const pts = is3d ? [
+            { lbl: lang === 'te' ? 'ఈరోజు' : lang === 'hi' ? 'आज' : 'Today', v: clampP(base) },
+            { lbl: '+12h', v: clampP((base + probLive) * 0.5 + 8) },
+            { lbl: lang === 'te' ? '2వ' : lang === 'hi' ? 'दिन 2' : 'Day 2', v: clampP(base * 0.72 + hum * 0.22 + (s.temp < 26 ? 12 : 4)) },
+            { lbl: '+36h', v: clampP(base * 0.85 + 6) },
+            { lbl: lang === 'te' ? '3వ' : lang === 'hi' ? 'दिन 3' : 'Day 3', v: clampP(base * 0.62 + hum * 0.16) }
+        ] : [
+            { lbl: lang === 'te' ? 'ఇప్పుడు' : lang === 'hi' ? 'अभी' : 'Now', v: clampP(base) },
+            { lbl: '+3h', v: clampP(base * 0.88 + (hum - 50) * 0.25 + 6) },
+            { lbl: '+6h', v: clampP(Math.max(base, probLive) * 0.96 + (s.temp < 28 ? 10 : 5)) },
+            { lbl: '+9h', v: clampP(base * 0.76 + 8) },
+            { lbl: '+12h', v: clampP(base * 0.64 + 4) }
+        ];
+        const padL = 22, padR = 22, wSvg = 320, topY = 34, botY = 96;
+        const stepX = (wSvg - padL - padR) / (pts.length - 1);
+        const coords = pts.map((pt, i) => ({
+            x: +(padL + i * stepX).toFixed(1),
+            y: +(botY - (pt.v / 100) * (botY - topY)).toFixed(1),
+            v: pt.v,
+            lbl: pt.lbl
+        }));
+        let lineD = `M ${coords[0].x} ${coords[0].y}`;
+        for (let i = 0; i < coords.length - 1; i++) {
+            const p0 = coords[i], p1 = coords[i + 1];
+            const cx1 = +(p0.x + (p1.x - p0.x) * 0.45).toFixed(1);
+            const cx2 = +(p1.x - (p1.x - p0.x) * 0.45).toFixed(1);
+            lineD += ` C ${cx1} ${p0.y}, ${cx2} ${p1.y}, ${p1.x} ${p1.y}`;
+        }
+        const areaD = `${lineD} L ${coords[coords.length - 1].x} ${botY + 6} L ${coords[0].x} ${botY + 6} Z`;
+        let peakIdx = 0;
+        for (let i = 1; i < coords.length; i++) if (coords[i].v > coords[peakIdx].v) peakIdx = i;
+        const pkPt = coords[peakIdx];
+        const badgeX = Math.min(266, Math.max(54, pkPt.x));
+        const badgeY = Math.max(15, pkPt.y - 21);
+        const peakLbl = T[lang]?.sparkPeak || 'Peak';
+        const moistLbl = T[lang]?.sparkMoisture || 'Soil moisture';
+        const humLbl = T[lang]?.sparkHum || 'Humidity';
+        const isSun = R.dataset.theme === 'sun';
+        const spStroke = isSun ? '#2B6A3E' : '#E1F12E';
+        const gradId = `sparkGrad-${s.sparkRange}-${view === 'tool' ? 't' : 'd'}-${isSun ? 's' : 'k'}`;
+        const gridAndLabels = coords.map(c =>
+            `<line x1="${c.x}" y1="${topY - 6}" x2="${c.x}" y2="${botY + 4}" stroke="var(--border-subtle)" stroke-dasharray="2 3" stroke-width="1"/>
+             <text x="${c.x}" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700" font-family="Plus Jakarta Sans,sans-serif">${esc(c.lbl)}</text>`
+        ).join('');
+        const dots = coords.map((c, i) =>
+            `<circle cx="${c.x}" cy="${c.y}" r="${i === peakIdx ? 4.5 : 3}" fill="${i === peakIdx ? spStroke : 'var(--bg-surface)'}" stroke="${spStroke}" stroke-width="2"/>`
+        ).join('');
+        return `<svg class="spark-svg" viewBox="0 0 320 124" role="img" aria-label="${esc(`${peakLbl} ${pkPt.v}%`)}">
+            <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${spStroke}" stop-opacity="${isSun ? '0.26' : '0.34'}"/><stop offset="100%" stop-color="${spStroke}" stop-opacity="0.02"/></linearGradient></defs>
+            ${gridAndLabels}
+            <path d="${areaD}" fill="url(#${gradId})"/>
+            <path d="${lineD}" fill="none" stroke="${spStroke}" stroke-width="2.6" stroke-linecap="round"/>
+            ${dots}
+            <g transform="translate(${badgeX}, ${badgeY})">
+                <rect x="-42" y="-11" width="84" height="20" rx="10" fill="#18261C" stroke="rgba(225,241,46,0.5)" stroke-width="1"/>
+                <text x="0" y="3" text-anchor="middle" fill="#E1F12E" font-size="10.5" font-weight="800" font-family="Plus Jakarta Sans,sans-serif" style="font-variant-numeric:tabular-nums">${esc(`${peakLbl} ${pkPt.v}%`)}</text>
+            </g>
+        </svg>
+        <div class="spark-meta-row">
+            <span>${esc(moistLbl)}: <strong>${smRaw}%</strong></span>
+            <span>${esc(humLbl)}: <strong>${hum}%</strong></span>
+        </div>`;
+    };
     const sevC = p => p < 34 ? '#2E9E62' : p < 60 ? '#E0A93B' : '#C4572B';
     const qform = (disabled = false) => `<form class="sb-form cmd-pill" autocomplete="off"><span class="cmd-badge" aria-hidden="true">${uiIcon('sparkle')}</span><input name="q" type="text" placeholder="${esc(u('ty'))}" aria-label="${esc(u('ty'))}"><div class="cmd-actions"><button type="button" class="cmd-mic sb-mic" data-act="mic" aria-pressed="false" aria-label="${esc(u('sp'))}">${uiIcon('mic')}</button><button type="submit" class="cmd-send" aria-label="${esc(u('ask'))}"${disabled ? ' disabled' : ''}>${uiIcon('send')}</button></div></form>`;
-    const slider = (k, lab, mn, mx, st, v, ic) => `<label class="sl"><span><span class="sl-label">${ic ? uiIcon(ic) : ''}${lab}</span><output>${fmt[k](v)}</output></span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
+    const slider = (k, lab, mn, mx, st, v, ic) => `<label class="sl"><span><span class="sl-label">${ic ? uiIcon(ic) : ''}${lab}</span><output>${fmt[k](v)}</output></span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" style="--sl-p:${Math.round((v - mn) / (mx - mn) * 100)}%"></label>`;
     const opt = (d, v, l2, on2) => `<button class="sb-opt" data-${d}="${v}" aria-pressed="${!!on2}">${l2}</button>`;
     const empty = (e, t) => `<div class="empty"><span>${e}</span><p>${t}</p></div>`;
 
@@ -892,6 +1016,16 @@
         el.innerHTML = h;
     };
 
+    const renderNpkSegmentsHTML = (rows, lx, fcMap) => {
+        const byName = Object.fromEntries(rows.map(r => [r.n, r]));
+        const items = ['Urea', 'DAP', 'MOP'].map(n => {
+            const kg = byName[n]?.kg || 0;
+            const filled = kg <= 0 ? 0 : Math.min(6, Math.max(1, Math.round(Math.sqrt(kg / 260) * 6)));
+            const segs = Array.from({ length: 6 }, (_, i) => `<i class="npk-seg${i < filled ? ' is-on' : ''}"></i>`).join('');
+            return `<div class="npk-row${kg <= 0 ? ' is-zero' : ''}" data-npk="${n}" data-filled="${filled}"><span class="npk-label"><i class="npk-dot" style="background:${fcMap[n]}"></i>${esc(lx.fn[n])}</span><b class="npk-qty">${kg} ${esc(lx.kgUnit)}</b><div class="npk-segs" aria-hidden="true">${segs}</div></div>`;
+        }).join('');
+        return `<div class="fert-npk-card"><div class="bento-head"><div><p class="eyebrow">${esc(lx.npkEye)}</p><h4 class="bento-title">${esc(lx.npkTitle)}</h4></div></div><div class="npk-rows">${items}</div></div>`;
+    };
     const renderOut = () => {
         const el = $('#sbOut'), s = S[tab], lx = l();
         let h = '';
@@ -941,7 +1075,9 @@
                     sbText = '';
                 } else {
                     const d = lx.dis[k], sev = DIS_SEV[k], conf = DIS_CONF[k];
-                    h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}<div class="res-top"><span class="big-e">${escDisIcon[k]()}</span><div><span class="sb-tag">${s.img ? lx.photoTag : s.sample ? lx.sampleTag : lx.descTag}</span><h4>${esc(d.n)}</h4></div></div><div class="gauges"><div class="g">${ring(sev, sevC(sev))}<small>${u('sv')}</small></div><div class="g">${ring(conf, '#0F6B43')}<small>${u('cf')}</small></div>${s.img ? `<p class="fine info">${esc(s.info)}</p>` : ''}</div><p class="what"><b>${u('wh')}</b>${d.what}</p><h5>${u('td')}</h5><ol class="steps">${d.steps.map(([ic, txt]) => `<li><span class="step-ic">${uiIcon(ic)}</span><span>${txt}</span></li>`).join('')}</ol><p class="fine">${lx.disFoot}</p></div>`;
+                    const sevCol = '#FFB555';
+                    const confCol = R.dataset.theme === 'sun' ? '#166534' : '#E1F12E';
+                    h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}<div class="res-top"><span class="big-e">${escDisIcon[k]()}</span><div><span class="sb-tag">${s.img ? lx.photoTag : s.sample ? lx.sampleTag : lx.descTag}</span><h4>${esc(d.n)}</h4></div></div><div class="dis-gauges-card"><div class="gauges"><div class="g">${ring(sev, sevCol)}<small>${u('sv')}</small></div><div class="g">${ring(conf, confCol)}<small>${u('cf')}</small></div>${s.img ? `<p class="fine info">${esc(s.info)}</p>` : ''}</div></div><div class="dis-what-card"><p class="what"><b>${u('wh')}</b>${d.what}</p></div><h5>${u('td')}</h5><ol class="steps">${d.steps.map(([ic, txt]) => `<li><span class="step-ic">${uiIcon(ic)}</span><span>${txt}</span></li>`).join('')}</ol><p class="fine">${lx.disFoot}</p></div>`;
                     sbText = `${d.n}. ${d.what} ${d.steps.map(x => x[1]).join('. ')}`;
                 }
             }
@@ -956,15 +1092,21 @@
             const cr = Array.isArray(s.topCrops) && s.topCrops.length
                 ? s.topCrops.map(x => `${lx.crops[x.crop] || x.crop} (${x.confidence_pct}%)`)
                 : SOILC[s.soil].map(c => lx.crops[c]);
+            const tm = T[lang];
+            const mlPanel = `<div class="bento-ml-dark soil-ml-panel"><div class="bento-head"><div><p class="eyebrow bento-eye-lime">${esc(tm.bento_ml_eye || 'CROP MODEL')}</p><h4 class="bento-title bento-title-light">${esc(tm.bento_ml_title || 'Top Crop Fit')}</h4></div></div>${buildOverlapRingsHTML(s, lx)}</div>`;
+            const sparkPanel = `<div class="soil-spark-panel"><div class="bento-head"><div><p class="eyebrow">${esc(tm.bento_rain_eye || 'MOISTURE & RAIN')}</p><h4 class="bento-title">${esc(tm.bento_rain_title || 'Spray Window')}</h4></div><div class="spark-seg" role="group"><button type="button" class="spark-tab${s.sparkRange === 'today' ? ' on' : ''}" data-spark-range="today" aria-pressed="${s.sparkRange === 'today'}">${esc(tm.spark_today || 'Today')}</button><button type="button" class="spark-tab${s.sparkRange === '3day' ? ' on' : ''}" data-spark-range="3day" aria-pressed="${s.sparkRange === '3day'}">${esc(tm.spark_3day || '3-Day')}</button></div></div>${buildRainSparklineHTML(s, lx)}</div>`;
             const extraAns = s.loading ? `<div class="ans">${renderLoading()}</div>` : s.error ? `<div class="ans">${renderError(s.error)}</div>` : s.apiRes ? `<div class="ans">${renderAgriResponseCard(s.apiRes)}</div>` : s.ans ? `<div class="ans">${uiIcon('chat')} ${esc(s.ans)}</div>` : '';
-            h = `<div class="verdict ${v[0]}"><span>${v[1]}</span><div>${v[2]}</div></div><div class="tiles"><div class="tile"><div class="thermo"><i style="height:${Math.round((t - 10) / 35 * 100)}%"></i></div><b>${t}°C</b><small>${tl}</small></div><div class="tile">${ring(r, r >= 60 ? '#3B7FB5' : '#6FA8D6', 1)}<small>${rl}</small></div><div class="tile"><div class="ph"><i style="left:${Math.round((p - 4.5) / 4.5 * 100)}%"></i></div><b>pH ${p.toFixed(1)}</b><small>${ps}</small></div></div><div class="sug"><div><em>${assetIcon('icon-crop.webp', 'leaf')}</em><span><small>${u('cr')}</small><p>${cr.join(' · ')}</p></span></div><div><em>${assetIcon('icon-weather.webp', 'drop')}</em><span><small>${u('rt')}</small><p>${rt}</p></span></div><div><em>${assetIcon('icon-soil.webp', 'flask')}</em><span><small>${u('ft')}</small><p>${ft}</p></span></div></div>${extraAns}`;
+            h = `<div class="verdict ${v[0]}"><span>${v[1]}</span><div>${v[2]}</div></div><div class="tiles"><div class="tile"><div class="thermo"><i style="height:${Math.round((t - 10) / 35 * 100)}%"></i></div><b>${t}°C</b><small>${tl}</small></div><div class="tile">${ring(r, r >= 60 ? '#3B7FB5' : '#6FA8D6', 1)}<small>${rl}</small></div><div class="tile"><div class="ph"><i style="left:${Math.round((p - 4.5) / 4.5 * 100)}%"></i></div><b>pH ${p.toFixed(1)}</b><small>${ps}</small></div></div>${mlPanel}${sparkPanel}<div class="sug"><div><em>${assetIcon('icon-weather.webp', 'drop')}</em><span><small>${u('rt')}</small><p>${rt}</p></span></div><div><em>${assetIcon('icon-soil.webp', 'flask')}</em><span><small>${u('ft')}</small><p>${ft}</p></span></div></div>${extraAns}`;
             sbText = s.apiRes ? agriToSpeechText(s.apiRes) : `${v[2]} ${rt} ${u('cr')}: ${cr.join(', ')}. ${u('ft')}: ${ft}`;
         } else if (tab === 'fert') {
             const c = fertCalc(), s2 = S.fert, over = c.total > s2.budget, pc = Math.min(100, Math.round(c.total / s2.budget * 100));
+            const fcMap = R.dataset.theme === 'sun'
+                ? { Urea: '#2B3A2E', DAP: '#FFB555', MOP: '#A86A3D' }
+                : { Urea: '#E1F12E', DAP: '#FFB555', MOP: '#A86A3D' };
             let a = 0;
             const g = c.rows.map(r => {
                 const q = c.total ? r.c / c.total * 100 : 0;
-                const x = `${FC[r.n]} ${a}% ${a + q}%`;
+                const x = `${fcMap[r.n]} ${a}% ${a + q}%`;
                 a += q;
                 return x;
             }).join(',');
@@ -975,7 +1117,8 @@
                 : `${u('ok')}: ₹${(s2.budget - c.total).toLocaleString('en-IN')} ${lx.left}`;
             const sumLine = c.rows.map(r => `${lx.fnShort[r.n]} ${r.kg} ${lx.kgUnit}`).join(' + ');
             const extraAns = s2.loading ? `<div class="ans">${renderLoading()}</div>` : s2.error ? `<div class="ans">${renderError(s2.error)}</div>` : s2.apiRes ? `<div class="ans">${renderAgriResponseCard(s2.apiRes)}</div>` : s2.ans ? `<div class="ans">${uiIcon('chat')} ${esc(s2.ans)}</div>` : '';
-            h = `<div class="fert-top"><div class="donut" style="background:conic-gradient(${g})"><b>₹${c.total.toLocaleString('en-IN')}</b><small>${u('cs')}</small></div><ul class="legend">${c.rows.map(r => `<li><i style="background:${FC[r.n]}"></i><span>${lx.fn[r.n]}</span><b>${r.kg} ${lx.kgUnit}</b></li>`).join('')}</ul></div><div class="bud-w"><div class="bud${over ? ' over' : ''}"><i style="width:${pc}%"></i></div><p class="${over ? 'warn-t' : 'ok-t'}">${uiIcon(over ? 'alert' : 'check')}<span>${esc(budMsgText)}</span></p></div><div class="sug"><div><em>${assetIcon('icon-fertilizer.webp', 'flask')}</em><span><small>${cropLbl} · ${stageLbl} · ${s2.acres} ${lx.acUnit}</small><p>${sumLine}</p></span></div><div><em>${uiIcon('spark')}</em><span><small>${lx.tipLabel}</small><p>${c.tip}</p></span></div></div>${extraAns}<p class="fine">${lx.priceNote}</p>`;
+            const npkCard = renderNpkSegmentsHTML(c.rows, lx, fcMap);
+            h = `<div class="fert-cost-card"><div class="fert-top"><div class="donut" style="background:conic-gradient(${g})"><b>₹${c.total.toLocaleString('en-IN')}</b><small>${u('cs')}</small></div><ul class="legend">${c.rows.map(r => `<li><i style="background:${fcMap[r.n]}"></i><span>${lx.fn[r.n]}</span><b>${r.kg} ${lx.kgUnit}</b></li>`).join('')}</ul></div><div class="bud-w"><div class="bud${over ? ' over' : ''}"><i style="width:${pc}%"></i></div><p class="${over ? 'warn-t' : 'ok-t'}">${uiIcon(over ? 'alert' : 'check')}<span>${esc(budMsgText)}</span></p></div></div>${npkCard}<div class="sug"><div><em>${assetIcon('icon-fertilizer.webp', 'flask')}</em><span><small>${cropLbl} · ${stageLbl} · ${s2.acres} ${lx.acUnit}</small><p>${sumLine}</p></span></div><div><em>${uiIcon('spark')}</em><span><small>${lx.tipLabel}</small><p>${c.tip}</p></span></div></div>${extraAns}<p class="fine">${lx.priceNote}</p>`;
             sbText = s2.apiRes ? agriToSpeechText(s2.apiRes) : `${cropLbl}, ${stageLbl}. ${sumLine}. ${u('cs')} ₹${c.total}. ${budMsgText}`;
         } else if (tab === 'scheme') {
             const d = lx.sch[s.open];
@@ -1291,6 +1434,8 @@
         if (r.type !== 'range') return;
         const k = r.dataset.k, v = +r.value, s = S[tab];
         s[k] = v; s.ans = null;
+        const mn = +r.min || 0, mx = +r.max || 100;
+        r.style.setProperty('--sl-p', `${mx > mn ? Math.round((v - mn) / (mx - mn) * 100) : 0}%`);
         r.parentElement.querySelector('output').textContent = fmt[k](v);
         renderOut();
         if (tab === 'soil') refreshMlCrops(150);
@@ -1393,8 +1538,7 @@
 
     const kb = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
 
-    $('#leafFile').addEventListener('change', e => {
-        const f = e.target.files?.[0];
+    const processLeafFile = f => {
         if (!f) return;
         const url = URL.createObjectURL(f), im = new Image();
         im.onload = () => {
@@ -1444,7 +1588,29 @@
             enc(.68);
         };
         im.src = url;
+    };
+
+    $('#leafFile').addEventListener('change', e => {
+        processLeafFile(e.target.files?.[0]);
         e.target.value = '';
+    });
+
+    sbIn.addEventListener('dragover', e => {
+        const dz = e.target.closest('.drop');
+        if (!dz) return;
+        e.preventDefault();
+        dz.classList.add('is-dragover');
+    });
+    sbIn.addEventListener('dragleave', e => {
+        const dz = e.target.closest('.drop');
+        if (dz && !dz.contains(e.relatedTarget)) dz.classList.remove('is-dragover');
+    });
+    sbIn.addEventListener('drop', e => {
+        const dz = e.target.closest('.drop');
+        if (!dz) return;
+        e.preventDefault();
+        dz.classList.remove('is-dragover');
+        processLeafFile(e.dataTransfer?.files?.[0]);
     });
 
     const submitHeroChat = async v => {
@@ -1554,6 +1720,11 @@
     }));
     document.addEventListener('click', e => {
         if (!langMenu.hidden && !langDD.contains(e.target)) setLangMenu(false);
+        const spBtn = e.target.closest('[data-spark-range]');
+        if (spBtn) {
+            S.soil.sparkRange = spBtn.dataset.sparkRange === '3day' ? '3day' : 'today';
+            if (view === 'tool' && tab === 'soil') renderOut();
+        }
     });
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
@@ -1601,6 +1772,7 @@
 
     addEventListener('hashchange', applyHash);
 
+    uiReady = true;
     applyHash();
     renderNet();
 })();
