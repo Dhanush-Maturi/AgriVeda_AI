@@ -3,14 +3,13 @@
     const $$ = (s, r = document) => [...r.querySelectorAll(s)];
     const R = document.documentElement;
     R.classList.add('js');
-    if (navigator.connection?.saveData || matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) {
         R.classList.add('calm');
     }
 
     const uiIcon = (name, cls = 'ui-icon') => `<svg class="${cls}" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
-    const assetIcon = (file, fallbackIcon = 'leaf', lg = false) => R.classList.contains('calm')
-        ? uiIcon(fallbackIcon, lg ? 'ui-icon ui-icon-lg' : 'ui-icon')
-        : `<img class="${lg ? 'asset-icon asset-icon-lg' : 'asset-icon'}" src="assets/${file}" alt="" loading="lazy">`;
+    const assetIcon = (file, fallbackIcon = 'leaf', lg = false) =>
+        `<img class="${lg ? 'asset-icon asset-icon-lg' : 'asset-icon'}" src="assets/${file}" alt="" loading="lazy">`;
     const symDot = hex => `<span class="sym-dot" style="background:${hex}" aria-hidden="true"></span>`;
     const symBadge = badge => badge.startsWith('#') ? symDot(badge) : uiIcon(badge);
 
@@ -50,14 +49,14 @@
             lang: 'en-IN', sa: 'Active', ss: 'Standby', td: 'Dark Mode', ts: 'Sunlight Mode',
             ls: 'Listen', sp: 'Playing…', lb: 'Listen Aloud', sb2: 'Stop',
             vo: 'Verified · ICAR', vf: 'Verified · Offline', bo: 'Live AI + Weather', bf: 'Offline · Saved',
-            do: 'Data: ~6 KB · <80 KB', df: '0 KB · Offline ready', up: 'Upload Leaf',
+            do: 'Fast upload · <80 KB', df: 'Offline ready', up: 'Upload Leaf',
             opt_menu: 'Menu Options', nd: 'Dashboard', bkd: 'Dashboard', no: 'Online', nf2: 'Offline', more_btn: 'More',
             bl: 'Leaf Scan', bs: 'Soil & Weather', bl_dock: 'Leaf', bs_dock: 'Soil & Weather', na: 'About',
             about_eye: 'ABOUT AGRIVEDA', about_title: 'About AgriVeda',
             about_desc: 'Offline-first AI farming companion built for Indian farmers in Telugu, Hindi, and English.',
             nc_btn: 'New Chat', t1n: 'gpt-oss-20b · EN / TE / HI', t2n: 'E5-Small · MultiBERT · ddgs', s4b: '100% Free',
             netOnSide: 'Online · Live AI', netOffSide: 'Offline · Phone AI',
-            netOnSub: '~6 KB light mode', netOffSub: '0 KB offline ready',
+            netOnSub: 'Offline fallback ready', netOffSub: 'Offline mode active',
             pk: {
                 leaf: { q: 'My paddy leaves have brown spots. Spray?', t: 'leaf.jpg · 74 KB', a: SB.disease[0].d },
                 soil: { q: 'Can I spray pesticide today?', t: 'GPS · 24°C · 68%', a: SB.soil[0].d },
@@ -66,7 +65,7 @@
             },
             views: {
                 voice: { e: 'VOICE ASSISTANT', t: 'Multilingual Voice Assistant', d: 'Speak or type in Telugu, Hindi, or English; listen to answers aloud.' },
-                disease: { e: 'CROP HEALTH', t: 'Crop Disease Detection', d: 'Upload a leaf photo (<80 KB for 2G) or describe symptoms for instant guidance.' },
+                disease: { e: 'CROP HEALTH', t: 'Crop Disease Detection', d: 'Upload a leaf photo (compressed for fast upload) or describe symptoms for instant guidance.' },
                 soil: { e: 'FIELD CONDITIONS', t: 'Soil & Weather Intelligence', d: 'Check local rain chance, temperature, soil pH and spray safety before heading out.' },
                 fert: { e: 'NUTRIENT PLANNER', t: 'Fertilizer Selection', d: 'Calculate stage-wise NPK quantities and estimate cost within your farm budget.' },
                 scheme: { e: 'FARMER BENEFITS', t: 'Government Schemes', d: 'Explore PM-KISAN, PMFBY insurance and KCC loan eligibility, deadlines and steps.' },
@@ -77,9 +76,9 @@
             lang: 'te-IN', opt_menu: 'మెనూ ఆప్షన్లు', nd: 'డ్యాష్‌బోర్డ్', nhome: 'హోమ్', nav_cta: 'AI ని అడగండి', bkd: 'డ్యాష్‌బోర్డ్', no: 'ఆన్‌లైన్', nf2: 'ఆఫ్‌లైన్', more_btn: 'మరిన్ని',
             cap1: '3 భాషల్లో వాయిస్', cap2: 'ఆకు స్కాన్ < 80 KB', cap3: 'లైవ్ వాతావరణం & మండి', cap4: 'ఆఫ్‌లైన్ సిద్ధం',
             netOnSide: 'ఆన్‌లైన్ · లైవ్ AI', netOffSide: 'ఆఫ్‌లైన్ · ఫోన్ AI',
-            netOnSub: '~6 KB లైట్ మోడ్', netOffSub: '0 KB ఆఫ్‌లైన్ సిద్ధం',
+            netOnSub: 'ఆఫ్‌లైన్ బ్యాకప్ సిద్ధం', netOffSub: 'ఆఫ్‌లైన్ మోడ్ సిద్ధం',
             td: 'డార్క్ మోడ్', ts: 'సన్‌లైట్ మోడ్', nf: 'ఫీచర్లు', nt: 'ట్రై', nh: 'విధానం', nc: 'తెరవండి →',
-            pl: '2G & ఆఫ్‌లైన్', h1: 'తెలివిగా సాగు చేయండి.', h1a: 'AI తో అధిక దిగుబడి.',
+            pl: 'ICAR ధృవీకృతం · లైవ్ AI & ఆఫ్‌లైన్', h1: 'తెలివిగా సాగు చేయండి.', h1a: 'AI తో అధిక దిగుబడి.',
             sb: 'మాట్లాడండి, ఆకు ఫోటో, వాతావరణం చూడండి.', c1: 'అగ్రివేదను అడగండి', c2: 'ఆకు పరీక్షించండి',
             nc_btn: 'కొత్త చాట్',
             p1: 'తెలుగు', p2: '<80 KB', p3: 'ఉచితం', dn: 'మాట్లాడండి, ఆకు ఫోటో అప్‌లోడ్ చేయండి లేదా కింది అంశాన్ని ఎంచుకోండి.',
@@ -92,7 +91,7 @@
             dash_demo_eye: 'త్వరిత సమాధానం', dash_demo_title: 'ఇక్కడే ప్రశ్న అడగండి లేదా ఆకు ఫోటో పరీక్షించండి',
             kl: 'ఆకు', ks: 'వాతావరణం', kf: 'NPK', kc: 'పథకం', ls: 'వినండి', sp: 'వినిపిస్తోంది…',
             lb: 'వినండి', sb2: 'ఆపండి', vo: 'ధృవీకరించబడింది · ICAR', vf: 'ధృవీకరించబడింది · ఆఫ్‌లైన్', bo: 'లైవ్ AI + వాతావరణం', bf: 'ఆఫ్‌లైన్ · సేవ్ చేయబడింది',
-            do: 'డేటా: ~6 KB · <80 KB', df: '0 KB · ఆఫ్‌లైన్ సిద్ధం', fe: 'రైతుల కోసం', ft: 'టూల్ తెరవడానికి ఆప్షన్ ఎంచుకోండి',
+            do: 'వేగవంతమైన అప్‌లోడ్ · <80 KB', df: 'ఆఫ్‌లైన్ సిద్ధం', fe: 'రైతుల కోసం', ft: 'టూల్ తెరవడానికి ఆప్షన్ ఎంచుకోండి',
             fl: 'కింది ఏదైనా కార్డ్ ఎంచుకోండి — ప్రతిదీ ప్రత్యేక పేజీలో తెరుచుకుంటుంది.',
             f1t: 'వాయిస్ సహాయం', f1d: '3 భాషల్లో వినండి.', f2t: 'తెగుళ్ల స్కాన్', f2d: 'ఆకుతో మందు.',
             f3t: 'నేల, వాతావరణం', f3d: 'వర్ష, ఉష్ణోగ్రత చూడండి.', f4t: 'ఎరువుల ఎంపిక', f4d: 'తగిన NPK మోతాదు.',
@@ -107,7 +106,7 @@
             t2t: 'ధృవీకరించబడిన జ్ఞానం', t2d: 'ChromaDB + FlashRank రీర్యాంకర్ & లైవ్ DuckDuckGo మండి శోధన.', t2n: 'E5-Small · MultiBERT · ddgs',
             t3t: 'జియో & ML ఇంజిన్', t3d: 'లైవ్ వాతావరణ/శాటిలైట్ టెలిమెట్రీ + Kaggle ML పంట సిఫార్సు మోడల్.', t3n: 'Open-Meteo · crop_model.pkl',
             t4t: 'నమ్మకమైన AI', t4d: 'Gemini మల్టీమోడల్/ప్రాంతీయ సమాధానాలు, Groq వేగం & Ollama ఆఫ్‌లైన్ బ్యాకప్.', ro: 'ఆన్‌లైన్: Gemini + Groq', rf: 'ఆఫ్‌లైన్: Ollama లోకల్', sa: 'సక్రియం', ss: 'సిద్ధం',
-            s1: '2G ఫోటో అప్‌లోడ్', s2: 'ఆఫ్‌లైన్ డేటా', s3: 'తెలుగు, హిందీ, ఇంగ్లీష్', s4: 'రైతులకు ఉచితం', s4b: '100% ఉచితం',
+            s1: 'వేగవంతమైన ఫోటో అప్‌లోడ్', s2: 'ఆఫ్‌లైన్ డేటా', s3: 'తెలుగు, హిందీ, ఇంగ్లీష్', s4: 'రైతులకు ఉచితం', s4b: '100% ఉచితం',
             fn: 'భారతీయ రైతుల కోసం · తెలుగు, హిందీ & ఇంగ్లీష్',
             pk: {
                 leaf: { q: 'వరి ఆకు మచ్చలు. మందు కొట్టాలా?', t: 'leaf.jpg · 74 KB', a: 'ఉదయం 11 గంటలోపు మాంకోజెబ్ 2గ్రా/లీటర్ పిచికారీ చేయండి.' },
@@ -128,9 +127,9 @@
             lang: 'hi-IN', opt_menu: 'मेनू विकल्प', nd: 'डैशबोर्ड', nhome: 'होम', nav_cta: 'AI से पूछें', bkd: 'डैशबोर्ड', no: 'ऑनलाइन', nf2: 'ऑफ़लाइन', more_btn: 'अधिक',
             cap1: '3 भाषाओं में वॉइस', cap2: 'पत्ती स्कैन < 80 KB', cap3: 'लाइव मौसम व मंडी', cap4: 'ऑफ़लाइन तैयार',
             netOnSide: 'ऑनलाइन · लाइव AI', netOffSide: 'ऑफ़लाइन · फ़ोन AI',
-            netOnSub: '~6 KB लाइट मोड', netOffSub: '0 KB ऑफ़लाइन तैयार',
+            netOnSub: 'ऑफ़लाइन बैकअप तैयार', netOffSub: 'ऑफ़लाइन मोड तैयार',
             td: 'डार्क मोड', ts: 'लाइट मोड', nf: 'सुविधाएँ', nt: 'आज़माएँ', nh: 'तकनीक', nc: 'खोलें →',
-            pl: '2G और ऑफ़लाइन', h1: 'समझदारी से खेती करें।', h1a: 'AI से बेहतर पैदावार।',
+            pl: 'ICAR-सत्यापित · लाइव AI व ऑफ़लाइन', h1: 'समझदारी से खेती करें।', h1a: 'AI से बेहतर पैदावार।',
             sb: 'बोलें, फोटो लें, मौसम व योजना जानें।', c1: 'एग्रीवेदा से पूछें', c2: 'पत्ती जांच करें',
             nc_btn: 'नई चैट',
             p1: 'हिन्दी में जवाब', p2: '<80 KB फोटो', p3: 'मुफ़्त', dn: 'बोलें, पत्ती की फोटो डालें या नीचे कोई विषय चुनें।',
@@ -143,7 +142,7 @@
             dash_demo_eye: 'त्वरित सहायता', dash_demo_title: 'यहीं सवाल पूछें, बोलें या पत्ती की फोटो जांचें',
             kl: 'पत्ती', ks: 'मौसम', kf: 'NPK', kc: 'योजना', ls: 'सुनें', sp: 'बोल रहा है…',
             lb: 'सुनें', sb2: 'रोकें', vo: 'सत्यापित · ICAR', vf: 'सत्यापित · ऑफ़लाइन', bo: 'लाइव AI + मौसम', bf: 'ऑफ़लाइन · सहेजा गया',
-            do: 'डेटा: ~6 KB · <80 KB', df: '0 KB · ऑफ़लाइन तैयार', fe: 'किसानों के लिए', ft: 'टूल खोलने के लिए विकल्प चुनें',
+            do: 'तेज़ अपलोड · <80 KB', df: 'ऑफ़लाइन तैयार', fe: 'किसानों के लिए', ft: 'टूल खोलने के लिए विकल्प चुनें',
             fl: 'नीचे कोई भी विकल्प चुनें — हर टूल अपने अलग पेज पर खुलेगा।',
             f1t: 'वॉइस', f1d: '3 भाषाओं में।', f2t: 'रोग स्कैन', f2d: 'पत्ते से रोग जानें।',
             f3t: 'मिट्टी, मौसम', f3d: 'बारिश व तापमान देखें.', f4t: 'खाद चयन', f4d: 'सही NPK जानें.',
@@ -158,7 +157,7 @@
             t2t: 'सत्यापित ज्ञान', t2d: 'ChromaDB + FlashRank रीरैंकर और लाइव DuckDuckGo मंडी खोज।', t2n: 'E5-Small · MultiBERT · ddgs',
             t3t: 'जियो और ML इंजन', t3d: 'लाइव मौसम/सैटेलाइट टेलीमेट्री + Kaggle ML फसल सुझाव मॉडल।', t3n: 'Open-Meteo · crop_model.pkl',
             t4t: 'विश्वसनीय AI', t4d: 'Gemini मल्टीमोडल/क्षेत्रीय उत्तर, Groq गति और Ollama ऑफ़लाइन बैकअप।', ro: 'ऑनलाइन: Gemini + Groq', rf: 'ऑफ़लाइन: Ollama लोकल', sa: 'चालू', ss: 'तैयार',
-            s1: '2G पत्ती अपलोड', s2: 'ऑफ़लाइन डेटा', s3: 'तेलुगु, हिन्दी, अंग्रेज़ी', s4: 'किसानों के लिए मुफ़्त', s4b: '100% मुफ़्त',
+            s1: 'तेज़ पत्ती अपलोड', s2: 'ऑफ़लाइन डेटा', s3: 'तेलुगु, हिन्दी, अंग्रेज़ी', s4: 'किसानों के लिए मुफ़्त', s4b: '100% मुफ़्त',
             fn: 'भारतीय किसानों के लिए · तेलुगु, हिन्दी और अंग्रेज़ी',
             pk: {
                 leaf: { q: 'धान की पत्ती पर भूरे धब्बे हैं. दवा?', t: 'leaf.jpg · 74 KB', a: 'सुबह 11 बजे से पहले मैंकोज़ेब 2g/लीटर छिड़कें।' },
@@ -178,9 +177,9 @@
     };
 
     const U = {
-        en: { ph: 'Photo', ds: 'Describe', up: 'Tap to upload or take a leaf photo', lite: 'Auto-compressed under 80 KB for 2G', smp: 'Or try a sample', sym: 'What do you see?', wh: 'What it is', td: 'What to do', sv: 'Severity', cf: 'Confidence', dl: 'Detect my location', or: 'or enter values', sl: 'Soil type', tp: 'Temperature', rn: 'Rain chance', pH: 'Soil pH', cr: 'Best crops now', rt: 'Rain timing', ft: 'Fertilizing time', cp: 'Crop', sg: 'Growth stage', ac: 'Land (acres)', bg: 'Budget (₹)', cs: 'Estimated cost', ok: 'Within budget', ask: 'Ask', act: 'Active', end: 'Last date', el: 'Who can apply', dc: 'Documents', bn: 'Benefit', ap: 'How to apply', ty: 'Type your question…', ex: 'Try asking', lng: 'Language', sp: 'Speak', or2: 'Or just ask', sc: 'Pick a scheme', tpk: 'Pick a topic', copy: 'Copy', copied: 'Copied', speakOne: 'Read aloud', voiceListening: 'Listening… speak clearly', voiceStop: 'Stop', voiceUnsupported: 'Voice input is not supported in this browser. Type or tap a prompt below.', voiceDenied: 'Microphone permission was denied. Allow mic access or type your question.', voiceNetErr: 'Voice recognition requires an internet connection. Type your question or use offline suggestions.', voiceFail: 'Could not start microphone. Please try again or type your question.', voiceWelcomeTitle: 'Ask AgriVeda anything about your farm', voiceWelcomeSub: 'Tap a quick suggestion below, type in Telugu, Hindi, or English, or press Speak.' },
-        te: { ph: 'ఫోటో', ds: 'వివరించండి', up: 'ఆకు ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి', lite: '2G కోసం 80 KB లోపు కుదించబడుతుంది', smp: 'లేదా నమూనా చూడండి', sym: 'మీకు ఏమి కనిపిస్తోంది?', wh: 'ఇది ఏమిటి', td: 'ఏం చేయాలి', sv: 'తీవ్రత', cf: 'నమ్మకం', dl: 'నా లొకేషన్ గుర్తించు', or: 'లేదా విలువలు ఇవ్వండి', sl: 'నేల రకం', tp: 'ఉష్ణోగ్రత', rn: 'వర్ష అవకాశం', pH: 'నేల pH', cr: 'ఇప్పుడు అనుకూల పంటలు', rt: 'వర్షం సమయం', ft: 'ఎరువు వేసే సమయం', cp: 'పంట', sg: 'దశ', ac: 'భూమి (ఎకరాలు)', bg: 'బడ్జెట్ (₹)', cs: 'అంచనా ఖర్చు', ok: 'బడ్జెట్‌లో ఉంది', ask: 'అడగండి', act: 'అందుబాటులో', end: 'చివరి తేదీ', el: 'ఎవరు అర్హులు', dc: 'పత్రాలు', bn: 'లాభం', ap: 'ఎలా దరఖాస్తు చేయాలి', ty: 'మీ ప్రశ్న టైప్ చేయండి…', ex: 'ఇలా అడగండి', lng: 'భాష', sp: 'మాట్లాడండి', or2: 'లేదా ప్రశ్న అడగండి', sc: 'ఎంచుకోండి', tpk: 'అంశం ఎంచుకోండి', copy: 'కాపీ', copied: 'కాపీ అయింది', speakOne: 'వినండి', voiceListening: 'వింటోంది… స్పష్టంగా మాట్లాడండి', voiceStop: 'ఆపండి', voiceUnsupported: 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. టైప్ చేయండి లేదా సూచన ఎంచుకోండి.', voiceDenied: 'మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. టైప్ చేసి అడగండి.', voiceNetErr: 'వాయిస్ గుర్తింపుకు ఇంటర్నెట్ అవసరం. టైప్ చేసి ఆఫ్‌లైన్ సమాధానం పొందండి.', voiceFail: 'మైక్రోఫోన్ ప్రారంభం కాలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.', voiceWelcomeTitle: 'మీ పొలం గురించి అగ్రివేదను ఏదైనా అడగండి', voiceWelcomeSub: 'కింది సూచనను ఎంచుకోండి, తెలుగు/హిందీ/ఇంగ్లీష్‌లో టైప్ చేయండి లేదా మాట్లాడండి.' },
-        hi: { ph: 'फोटो', ds: 'बताइए', up: 'पत्ती की फोटो खींचें या अपलोड करें', lite: '2G के लिए 80 KB से कम में तैयार', smp: 'या नमूना देखें', sym: 'आपको क्या दिख रहा है?', wh: 'यह क्या है', td: 'क्या करें', sv: 'गंभीरता', cf: 'भरोसा', dl: 'मेरी लोकेशन पता करें', or: 'या मान दर्ज करें', sl: 'मिट्टी का प्रकार', tp: 'तापमान', rn: 'बारिश की संभावना', pH: 'मिट्टी pH', cr: 'अभी उपयुक्त फसलें', rt: 'बारिश का समय', ft: 'खाद देने का समय', cp: 'फसल', sg: 'अवस्था', ac: 'ज़मीन (एकड़)', bg: 'बजट (₹)', cs: 'अनुमानित खर्च', ok: 'बजट के अंदर', ask: 'पूछें', act: 'चालू', end: 'अंतिम तिथि', el: 'कौन पात्र है', dc: 'दस्तावेज़', bn: 'लाभ', ap: 'आवेदन कैसे करें', ty: 'अपना सवाल लिखें…', ex: 'ऐसे पूछें', lng: 'भाषा', sp: 'बोलें', or2: 'या सीधे पूछें', sc: 'चुनें', tpk: 'विषय चुनें', copy: 'कॉपी', copied: 'कॉपी हुआ', speakOne: 'सुनें', voiceListening: 'सुन रहा है… साफ़ बोलें', voiceStop: 'रोकें', voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। लिखें या नीचे का सुझाव चुनें।', voiceDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया टाइप करके पूछें।', voiceNetErr: 'वॉइस पहचान के लिए इंटरनेट चाहिए। अपना सवाल लिखें या ऑफ़लाइन सुझाव चुनें।', voiceFail: 'माइक्रोफ़ोन शुरू नहीं हो सका। दोबारा प्रयास करें या लिखकर पूछें।', voiceWelcomeTitle: 'अपनी खेती से जुड़ा कोई भी सवाल पूछें', voiceWelcomeSub: 'नीचे दिए सुझाव चुनें, हिन्दी/तेलुगु/अंग्रेज़ी में लिखें या माइक दबाएँ।' }
+        en: { ph: 'Photo', ds: 'Describe', up: 'Tap to upload or take a leaf photo', lite: 'Auto-compressed for fast upload', smp: 'Or try a sample', sym: 'What do you see?', wh: 'What it is', td: 'What to do', sv: 'Severity', cf: 'Confidence', dl: 'Detect my location', or: 'or enter values', sl: 'Soil type', tp: 'Temperature', rn: 'Rain chance', pH: 'Soil pH', cr: 'Best crops now', rt: 'Rain timing', ft: 'Fertilizing time', cp: 'Crop', sg: 'Growth stage', ac: 'Land (acres)', bg: 'Budget (₹)', cs: 'Estimated cost', ok: 'Within budget', ask: 'Ask', act: 'Active', end: 'Last date', el: 'Who can apply', dc: 'Documents', bn: 'Benefit', ap: 'How to apply', ty: 'Type your question…', ex: 'Try asking', lng: 'Language', sp: 'Speak', or2: 'Or just ask', sc: 'Pick a scheme', tpk: 'Pick a topic', copy: 'Copy', copied: 'Copied', speakOne: 'Read aloud', voiceListening: 'Listening… speak clearly', voiceStop: 'Stop', voiceUnsupported: 'Voice input is not supported in this browser. Type or tap a prompt below.', voiceDenied: 'Microphone permission was denied. Allow mic access or type your question.', voiceNetErr: 'Voice recognition requires an internet connection. Type your question or use offline suggestions.', voiceFail: 'Could not start microphone. Please try again or type your question.', voiceWelcomeTitle: 'Ask AgriVeda anything about your farm', voiceWelcomeSub: 'Tap a quick suggestion below, type in Telugu, Hindi, or English, or press Speak.' },
+        te: { ph: 'ఫోటో', ds: 'వివరించండి', up: 'ఆకు ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి', lite: 'వేగవంతమైన అప్‌లోడ్ కోసం కుదించబడుతుంది', smp: 'లేదా నమూనా చూడండి', sym: 'మీకు ఏమి కనిపిస్తోంది?', wh: 'ఇది ఏమిటి', td: 'ఏం చేయాలి', sv: 'తీవ్రత', cf: 'నమ్మకం', dl: 'నా లొకేషన్ గుర్తించు', or: 'లేదా విలువలు ఇవ్వండి', sl: 'నేల రకం', tp: 'ఉష్ణోగ్రత', rn: 'వర్ష అవకాశం', pH: 'నేల pH', cr: 'ఇప్పుడు అనుకూల పంటలు', rt: 'వర్షం సమయం', ft: 'ఎరువు వేసే సమయం', cp: 'పంట', sg: 'దశ', ac: 'భూమి (ఎకరాలు)', bg: 'బడ్జెట్ (₹)', cs: 'అంచనా ఖర్చు', ok: 'బడ్జెట్‌లో ఉంది', ask: 'అడగండి', act: 'అందుబాటులో', end: 'చివరి తేదీ', el: 'ఎవరు అర్హులు', dc: 'పత్రాలు', bn: 'లాభం', ap: 'ఎలా దరఖాస్తు చేయాలి', ty: 'మీ ప్రశ్న టైప్ చేయండి…', ex: 'ఇలా అడగండి', lng: 'భాష', sp: 'మాట్లాడండి', or2: 'లేదా ప్రశ్న అడగండి', sc: 'ఎంచుకోండి', tpk: 'అంశం ఎంచుకోండి', copy: 'కాపీ', copied: 'కాపీ అయింది', speakOne: 'వినండి', voiceListening: 'వింటోంది… స్పష్టంగా మాట్లాడండి', voiceStop: 'ఆపండి', voiceUnsupported: 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. టైప్ చేయండి లేదా సూచన ఎంచుకోండి.', voiceDenied: 'మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. టైప్ చేసి అడగండి.', voiceNetErr: 'వాయిస్ గుర్తింపుకు ఇంటర్నెట్ అవసరం. టైప్ చేసి ఆఫ్‌లైన్ సమాధానం పొందండి.', voiceFail: 'మైక్రోఫోన్ ప్రారంభం కాలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.', voiceWelcomeTitle: 'మీ పొలం గురించి అగ్రివేదను ఏదైనా అడగండి', voiceWelcomeSub: 'కింది సూచనను ఎంచుకోండి, తెలుగు/హిందీ/ఇంగ్లీష్‌లో టైప్ చేయండి లేదా మాట్లాడండి.' },
+        hi: { ph: 'फोटो', ds: 'बताइए', up: 'पत्ती की फोटो खींचें या अपलोड करें', lite: 'तेज़ अपलोड के लिए तैयार', smp: 'या नमूना देखें', sym: 'आपको क्या दिख रहा है?', wh: 'यह क्या है', td: 'क्या करें', sv: 'गंभीरता', cf: 'भरोसा', dl: 'मेरी लोकेशन पता करें', or: 'या मान दर्ज करें', sl: 'मिट्टी का प्रकार', tp: 'तापमान', rn: 'बारिश की संभावना', pH: 'मिट्टी pH', cr: 'अभी उपयुक्त फसलें', rt: 'बारिश का समय', ft: 'खाद देने का समय', cp: 'फसल', sg: 'अवस्था', ac: 'ज़मीन (एकड़)', bg: 'बजट (₹)', cs: 'अनुमानित खर्च', ok: 'बजट के अंदर', ask: 'पूछें', act: 'चालू', end: 'अंतिम तिथि', el: 'कौन पात्र है', dc: 'दस्तावेज़', bn: 'लाभ', ap: 'आवेदन कैसे करें', ty: 'अपना सवाल लिखें…', ex: 'ऐसे पूछें', lng: 'भाषा', sp: 'बोलें', or2: 'या सीधे पूछें', sc: 'चुनें', tpk: 'विषय चुनें', copy: 'कॉपी', copied: 'कॉपी हुआ', speakOne: 'सुनें', voiceListening: 'सुन रहा है… साफ़ बोलें', voiceStop: 'रोकें', voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। लिखें या नीचे का सुझाव चुनें।', voiceDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया टाइप करके पूछें।', voiceNetErr: 'वॉइस पहचान के लिए इंटरनेट चाहिए। अपना सवाल लिखें या ऑफ़लाइन सुझाव चुनें।', voiceFail: 'माइक्रोफ़ोन शुरू नहीं हो सका। दोबारा प्रयास करें या लिखकर पूछें।', voiceWelcomeTitle: 'अपनी खेती से जुड़ा कोई भी सवाल पूछें', voiceWelcomeSub: 'नीचे दिए सुझाव चुनें, हिन्दी/तेलुगु/अंग्रेज़ी में लिखें या माइक दबाएँ।' }
     };
 
     const VOICE_CHIPS = {
