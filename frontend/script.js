@@ -773,7 +773,7 @@
 
     const ring = (p, c, sm) => `<div class="ring${sm ? ' sm' : ''}" style="--p:${p};--c:${c}" role="img" aria-label="${p}%"><b>${p}%</b></div>`;
     const sevC = p => p < 34 ? '#2E9E62' : p < 60 ? '#E0A93B' : '#C4572B';
-    const qform = (disabled = false) => `<form class="sb-form" autocomplete="off"><button type="button" class="btn btn-outline sb-mic" data-act="mic" aria-pressed="false" aria-label="${esc(u('sp'))}">${uiIcon('mic')}<span class="mic-lbl">${u('sp')}</span></button><input name="q" type="text" placeholder="${esc(u('ty'))}" aria-label="${esc(u('ty'))}"><button type="submit" class="btn btn-primary"${disabled ? ' disabled' : ''}>${u('ask')}</button></form>`;
+    const qform = (disabled = false) => `<form class="sb-form cmd-pill" autocomplete="off"><span class="cmd-badge" aria-hidden="true">${uiIcon('sparkle')}</span><input name="q" type="text" placeholder="${esc(u('ty'))}" aria-label="${esc(u('ty'))}"><div class="cmd-actions"><button type="button" class="cmd-mic sb-mic" data-act="mic" aria-pressed="false" aria-label="${esc(u('sp'))}">${uiIcon('mic')}</button><button type="submit" class="cmd-send" aria-label="${esc(u('ask'))}"${disabled ? ' disabled' : ''}>${uiIcon('send')}</button></div></form>`;
     const slider = (k, lab, mn, mx, st, v, ic) => `<label class="sl"><span><span class="sl-label">${ic ? uiIcon(ic) : ''}${lab}</span><output>${fmt[k](v)}</output></span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
     const opt = (d, v, l2, on2) => `<button class="sb-opt" data-${d}="${v}" aria-pressed="${!!on2}">${l2}</button>`;
     const empty = (e, t) => `<div class="empty"><span>${e}</span><p>${t}</p></div>`;
