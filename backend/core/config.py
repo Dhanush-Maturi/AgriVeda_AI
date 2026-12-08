@@ -39,7 +39,9 @@ class Settings(BaseSettings):
     CHROMA_DIR: Path = BACKEND_DIR / "chroma_db"
     SQLITE_DB_PATH: Path = BACKEND_DIR / "agriveda_cache.db"
 
+    RAG_MODE: str = "local"  # "local" (E5-small + FlashRank) | "cloud" (gemini-embedding-001)
     CHROMA_COLLECTION: str = "agri_knowledge"
+    CHROMA_CLOUD_COLLECTION: str = "agriveda_icar_cloud"
     EMBEDDING_MODEL: str = "intfloat/multilingual-e5-small"
     GROQ_MODEL: str = "openai/gpt-oss-120b"
     GEMINI_VISION_MODEL: str = "gemini-3-flash-preview"
@@ -47,6 +49,12 @@ class Settings(BaseSettings):
     CONNECTIVITY_TIMEOUT_SEC: float = 1.5
     LLM_TIMEOUT_SEC: float = 15.0
     CORS_ORIGINS: str = ""
+
+    def is_cloud_rag(self) -> bool:
+        return (self.RAG_MODE or "local").strip().lower() == "cloud"
+
+    def active_chroma_collection(self) -> str:
+        return self.CHROMA_CLOUD_COLLECTION if self.is_cloud_rag() else self.CHROMA_COLLECTION
 
     def resolved_chroma_dir(self) -> Path:
         p = Path(self.CHROMA_DIR)

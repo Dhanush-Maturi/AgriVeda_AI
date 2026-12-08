@@ -18,7 +18,6 @@ os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 
 import chromadb
 import httpx
-from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
 from ddgs import DDGS
 from ddgs.exceptions import DDGSException
 from fastapi import HTTPException, UploadFile
@@ -40,8 +39,9 @@ from backend.schemas import ChatRequest, ChatResponse, CitationItem, DiagnoseRes
 
 _chroma_lock = threading.Lock()
 _chroma_client: chromadb.PersistentClient | None = None
-_embedding_fn: SentenceTransformerEmbeddingFunction | None = None
+_embedding_fn: Any = None
 _chroma_collection: chromadb.Collection | None = None
+_chroma_cloud_collection: chromadb.Collection | None = None
 
 LANGUAGE_NAMES = {
     "en": "English",
@@ -51,16 +51,32 @@ LANGUAGE_NAMES = {
 
 
 def get_chroma_collection() -> chromadb.Collection:
-    """Return the singleton CPU-backed ChromaDB `agri_knowledge` collection."""
-    global _chroma_client, _embedding_fn, _chroma_collection
-    if _chroma_collection is not None:
+    """Return the singleton ChromaDB collection matching active `RAG_MODE` (`local` vs `cloud`)."""
+    global _chroma_client, _embedding_fn, _chroma_collection, _chroma_cloud_collection
+    cloud_mode = settings.is_cloud_rag()
+    if cloud_mode and _chroma_cloud_collection is not None:
+        return _chroma_cloud_collection
+    if not cloud_mode and _chroma_collection is not None:
         return _chroma_collection
 
     with _chroma_lock:
-        if _chroma_collection is None:
+        if _chroma_client is None:
             chroma_dir = settings.resolved_chroma_dir()
             chroma_dir.mkdir(parents=True, exist_ok=True)
             _chroma_client = chromadb.PersistentClient(path=str(chroma_dir))
+
+        if cloud_mode:
+            if _chroma_cloud_collection is None:
+                _chroma_cloud_collection = _chroma_client.get_or_create_collection(
+                    name=settings.CHROMA_CLOUD_COLLECTION,
+                    embedding_function=None,
+                    metadata={"hnsw:space": "cosine"},
+                )
+            return _chroma_cloud_collection
+
+        if _chroma_collection is None:
+            from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+
             _embedding_fn = SentenceTransformerEmbeddingFunction(
                 model_name=settings.EMBEDDING_MODEL,
                 device="cpu",
@@ -75,15 +91,17 @@ def get_chroma_collection() -> chromadb.Collection:
 
 
 def get_chroma_doc_count() -> int:
-    """Return total document count in `agri_knowledge` without eager-loading PyTorch embeddings."""
+    """Return total document count for active `RAG_MODE` collection without loading PyTorch."""
     try:
-        if _chroma_collection is not None:
-            return _chroma_collection.count()
+        cloud_mode = settings.is_cloud_rag()
+        cached = _chroma_cloud_collection if cloud_mode else _chroma_collection
+        if cached is not None:
+            return cached.count()
         chroma_dir = settings.resolved_chroma_dir()
         if not (chroma_dir / "chroma.sqlite3").exists():
             return 0
         client = chromadb.PersistentClient(path=str(chroma_dir))
-        return client.get_collection(name=settings.CHROMA_COLLECTION).count()
+        return client.get_collection(name=settings.active_chroma_collection()).count()
     except Exception:
         return 0
 
@@ -93,7 +111,7 @@ def query_rag_passages(
     category: str | None = None,
     top_k: int = 4,
 ) -> tuple[list[CitationItem], float | None]:
-    """Query ChromaDB with mandatory E5 `query: ` prefix and strip `passage: ` on results."""
+    """Query active ChromaDB collection (`local` E5 prefix or `cloud` Gemini embedding)."""
     collection = get_chroma_collection()
     if collection.count() == 0:
         return [], None
@@ -105,12 +123,23 @@ def query_rag_passages(
         else None
     )
 
-    res = collection.query(
-        query_texts=[f"query: {query.strip()}"],
-        n_results=min(top_k, collection.count()),
-        where=where_filter,
-        include=["documents", "metadatas", "distances"],
-    )
+    if settings.is_cloud_rag():
+        from backend.core.embeddings import embed_cloud_texts
+
+        q_vec = embed_cloud_texts([query.strip()], task_type="RETRIEVAL_QUERY")[0]
+        res = collection.query(
+            query_embeddings=[q_vec],
+            n_results=min(top_k, collection.count()),
+            where=where_filter,
+            include=["documents", "metadatas", "distances"],
+        )
+    else:
+        res = collection.query(
+            query_texts=[f"query: {query.strip()}"],
+            n_results=min(top_k, collection.count()),
+            where=where_filter,
+            include=["documents", "metadatas", "distances"],
+        )
 
     ids = (res.get("ids") or [[]])[0]
     docs = (res.get("documents") or [[]])[0]

@@ -155,7 +155,12 @@ def _build_user_prompt(
 ) -> str:
     sections: list[str] = []
     if rag_context:
-        sections.append(f"Verified Agricultural Knowledge (RAG + FlashRank):\n{rag_context}")
+        rag_hdr = (
+            "Verified Agricultural Knowledge (Cloud RAG):"
+            if settings.is_cloud_rag()
+            else "Verified Agricultural Knowledge (RAG + FlashRank):"
+        )
+        sections.append(f"{rag_hdr}\n{rag_context}")
     if ml_summary:
         sections.append(f"Satellite & Crop ML Telemetry Summary:\n{ml_summary}")
     if web_context:
@@ -685,7 +690,7 @@ async def generate_agri_response(
 
     tools_used: list[str] = []
     if rag_hit:
-        tools_used.append("RAG + FlashRank")
+        tools_used.append("RAG" if settings.is_cloud_rag() else "RAG + FlashRank")
     if decision.use_satellite:
         tools_used.append("Satellite + ML" if include_ml else "Live Weather")
     if web_context:

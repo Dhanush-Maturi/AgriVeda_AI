@@ -15,7 +15,8 @@ from typing import Any
 os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 
 import chromadb
-from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+
+from backend.core.config import settings
 
 BACKEND_DIR = Path(__file__).resolve().parent
 DATA_DIR = BACKEND_DIR / "data"
@@ -99,8 +100,10 @@ DOCUMENT_CATALOG: dict[str, dict[str, str]] = {
 }
 
 
-def get_embedding_function() -> SentenceTransformerEmbeddingFunction:
-    """Create the CPU SentenceTransformer embedding function for E5-small."""
+def get_embedding_function() -> Any:
+    """Create the CPU SentenceTransformer embedding function for local E5-small mode."""
+    from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+
     return SentenceTransformerEmbeddingFunction(
         model_name=EMBEDDING_MODEL,
         device="cpu",
@@ -153,8 +156,11 @@ def chunk_markdown_document(text: str, doc_title: str, max_chars: int = MAX_CHUN
     return chunks
 
 
-def build_records(data_dir: Path = DATA_DIR) -> tuple[list[str], list[str], list[dict[str, Any]]]:
-    """Load and chunk all documents in `data_dir` with E5 `passage: ` prefixes."""
+def build_records(
+    data_dir: Path = DATA_DIR,
+    prefix_passage: bool = True,
+) -> tuple[list[str], list[str], list[dict[str, Any]]]:
+    """Load and chunk all documents in `data_dir` (with E5 `passage: ` prefix in local mode)."""
     ids: list[str] = []
     documents: list[str] = []
     metadatas: list[dict[str, Any]] = []
@@ -176,8 +182,7 @@ def build_records(data_dir: Path = DATA_DIR) -> tuple[list[str], list[str], list
         for idx, chunk_text in enumerate(raw_chunks):
             chunk_id = f"{doc_slug}__{idx:02d}"
             ids.append(chunk_id)
-            # Mandatory E5 passage prefix
-            documents.append(f"passage: {chunk_text}")
+            documents.append(f"passage: {chunk_text}" if prefix_passage else chunk_text)
             metadatas.append(
                 {
                     "category": meta_info["category"],
@@ -194,21 +199,45 @@ def build_records(data_dir: Path = DATA_DIR) -> tuple[list[str], list[str], list
 
 def ingest(
     data_dir: Path = DATA_DIR,
-    chroma_dir: Path = CHROMA_DIR,
-    collection_name: str = COLLECTION_NAME,
+    chroma_dir: Path | None = None,
+    collection_name: str | None = None,
 ) -> int:
-    """Idempotently ingest all knowledge base chunks into ChromaDB."""
-    chroma_dir.mkdir(parents=True, exist_ok=True)
-    client = chromadb.PersistentClient(path=str(chroma_dir))
-    embedding_fn = get_embedding_function()
+    """Idempotently ingest all knowledge base chunks into ChromaDB for active `RAG_MODE`."""
+    cloud_mode = settings.is_cloud_rag()
+    target_dir = chroma_dir or settings.resolved_chroma_dir()
+    target_collection = collection_name or settings.active_chroma_collection()
 
+    target_dir.mkdir(parents=True, exist_ok=True)
+    client = chromadb.PersistentClient(path=str(target_dir))
+
+    if cloud_mode:
+        from backend.core.embeddings import embed_cloud_texts
+
+        ids, documents, metadatas = build_records(data_dir=data_dir, prefix_passage=False)
+        if not ids:
+            raise RuntimeError(f"No documents found to ingest in {data_dir}")
+        collection = client.get_or_create_collection(
+            name=target_collection,
+            embedding_function=None,
+            metadata={"hnsw:space": "cosine"},
+        )
+        embeddings = embed_cloud_texts(documents, task_type="RETRIEVAL_DOCUMENT")
+        collection.upsert(
+            ids=ids,
+            documents=documents,
+            embeddings=embeddings,
+            metadatas=metadatas,
+        )
+        return collection.count()
+
+    embedding_fn = get_embedding_function()
     collection = client.get_or_create_collection(
-        name=collection_name,
+        name=target_collection,
         embedding_function=embedding_fn,
         metadata={"hnsw:space": "cosine"},
     )
 
-    ids, documents, metadatas = build_records(data_dir=data_dir)
+    ids, documents, metadatas = build_records(data_dir=data_dir, prefix_passage=True)
     if not ids:
         raise RuntimeError(f"No documents found to ingest in {data_dir}")
 
@@ -217,5 +246,9 @@ def ingest(
 
 
 if __name__ == "__main__":
+    active_col = settings.active_chroma_collection()
+    mode = "cloud" if settings.is_cloud_rag() else "local"
     total = ingest()
-    print(f"Ingested AgriVeda knowledge base into '{COLLECTION_NAME}' at {CHROMA_DIR} ({total} chunks).")
+    print(
+        f"Ingested AgriVeda knowledge base [RAG_MODE={mode}] into '{active_col}' at {settings.resolved_chroma_dir()} ({total} chunks)."
+    )

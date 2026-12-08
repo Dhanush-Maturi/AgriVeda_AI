@@ -1,4 +1,4 @@
-"""Stage 2 Multilingual RAG + FlashRank Reranker (`backend/services/rag.py`)."""
+"""Stage 2 Multilingual RAG + FlashRank (local) / Cloud Cosine-Lexical (cloud) Reranker."""
 
 from __future__ import annotations
 
@@ -7,9 +7,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from flashrank import Ranker, RerankRequest
-
-from backend.core.config import REPO_ROOT
+from backend.core.config import REPO_ROOT, settings
 from backend.router import get_chroma_collection
 
 FLASHRANK_MODEL = "ms-marco-MultiBERT-L-12"
@@ -17,17 +15,19 @@ FLASHRANK_CACHE_DIR = REPO_ROOT / ".cache" / "flashrank"
 FLASHRANK_MAX_PASSAGE_CHARS = 450
 
 _ranker_lock = threading.Lock()
-_ranker_instance: Ranker | None = None
+_ranker_instance: Any = None
 
 
-def get_ranker() -> Ranker:
-    """Lazily initialize and return the singleton CPU ONNX FlashRank ranker."""
+def get_ranker() -> Any:
+    """Lazily initialize and return the singleton CPU ONNX FlashRank ranker (local mode only)."""
     global _ranker_instance
     if _ranker_instance is not None:
         return _ranker_instance
 
     with _ranker_lock:
         if _ranker_instance is None:
+            from flashrank import Ranker
+
             FLASHRANK_CACHE_DIR.mkdir(parents=True, exist_ok=True)
             _ranker_instance = Ranker(
                 model_name=FLASHRANK_MODEL,
@@ -50,6 +50,8 @@ def rerank_candidates(
     """Rerank formatted passages with FlashRank and apply threshold + fallback rules."""
     if not passages:
         return [], ""
+
+    from flashrank import RerankRequest
 
     ranker = get_ranker()
     results = ranker.rerank(RerankRequest(query=query.strip(), passages=passages))
@@ -144,13 +146,77 @@ def _format_passages(items: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+_LEXICAL_STOPWORDS = {
+    "what", "which", "when", "where", "how", "should", "for", "and", "the",
+    "with", "from", "this", "that", "into", "about", "need", "use", "crop",
+}
+
+
+def _lexical_overlap_boost(query: str, text: str) -> float:
+    tokens = [
+        tok
+        for tok in re.findall(r"[a-z0-9]+|[^\W\d_]+", (query or "").lower())
+        if len(tok) >= 3 and tok not in _LEXICAL_STOPWORDS
+    ]
+    if not tokens:
+        return 0.0
+    hay = (text or "").lower()
+    hits = sum(1 for tok in tokens if tok in hay)
+    return 0.15 * (hits / len(tokens))
+
+
+def _retrieve_cloud(
+    cleaned_query: str,
+    collection: Any,
+    total: int,
+    initial_k: int,
+    top_k: int,
+) -> str:
+    """Query 768-dim Gemini embeddings + crop-alias filter + cosine & lexical rank."""
+    from backend.core.embeddings import embed_cloud_texts
+
+    q_vec = embed_cloud_texts([cleaned_query], task_type="RETRIEVAL_QUERY")[0]
+    res = collection.query(
+        query_embeddings=[q_vec],
+        n_results=min(initial_k, total),
+        include=["documents", "metadatas", "distances"],
+    )
+    docs = (res.get("documents") or [[]])[0]
+    metas = (res.get("metadatas") or [[]])[0]
+    dists = (res.get("distances") or [[]])[0]
+    if not docs:
+        return ""
+
+    requested_crops = _detect_requested_crops(cleaned_query)
+    scored: list[tuple[float, dict[str, Any]]] = []
+    for doc, meta, dist in zip(docs, metas, dists):
+        full_text = _collapse_whitespace(doc)
+        meta_copy = dict(meta or {})
+        title = str(meta_copy.get("title") or "")
+        combined_text = f"{title} {full_text}"
+        if not _passage_matches_crops(combined_text, requested_crops):
+            continue
+        cosine_sim = max(0.0, 1.0 - float(dist))
+        min_cos = 0.30 if requested_crops else 0.42
+        if cosine_sim < min_cos:
+            continue
+        score = cosine_sim + _lexical_overlap_boost(cleaned_query, combined_text)
+        meta_copy["_full_text"] = full_text
+        scored.append((score, {"text": full_text, "meta": meta_copy}))
+
+    if not scored:
+        return ""
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    return _format_passages([item for _, item in scored[: min(top_k, 3)]])
+
+
 def retrieve_and_rerank(
     query: str,
     initial_k: int = 16,
     top_k: int = 3,
     min_score: float = 0.5,
 ) -> str:
-    """Query ChromaDB for `initial_k` candidates and rerank to top `top_k` via FlashRank."""
+    """Query active ChromaDB collection (`local` FlashRank or `cloud` cosine+lexical rank)."""
     cleaned_query = (query or "").strip()
     if not cleaned_query:
         return ""
@@ -159,6 +225,15 @@ def retrieve_and_rerank(
     total = collection.count()
     if total == 0:
         return ""
+
+    if settings.is_cloud_rag():
+        return _retrieve_cloud(
+            cleaned_query=cleaned_query,
+            collection=collection,
+            total=total,
+            initial_k=initial_k,
+            top_k=top_k,
+        )
 
     res = collection.query(
         query_texts=[f"query: {cleaned_query}"],

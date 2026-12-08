@@ -1940,7 +1940,37 @@
         syncVoiceUI();
     };
 
+    let cloudWarmupStarted = false;
+    let cloudWarmupPending = false;
+    const runCloudWarmupPing = async () => {
+        const remoteBase = String(window.AGRIVEDA_API_BASE || '').trim();
+        const h = location.hostname || '';
+        const isLocal = !h || h === 'localhost' || h === '127.0.0.1';
+        if (cloudWarmupStarted || !remoteBase || isLocal || !on) return;
+        cloudWarmupStarted = true;
+        cloudWarmupPending = true;
+        let slowToastShown = false;
+        const slowTimer = setTimeout(() => {
+            if (cloudWarmupPending) {
+                slowToastShown = true;
+                showToast('Waking up demo server (~45s on free tier)...');
+            }
+        }, 4000);
+        try {
+            const data = await apiJson('/api/health', { method: 'GET' }, 65000);
+            cloudWarmupPending = false;
+            clearTimeout(slowTimer);
+            S.health = data;
+            if (view === 'dashboard') renderDashIntel();
+            if (slowToastShown) showToast('Server ready');
+        } catch {
+            cloudWarmupPending = false;
+            clearTimeout(slowTimer);
+        }
+    };
+
     const probeHealth = async () => {
+        if (cloudWarmupPending) return;
         try { S.health = await apiHealth(); } catch { S.health = null; }
     };
 
@@ -2479,5 +2509,6 @@
     uiReady = true;
     applyHash();
     renderNet();
+    runCloudWarmupPing();
     initMotionPolish();
 })();

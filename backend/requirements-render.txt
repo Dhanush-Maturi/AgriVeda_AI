@@ -1,0 +1,27 @@
+# Lean dependencies for Render Free Tier (512 MB RAM, RAG_MODE=cloud, ENABLE_OLLAMA=false)
+# Excludes torch, sentence-transformers, flashrank, onnxruntime, and faster-whisper.
+
+# Core Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+python-dotenv>=1.0.1
+python-multipart>=0.0.12
+
+# Vector Store (cloud embeddings via google-genai; no local transformer runtime)
+chromadb>=0.5.15
+
+# Deterministic Crop ML Inference (pinned sklearn matches pickled artifacts)
+scikit-learn==1.8.0
+joblib>=1.4.0
+numpy>=1.26.0
+pandas>=2.2.0
+
+# HTTP Client, Image Processing & Cloud AI / Voice Integrations
+httpx>=0.27.2
+pillow>=10.0.0
+google-genai>=0.5.0
+groq>=0.11.0
+ddgs>=9.0.0
+edge-tts>=7.3.1
