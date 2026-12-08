@@ -51,12 +51,14 @@
             vo: 'Verified · ICAR', vf: 'Verified · Offline', bo: 'Live AI + Weather', bf: 'Offline · Saved',
             do: 'Fast AI photo scan', df: 'Offline ready', up: 'Upload Leaf',
             opt_menu: 'Menu Options', nd: 'Dashboard', bkd: 'Dashboard', no: 'Online', nf2: 'Offline', more_btn: 'More',
-            bl: 'Leaf Scan', bs: 'Soil & Weather', bl_dock: 'Leaf', bs_dock: 'Soil & Weather', na: 'About',
+            bl: 'Leaf Scan', bs: 'Soil & Weather', bl_dock: 'Leaf', bs_dock: 'Weather', na: 'About',
             about_eye: 'ABOUT AGRIVEDA', about_title: 'About AgriVeda',
             about_desc: 'Offline-first AI farming companion built for Indian farmers in Telugu, Hindi, and English.',
             nc_btn: 'New Chat', t1n: 'gpt-oss-20b · EN / TE / HI', t2n: 'E5-Small · MultiBERT · ddgs', s4b: '100% Free',
             netOnSide: 'Online · Live AI', netOffSide: 'Offline · Phone AI',
             netOnSub: 'Offline fallback ready', netOffSub: 'Offline mode active',
+            toastOffline: 'Offline mode on — using local AI & saved data',
+            toastOnline: 'Back online',
             pk: {
                 leaf: { q: 'My paddy leaves have brown spots. Spray?', t: 'leaf.jpg · 74 KB', a: SB.disease[0].d },
                 soil: { q: 'Can I spray pesticide today?', t: 'GPS · 24°C · 68%', a: SB.soil[0].d },
@@ -77,6 +79,8 @@
             cap1: '3 భాషల్లో వాయిస్', cap2: 'తక్షణ ఆకు స్కాన్', cap3: 'లైవ్ వాతావరణం & మండి', cap4: 'ఆఫ్‌లైన్ సిద్ధం',
             netOnSide: 'ఆన్‌లైన్ · లైవ్ AI', netOffSide: 'ఆఫ్‌లైన్ · ఫోన్ AI',
             netOnSub: 'ఆఫ్‌లైన్ బ్యాకప్ సిద్ధం', netOffSub: 'ఆఫ్‌లైన్ మోడ్ సిద్ధం',
+            toastOffline: 'ఆఫ్‌లైన్ మోడ్ ఆన్ — లోకల్ AI & సేవ్ చేసిన డేటా ఉపయోగిస్తోంది',
+            toastOnline: 'తిరిగి ఆన్‌లైన్‌లోకి వచ్చారు',
             bento_ml_eye: 'పంట మోడల్', bento_ml_title: 'తగిన పంటలు',
             bento_rain_eye: 'తేమ & వర్షం', bento_rain_title: 'స్ప్రే సమయం',
             spark_today: 'ఈరోజు', spark_3day: '3 రోజులు',
@@ -132,6 +136,8 @@
             cap1: '3 भाषाओं में वॉइस', cap2: 'त्वरित पत्ती स्कैन', cap3: 'लाइव मौसम व मंडी', cap4: 'ऑफ़लाइन तैयार',
             netOnSide: 'ऑनलाइन · लाइव AI', netOffSide: 'ऑफ़लाइन · फ़ोन AI',
             netOnSub: 'ऑफ़लाइन बैकअप तैयार', netOffSub: 'ऑफ़लाइन मोड तैयार',
+            toastOffline: 'ऑफ़लाइन मोड चालू — लोकल AI और सहेजा डेटा उपयोग हो रहा है',
+            toastOnline: 'वापस ऑनलाइन',
             bento_ml_eye: 'फ़सल मॉडल', bento_ml_title: 'उपयुक्त फ़सलें',
             bento_rain_eye: 'नमी व बारिश', bento_rain_title: 'स्प्रे समय',
             spark_today: 'आज', spark_3day: '3 दिन',
@@ -544,18 +550,62 @@
     tb.addEventListener('click', () => setTheme(R.dataset.theme === 'dark' ? 'sun' : 'dark'));
 
     const appShell = $('#appShell'), sideToggle = $('#sidebarToggle');
-    const setSidebarCollapsed = collapsed => {
+    const setSidebarPinned = pinned => {
         if (!appShell || !sideToggle) return;
-        appShell.classList.toggle('sidebar-collapsed', !!collapsed);
-        sideToggle.setAttribute('aria-expanded', String(!collapsed));
-        try { localStorage.setItem('aa-sidebar', collapsed ? '1' : '0'); } catch (e) { }
+        appShell.classList.toggle('sidebar-pinned', !!pinned);
+        sideToggle.setAttribute('aria-expanded', String(!!pinned));
+        try { localStorage.setItem('aa-sidebar-pin', pinned ? '1' : '0'); } catch (e) { }
     };
     let sbSaved = null;
-    try { sbSaved = localStorage.getItem('aa-sidebar'); } catch (e) { }
-    setSidebarCollapsed(sbSaved === '1');
+    try { sbSaved = localStorage.getItem('aa-sidebar-pin'); } catch (e) { }
+    setSidebarPinned(sbSaved === '1');
     sideToggle?.addEventListener('click', () => {
-        setSidebarCollapsed(!appShell.classList.contains('sidebar-collapsed'));
+        setSidebarPinned(!appShell.classList.contains('sidebar-pinned'));
     });
+
+    const countRafMap = new WeakMap();
+    const countUp = (el, targetValue, opts = {}) => {
+        if (!el) return;
+        const prevRaf = countRafMap.get(el);
+        if (prevRaf) cancelAnimationFrame(prevRaf);
+        const { duration = 480, from = 0, prefix = '', suffix = '', format = null } = opts;
+        const fmtVal = val => format ? format(val) : `${prefix}${Math.round(val).toLocaleString('en-IN')}${suffix}`;
+        const reduced = R.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced || duration <= 0 || from === targetValue) {
+            el.textContent = fmtVal(targetValue);
+            countRafMap.delete(el);
+            return;
+        }
+        const t0 = performance.now();
+        const tick = now => {
+            if (!el.isConnected) { countRafMap.delete(el); return; }
+            const p = Math.min(1, (now - t0) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const cur = from + (targetValue - from) * eased;
+            el.textContent = fmtVal(cur);
+            if (p < 1) {
+                countRafMap.set(el, requestAnimationFrame(tick));
+            } else {
+                el.textContent = fmtVal(targetValue);
+                countRafMap.delete(el);
+            }
+        };
+        el.textContent = fmtVal(from);
+        countRafMap.set(el, requestAnimationFrame(tick));
+    };
+
+    let appToastTimer = null;
+    const showToast = message => {
+        const el = $('#appToast');
+        if (!el || !message) return;
+        if (appToastTimer) clearTimeout(appToastTimer);
+        el.textContent = message;
+        el.hidden = false;
+        appToastTimer = setTimeout(() => {
+            el.hidden = true;
+            el.textContent = '';
+        }, 3800);
+    };
 
     const moreBtn = $('#moreNavBtn'), moreDrawer = $('#moreDrawer'), moreBackdrop = $('#moreBackdrop'), moreClose = $('#moreClose');
     const setMoreOpen = open => {
@@ -624,7 +674,7 @@
         health: null,
         disease: { mode: 'photo', resKey: 'paddy', sample: 1, img: null, info: '', loading: false, error: null, apiRes: null },
         soil: { soil: 'Alluvial', temp: 28, rain: 25, ph: 6.6, humidity: 65, wind: null, precipMm: null, lat: null, lon: null, landData: null, topCrops: null, mlLoading: false, sparkRange: 'today', noteKey: '', coords: '', ans: null, loading: false, error: null, apiRes: null },
-        fert: { crop: 'Paddy', stage: 0, acres: 1, budget: 3000, ans: null, loading: false, error: null, apiRes: null },
+        fert: { crop: 'Paddy', stage: 0, acres: 1, budget: 3000, prevTotal: null, ans: null, loading: false, error: null, apiRes: null },
         scheme: { open: 'pmkisan', ans: null, loading: false, error: null, apiRes: null },
         voice: { msgs: [] },
         know: { topic: 'sowing', ans: null, loading: false, error: null, apiRes: null }
@@ -1013,7 +1063,21 @@
         } else {
             h = `<p class="sb-l">${u('tpk')}</p><div class="opts">${Object.entries(lx.kn).map(([k, d]) => opt('know', k, uiIcon(k === 'sowing' ? 'leaf' : k === 'pest' ? 'flask' : 'drop') + ' ' + d.t, k === s.topic && !s.ans)).join('')}</div>${qform()}`;
         }
+        const fertPrevShown = tab === 'fert' ? $('#sbOut .donut b')?.textContent : null;
         el.innerHTML = h;
+        if (tab === 'fert') {
+            const c2 = fertCalc(), costEl = $('#sbOut .donut b');
+            if (costEl) {
+                const parsedPrev = fertPrevShown ? Number(fertPrevShown.replace(/[^\d]/g, '')) : NaN;
+                const fromVal = Number.isFinite(parsedPrev) ? parsedPrev : (typeof S.fert.prevTotal === 'number' ? S.fert.prevTotal : 0);
+                S.fert.prevTotal = c2.total;
+                countUp(costEl, c2.total, {
+                    from: fromVal,
+                    duration: 480,
+                    format: v => '₹' + Math.round(v).toLocaleString('en-IN')
+                });
+            }
+        }
     };
 
     const renderNpkSegmentsHTML = (rows, lx, fcMap) => {
@@ -1135,7 +1199,21 @@
                 sbText = `${d.t}. ${d.d}`;
             }
         }
+        const fertPrevShown = tab === 'fert' ? $('#sbOut .donut b')?.textContent : null;
         el.innerHTML = h;
+        if (tab === 'fert') {
+            const c2 = fertCalc(), costEl = $('#sbOut .donut b');
+            if (costEl) {
+                const parsedPrev = fertPrevShown ? Number(fertPrevShown.replace(/[^\d]/g, '')) : NaN;
+                const fromVal = Number.isFinite(parsedPrev) ? parsedPrev : (typeof S.fert.prevTotal === 'number' ? S.fert.prevTotal : 0);
+                S.fert.prevTotal = c2.total;
+                countUp(costEl, c2.total, {
+                    from: fromVal,
+                    duration: 480,
+                    format: v => '₹' + Math.round(v).toLocaleString('en-IN')
+                });
+            }
+        }
         syncVoiceUI();
         requestAnimationFrame(() => {
             const th = $('#thread');
@@ -1145,8 +1223,20 @@
         if (lb) lb.disabled = !sbText;
     };
 
+    let lastViewActive = null;
+    const animateAboutStats = () => {
+        const els = $$('#view-about .specs li b');
+        if (els.length < 4) return;
+        countUp(els[0], 80, { prefix: '< ', suffix: ' KB', duration: 480 });
+        countUp(els[1], 0, { suffix: ' KB', duration: 480 });
+        countUp(els[2], 3, { suffix: '+', duration: 480 });
+        const s4Txt = T[lang].s4b || '100% Free';
+        countUp(els[3], 100, { suffix: s4Txt.replace(/^100/, ''), duration: 480 });
+    };
     const renderView = () => {
         const isDash = view === 'dashboard', isAbout = view === 'about', isTool = view === 'tool';
+        const enteringAbout = isAbout && lastViewActive !== 'about';
+        lastViewActive = isDash ? 'dashboard' : isAbout ? 'about' : tab;
         document.body.classList.toggle('is-landing-view', isDash);
         appShell?.classList.toggle('is-landing-view', isDash);
         const dashEl = $('#view-dashboard'), aboutEl = $('#view-about'), toolEl = $('#view-tool');
@@ -1197,6 +1287,7 @@
         } else {
             $('#sandbox').classList.remove('voice-mode');
         }
+        if (enteringAbout) animateAboutStats();
     };
 
     const navigate = (target, val, pushHash = true) => {
@@ -1495,8 +1586,11 @@
         try { S.health = await apiHealth(); } catch { S.health = null; }
     };
 
+    let prevOnline = null;
     const renderNet = () => {
         on = navigator.onLine !== false ? 1 : 0;
+        const netChanged = prevOnline !== null && prevOnline !== on;
+        prevOnline = on;
         $('#preview')?.classList.toggle('off', !on);
         $('#netPillTop').classList.toggle('off', !on);
         $('#phNet')?.classList.toggle('off', !on);
@@ -1508,6 +1602,9 @@
         $('.r-on .st').textContent = on ? t.sa : t.ss;
         $('.r-off .st').textContent = on ? t.ss : t.sa;
         render();
+        if (netChanged) {
+            showToast(on ? T[lang].toastOnline : T[lang].toastOffline);
+        }
         probeHealth();
     };
 

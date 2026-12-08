@@ -192,7 +192,7 @@
         <div class="feature-grid">
           <button class="feature-card" type="button" data-nav="know">
             <span class="fc-icon-box" aria-hidden="true">
-              <img class="asset-icon" src="assets/icon-crop.webp" alt="" loading="lazy">
+              <img class="asset-icon" src="assets/icon-crop.webp" width="84" height="84" alt="3D illustration of crops and farming handbook" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-book"></use></svg>
             </span>
             <span class="fc-body">
@@ -204,7 +204,7 @@
 
           <button class="feature-card" type="button" data-nav="disease">
             <span class="fc-icon-box" aria-hidden="true">
-              <img class="asset-icon" src="assets/icon-leaf.webp" alt="" loading="lazy">
+              <img class="asset-icon" src="assets/icon-leaf.webp" width="84" height="84" alt="3D illustration of leaf disease inspection" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-leaf"></use></svg>
             </span>
             <span class="fc-body">
@@ -216,7 +216,7 @@
 
           <button class="feature-card" type="button" data-nav="soil" data-subfocus="soil">
             <span class="fc-icon-box" aria-hidden="true">
-              <img class="asset-icon" src="assets/icon-soil.webp" alt="" loading="lazy">
+              <img class="asset-icon" src="assets/icon-soil.webp" width="84" height="84" alt="3D illustration of fertile soil testing" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-flask"></use></svg>
             </span>
             <span class="fc-body">
@@ -228,7 +228,7 @@
 
           <button class="feature-card" type="button" data-nav="soil" data-subfocus="weather">
             <span class="fc-icon-box" aria-hidden="true">
-              <img class="asset-icon" src="assets/icon-weather.webp" alt="" loading="lazy">
+              <img class="asset-icon" src="assets/icon-weather.webp" width="84" height="84" alt="3D illustration of weather and rainfall forecast" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-cloud"></use></svg>
             </span>
             <span class="fc-body">
@@ -240,7 +240,7 @@
 
           <button class="feature-card" type="button" data-nav="fert">
             <span class="fc-icon-box" aria-hidden="true">
-              <img class="asset-icon" src="assets/icon-fertilizer.webp" alt="" loading="lazy">
+              <img class="asset-icon" src="assets/icon-fertilizer.webp" width="84" height="84" alt="3D illustration of NPK fertilizer bags" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-spark"></use></svg>
             </span>
             <span class="fc-body">
@@ -252,7 +252,7 @@
 
           <button class="feature-card" type="button" data-nav="scheme">
             <span class="fc-icon-box" aria-hidden="true">
-              <img class="asset-icon" src="assets/icon-scheme.webp" alt="" loading="lazy">
+              <img class="asset-icon" src="assets/icon-scheme.webp" width="84" height="84" alt="3D illustration of government farmer schemes" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-shield"></use></svg>
             </span>
             <span class="fc-body">
@@ -388,7 +388,7 @@
 </footer>
 
 <nav class="mobile-bottom-nav dock" id="dock" aria-label="Quick mobile navigation">
-  <button class="dock-btn on is-active" data-dock="dashboard" aria-label="Dashboard" aria-current="page"><span class="dock-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-home"></use></svg></span><span data-i="nd">Dashboard</span></button>
+  <button class="dock-btn on is-active" data-dock="dashboard" aria-label="Home" aria-current="page"><span class="dock-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-home"></use></svg></span><span data-i="nhome">Home</span></button>
   <button class="dock-btn" data-dock="voice" aria-label="Voice Assistant"><span class="dock-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-mic"></use></svg></span><span data-i="bv">Voice</span></button>
   <button class="dock-btn" data-dock="disease" aria-label="Leaf Scan"><span class="dock-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-leaf"></use></svg></span><span data-i="bl_dock">Leaf</span></button>
   <button class="dock-btn" data-dock="soil" aria-label="Soil and Weather"><span class="dock-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-cloud"></use></svg></span><span data-i="bs_dock">Weather</span></button>
@@ -408,6 +408,8 @@
     <button class="more-item" data-nav="about"><span class="side-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg></span><span data-i="na">About</span></button>
   </div>
 </div>
+
+<div class="app-toast" id="appToast" role="status" aria-live="polite" hidden></div>
 
 <script src="script.js" defer></script>
 </body>
