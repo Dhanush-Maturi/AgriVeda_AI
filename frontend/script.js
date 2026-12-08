@@ -798,7 +798,7 @@
     const renderLoading = (msg) => `<div class="agri-loading" role="status">${uiIcon('clock')} <span>${esc(msg || loadingText())}</span></div>`;
     const renderError = (msg) => `<div class="agri-err" role="alert">${uiIcon('alert')} <span>${esc(msg)}</span></div>`;
 
-    const renderAgriResponseCard = (res, { showSource = true } = {}) => {
+    const renderAgriResponseCard = res => {
         if (!res || typeof res === 'string') return `<div class="agri-card"><div class="agri-direct">${esc(res || '')}</div></div>`;
         const steps = Array.isArray(res.action_steps) ? res.action_steps.slice(0, 3).filter(Boolean) : [];
         const metrics = res.key_metrics && typeof res.key_metrics === 'object' ? Object.entries(res.key_metrics).filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '') : [];
@@ -809,7 +809,7 @@
             + (steps.length ? `<ol class="agri-steps">${steps.map((st, i) => `<li><span class="agri-step-n">${i + 1}</span><span>${esc(st)}</span></li>`).join('')}</ol>` : '')
             + (metrics.length ? `<div class="agri-metrics">${metrics.map(([k, v]) => `<span class="agri-metric-pill"><span>${esc(k)}:</span> ${esc(v)}</span>`).join('')}</div>` : '')
             + (warn ? `<div class="agri-warning" role="alert">${uiIcon('alert')} <span>${esc(warn)}</span></div>` : '')
-            + (showSource ? `<div class="agri-source">${uiIcon('zap')} <span>${esc(src)}</span></div>` : '')
+            + `<div class="agri-source">${uiIcon('zap')} <span>${esc(src)}</span></div>`
             + `</div>`;
     };
 
@@ -910,7 +910,7 @@
             { lbl: '+9h', v: clampP(base * 0.76 + 8) },
             { lbl: '+12h', v: clampP(base * 0.64 + 4) }
         ];
-        const padL = 22, padR = 22, wSvg = 320, topY = 34, botY = 96;
+        const padL = 36, padR = 16, wSvg = 320, topY = 30, botY = 98;
         const stepX = (wSvg - padL - padR) / (pts.length - 1);
         const coords = pts.map((pt, i) => ({
             x: +(padL + i * stepX).toFixed(1),
@@ -925,35 +925,61 @@
             const cx2 = +(p1.x - (p1.x - p0.x) * 0.45).toFixed(1);
             lineD += ` C ${cx1} ${p0.y}, ${cx2} ${p1.y}, ${p1.x} ${p1.y}`;
         }
-        const areaD = `${lineD} L ${coords[coords.length - 1].x} ${botY + 6} L ${coords[0].x} ${botY + 6} Z`;
+        const areaD = `${lineD} L ${coords[coords.length - 1].x} ${botY} L ${coords[0].x} ${botY} Z`;
         let peakIdx = 0;
-        for (let i = 1; i < coords.length; i++) if (coords[i].v > coords[peakIdx].v) peakIdx = i;
+        let lowIdx = 0;
+        for (let i = 1; i < coords.length; i++) {
+            if (coords[i].v > coords[peakIdx].v) peakIdx = i;
+            if (coords[i].v < coords[lowIdx].v) lowIdx = i;
+        }
         const pkPt = coords[peakIdx];
-        const badgeX = Math.min(266, Math.max(54, pkPt.x));
-        const badgeY = Math.max(15, pkPt.y - 21);
         const peakLbl = T[lang]?.sparkPeak || 'Peak';
         const moistLbl = T[lang]?.sparkMoisture || 'Soil moisture';
         const humLbl = T[lang]?.sparkHum || 'Humidity';
         const isSun = R.dataset.theme === 'sun';
-        const spStroke = isSun ? '#2B6A3E' : '#E1F12E';
+        const spStroke = isSun ? '#1E6B43' : '#10B981';
         const gradId = `sparkGrad-${s.sparkRange}-${view === 'tool' ? 't' : 'd'}-${isSun ? 's' : 'k'}`;
-        const gridAndLabels = coords.map(c =>
-            `<line x1="${c.x}" y1="${topY - 6}" x2="${c.x}" y2="${botY + 4}" stroke="var(--border-subtle)" stroke-dasharray="2 3" stroke-width="1"/>
-             <text x="${c.x}" y="118" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700" font-family="Plus Jakarta Sans,sans-serif">${esc(c.lbl)}</text>`
+        const midY = +((topY + botY) / 2).toFixed(1);
+        const yAxis = [
+            { y: topY, txt: '100%' },
+            { y: midY, txt: '50%' },
+            { y: botY, txt: '0%' },
+        ].map(row =>
+            `<line x1="${padL}" y1="${row.y}" x2="${wSvg - padR}" y2="${row.y}" stroke="var(--border-subtle)" stroke-dasharray="3 3" stroke-width="1"/>
+             <text x="${padL - 6}" y="${row.y + 3}" text-anchor="end" fill="var(--text-muted)" font-size="9.5" font-weight="700">${row.txt}</text>`
+        ).join('');
+        // Highlight optimal lowest-rain spray window band derived from plotted data
+        const optIndices = coords.map((c, idx) => (c.v < 35 ? idx : -1)).filter(idx => idx >= 0);
+        const bandStartIdx = optIndices.length ? optIndices[0] : lowIdx;
+        const bandEndIdx = optIndices.length ? optIndices[optIndices.length - 1] : lowIdx;
+        const bandX1 = Math.max(padL, coords[bandStartIdx].x - (bandStartIdx === bandEndIdx ? stepX * 0.42 : stepX * 0.25));
+        const bandX2 = Math.min(wSvg - padR, coords[bandEndIdx].x + (bandStartIdx === bandEndIdx ? stepX * 0.42 : stepX * 0.25));
+        const bandW = Math.max(36, +(bandX2 - bandX1).toFixed(1));
+        const bandCenter = +(bandX1 + bandW / 2).toFixed(1);
+        const isGood = pkPt.v < 45 && s.temp < 36;
+        const sprayStatusLbl = lang === 'te' ? (isGood ? 'మంచిది' : 'నివారించండి') : lang === 'hi' ? (isGood ? 'उपयुक्त' : 'टालें') : (isGood ? 'Good' : 'Avoid');
+        const bestTimeLbl = lang === 'te' ? 'స్ప్రేకి అనువైన సమయం' : lang === 'hi' ? 'छिड़काव का उत्तम समय' : 'Best time to spray';
+        const bandHtml = isGood || optIndices.length
+            ? `<rect x="${bandX1.toFixed(1)}" y="${topY}" width="${bandW}" height="${botY - topY}" rx="6" fill="${isSun ? 'rgba(30, 107, 67, 0.12)' : 'rgba(16, 185, 129, 0.14)'}"/>
+               <text x="${Math.min(wSvg - padR - 44, Math.max(padL + 44, bandCenter))}" y="${topY + 12}" text-anchor="middle" fill="${spStroke}" font-size="9" font-weight="800">${esc(bestTimeLbl)}</text>`
+            : '';
+        const xLabels = coords.map(c =>
+            `<text x="${c.x}" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-weight="700">${esc(c.lbl)}</text>`
         ).join('');
         const dots = coords.map((c, i) =>
             `<circle cx="${c.x}" cy="${c.y}" r="${i === peakIdx ? 4.5 : 3}" fill="${i === peakIdx ? spStroke : 'var(--bg-surface)'}" stroke="${spStroke}" stroke-width="2"/>`
         ).join('');
-        return `<svg class="spark-svg" viewBox="0 0 320 124" role="img" aria-label="${esc(`${peakLbl} ${pkPt.v}%`)}">
-            <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${spStroke}" stop-opacity="${isSun ? '0.26' : '0.34'}"/><stop offset="100%" stop-color="${spStroke}" stop-opacity="0.02"/></linearGradient></defs>
-            ${gridAndLabels}
+        const statusFill = isGood ? (isSun ? '#1E6B43' : '#10B981') : '#DC2626';
+        return `<div class="spark-status-row"><span class="spark-status-pill ${isGood ? 'is-good' : 'is-avoid'}">${esc(sprayStatusLbl)} · ${esc(`${peakLbl} ${pkPt.v}%`)}</span></div>
+        <svg class="spark-svg" viewBox="0 0 320 124" role="img" aria-label="${esc(`${sprayStatusLbl}: ${peakLbl} ${pkPt.v}%`)}">
+            <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${spStroke}" stop-opacity="${isSun ? '0.24' : '0.32'}"/><stop offset="100%" stop-color="${spStroke}" stop-opacity="0.02"/></linearGradient></defs>
+            ${bandHtml}
+            ${yAxis}
+            ${xLabels}
             <path d="${areaD}" fill="url(#${gradId})"/>
             <path d="${lineD}" fill="none" stroke="${spStroke}" stroke-width="2.6" stroke-linecap="round"/>
             ${dots}
-            <g transform="translate(${badgeX}, ${badgeY})">
-                <rect x="-42" y="-11" width="84" height="20" rx="10" fill="#18261C" stroke="rgba(225,241,46,0.5)" stroke-width="1"/>
-                <text x="0" y="3" text-anchor="middle" fill="#E1F12E" font-size="10.5" font-weight="800" font-family="Plus Jakarta Sans,sans-serif" style="font-variant-numeric:tabular-nums">${esc(`${peakLbl} ${pkPt.v}%`)}</text>
-            </g>
+            <circle cx="${pkPt.x}" cy="${pkPt.y}" r="5.5" fill="none" stroke="${statusFill}" stroke-width="1.5" opacity="0.55"/>
         </svg>
         <div class="spark-meta-row">
             <span>${esc(moistLbl)}: <strong>${smRaw}%</strong></span>
@@ -1180,7 +1206,7 @@
                     const replyBody = x.err
                         ? renderError(x.err)
                         : x.res
-                            ? renderAgriResponseCard(x.res, { showSource: false })
+                            ? renderAgriResponseCard(x.res)
                             : `<div class="agri-card"><div class="agri-direct">${esc(x.a || '')}</div></div>`;
                     const actionsBar = !x.err
                         ? `<div class="bub-actions"><button type="button" class="bub-act-btn" data-act="copy-msg" data-msg-idx="${idx}">${uiIcon('copy')}<span>${u('copy')}</span></button><button type="button" class="bub-act-btn" data-act="speak-msg" data-msg-idx="${idx}">${uiIcon('volume')}<span>${u('speakOne')}</span></button></div>`
@@ -1212,7 +1238,7 @@
                     const d = lx.dis[k], sev = DIS_SEV[k], conf = DIS_CONF[k];
                     const sevCol = '#FFB555';
                     const confCol = R.dataset.theme === 'sun' ? '#166534' : '#E1F12E';
-                    h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}<div class="res-top"><span class="big-e">${escDisIcon[k]()}</span><div><span class="sb-tag">${s.img ? lx.photoTag : s.sample ? lx.sampleTag : lx.descTag}</span><h4>${esc(d.n)}</h4></div></div><div class="dis-gauges-card"><div class="gauges"><div class="g">${ring(sev, sevCol)}<small>${u('sv')}</small></div><div class="g">${ring(conf, confCol)}<small>${u('cf')}</small></div>${s.img ? `<p class="fine info">${esc(s.info)}</p>` : ''}</div></div><div class="dis-what-card"><p class="what"><b>${u('wh')}</b>${d.what}</p></div><h5>${u('td')}</h5><ol class="steps">${d.steps.map(([ic, txt]) => `<li><span class="step-ic">${uiIcon(ic)}</span><span>${txt}</span></li>`).join('')}</ol><p class="fine">${lx.disFoot}</p></div>`;
+                    h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}<div class="res-top"><span class="big-e">${escDisIcon[k]()}</span><div><span class="sb-tag">${s.img ? lx.photoTag : s.sample ? lx.sampleTag : lx.descTag}</span><h4>${esc(d.n)}</h4></div></div><div class="dis-gauges-card"><div class="gauges"><div class="g">${ring(sev, sevCol)}<small>${u('sv')}</small></div><div class="g">${ring(conf, confCol)}<small>${u('cf')}</small></div>${s.img ? `<p class="fine info">${esc(s.info)}</p>` : ''}</div></div><div class="dis-what-card"><p class="what"><b>${u('wh')}</b>${d.what}</p></div><h5>${u('td')}</h5><ol class="steps">${d.steps.map(([, txt], i) => `<li><span class="step-num">${i + 1}</span><span>${txt}</span></li>`).join('')}</ol><p class="fine">${lx.disFoot}</p></div>`;
                     sbText = `${d.n}. ${d.what} ${d.steps.map(x => x[1]).join('. ')}`;
                 }
             }
@@ -1403,6 +1429,7 @@
 
     const applyHash = () => {
         stopMic(true);
+        setMoreOpen(false);
         const raw = location.hash.replace(/^#/, '').toLowerCase();
         const mapped = HASH_MAP[raw];
         if (!mapped || mapped === 'dashboard' || mapped === 'about') view = mapped || 'dashboard';
@@ -1425,7 +1452,7 @@
             renderOut();
             const vc = $('#voiceClear');
             if (vc) vc.hidden = false;
-            $('#sbOut input[name=q]')?.focus();
+            $('#sbOut input[name=q]')?.focus({ preventScroll: true });
             try {
                 const res = await apiChat(v);
                 entry.loading = false;
