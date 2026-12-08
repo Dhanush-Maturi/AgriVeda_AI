@@ -1,14 +1,14 @@
-"""Lightweight cloud embedding helper (`gemini-embedding-001`) for RAG_MODE=cloud."""
+"""Cloud embedding helper (`gemini-embedding-001` with offline deterministic fallback)."""
 
 from __future__ import annotations
 
+import logging
 import math
 from typing import Literal
 
-from google import genai
-from google.genai import types
-
 from backend.core.config import settings
+
+logger = logging.getLogger("agriveda.embeddings")
 
 CLOUD_EMBED_MODEL = "gemini-embedding-001"
 CLOUD_EMBED_DIM = 768
@@ -19,6 +19,22 @@ def _l2_normalize(vec: list[float]) -> list[float]:
     if norm <= 0.0:
         return vec
     return [x / norm for x in vec]
+
+
+def embed_hashing_fallback(texts: list[str]) -> list[list[float]]:
+    """Deterministic zero-API-call 768-dim fallback vectors via scikit-learn HashingVectorizer."""
+    if not texts:
+        return []
+    from sklearn.feature_extraction.text import HashingVectorizer
+
+    hv = HashingVectorizer(
+        n_features=CLOUD_EMBED_DIM,
+        alternate_sign=False,
+        norm="l2",
+        ngram_range=(1, 2),
+    )
+    mat = hv.transform(texts)
+    return mat.toarray().tolist()
 
 
 def embed_cloud_texts(
@@ -32,6 +48,9 @@ def embed_cloud_texts(
     api_key = settings.GEMINI_API_KEY.strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is required when RAG_MODE=cloud.")
+
+    from google import genai
+    from google.genai import types
 
     client = genai.Client(api_key=api_key)
     out: list[list[float]] = []

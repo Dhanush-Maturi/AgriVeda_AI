@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,14 +13,67 @@ import httpx
 
 from backend.cache import get_cached_geo, make_coord_key, save_cached_geo
 
+logger = logging.getLogger("agriveda.land")
+
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+MET_NO_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
 SOILGRIDS_URL = "https://rest.isric.org/soilgrids/v2.0/properties/query"
-OPEN_METEO_TIMEOUT_SEC = 6.0
+WEATHER_USER_AGENT = "AgriVeda/2.0 (https://github.com/siddharth-meka-16/AgriVeda_AI)"
+OPEN_METEO_TIMEOUT_SEC = 7.0
+MET_NO_TIMEOUT_SEC = 5.0
 SOILGRIDS_TIMEOUT_SEC = 3.0
 
 
+async def _fetch_met_no_fallback(lat: float, lon: float) -> dict[str, Any] | None:
+    """Secondary real meteorological fallback (Norwegian Met Institute) if Open-Meteo is throttled."""
+    try:
+        async with httpx.AsyncClient(timeout=MET_NO_TIMEOUT_SEC) as client:
+            resp = await client.get(
+                MET_NO_URL,
+                params={"lat": round(lat, 4), "lon": round(lon, 4)},
+                headers={"User-Agent": WEATHER_USER_AGENT},
+            )
+            if resp.status_code != 200:
+                logger.warning("met.no returned HTTP %s for (%s, %s)", resp.status_code, lat, lon)
+                return None
+            payload = resp.json()
+    except Exception as exc:
+        logger.warning("met.no fetch failed (%s): %s", type(exc).__name__, str(exc)[:160])
+        return None
+
+    series = (payload.get("properties") or {}).get("timeseries") or []
+    if not series:
+        return None
+    cur_data = series[0].get("data") or {}
+    instant = cur_data.get("instant", {}).get("details") or {}
+    next_1h = (cur_data.get("next_1_hours") or {}).get("details") or {}
+    next_6h = (cur_data.get("next_6_hours") or {}).get("details") or {}
+
+    temp = instant.get("air_temperature")
+    hum = instant.get("relative_humidity")
+    wind_ms = instant.get("wind_speed")
+    precip_1h = next_1h.get("precipitation_amount")
+    if precip_1h is None:
+        precip_1h = next_6h.get("precipitation_amount")
+
+    pop = next_1h.get("probability_of_precipitation") or next_6h.get("probability_of_precipitation")
+    if pop is None and precip_1h is not None:
+        pop = min(100.0, round(float(precip_1h) * 25.0, 1))
+
+    return {
+        "temperature_2m": round(float(temp), 2) if temp is not None else None,
+        "relative_humidity_2m": round(float(hum), 1) if hum is not None else None,
+        "precipitation": round(float(precip_1h), 2) if precip_1h is not None else 0.0,
+        "wind_speed_10m": round(float(wind_ms) * 3.6, 1) if wind_ms is not None else None,
+        "precipitation_probability": round(float(pop), 1) if pop is not None else 0.0,
+        "soil_moisture_0_to_1cm": None,
+        "soil_temperature_0cm": None,
+        "et0_mm": None,
+    }
+
+
 async def _fetch_open_meteo(lat: float, lon: float) -> dict[str, Any] | None:
-    """Fetch primary live weather & topsoil telemetry from Open-Meteo (6s timeout)."""
+    """Fetch primary live weather & topsoil telemetry from Open-Meteo (with met.no fallback)."""
     params = {
         "latitude": lat,
         "longitude": lon,
@@ -28,13 +82,26 @@ async def _fetch_open_meteo(lat: float, lon: float) -> dict[str, Any] | None:
         "forecast_days": 3,
         "timezone": "auto",
     }
-    try:
-        async with httpx.AsyncClient(timeout=OPEN_METEO_TIMEOUT_SEC) as client:
-            resp = await client.get(OPEN_METEO_URL, params=params)
-            resp.raise_for_status()
-            payload = resp.json()
-    except Exception:
-        return None
+    payload: dict[str, Any] | None = None
+    for attempt in range(2):
+        try:
+            async with httpx.AsyncClient(timeout=OPEN_METEO_TIMEOUT_SEC) as client:
+                resp = await client.get(
+                    OPEN_METEO_URL,
+                    params=params,
+                    headers={"User-Agent": WEATHER_USER_AGENT},
+                )
+                if resp.status_code == 200:
+                    payload = resp.json()
+                    break
+                logger.warning("Open-Meteo HTTP %s on attempt %d for (%s, %s)", resp.status_code, attempt + 1, lat, lon)
+                if resp.status_code in (403, 429):
+                    break
+        except Exception as exc:
+            logger.warning("Open-Meteo attempt %d failed (%s): %s", attempt + 1, type(exc).__name__, str(exc)[:160])
+
+    if payload is None:
+        return await _fetch_met_no_fallback(lat, lon)
 
     current = payload.get("current") or {}
     hourly = payload.get("hourly") or {}

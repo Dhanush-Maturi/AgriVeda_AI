@@ -211,7 +211,7 @@ def ingest(
     client = chromadb.PersistentClient(path=str(target_dir))
 
     if cloud_mode:
-        from backend.core.embeddings import embed_cloud_texts
+        from backend.core.embeddings import embed_cloud_texts, embed_hashing_fallback
 
         ids, documents, metadatas = build_records(data_dir=data_dir, prefix_passage=False)
         if not ids:
@@ -221,7 +221,13 @@ def ingest(
             embedding_function=None,
             metadata={"hnsw:space": "cosine"},
         )
-        embeddings = embed_cloud_texts(documents, task_type="RETRIEVAL_DOCUMENT")
+        try:
+            embeddings = embed_cloud_texts(documents, task_type="RETRIEVAL_DOCUMENT")
+        except Exception as exc:
+            print(
+                f"Cloud Gemini embedding unavailable ({type(exc).__name__}); using deterministic local vectors for Chroma metadata."
+            )
+            embeddings = embed_hashing_fallback(documents)
         collection.upsert(
             ids=ids,
             documents=documents,

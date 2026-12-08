@@ -96,13 +96,28 @@ def get_chroma_doc_count() -> int:
         cloud_mode = settings.is_cloud_rag()
         cached = _chroma_cloud_collection if cloud_mode else _chroma_collection
         if cached is not None:
-            return cached.count()
+            c = cached.count()
+            if c > 0 or not cloud_mode:
+                return c
         chroma_dir = settings.resolved_chroma_dir()
-        if not (chroma_dir / "chroma.sqlite3").exists():
-            return 0
-        client = chromadb.PersistentClient(path=str(chroma_dir))
-        return client.get_collection(name=settings.active_chroma_collection()).count()
+        if (chroma_dir / "chroma.sqlite3").exists():
+            client = chromadb.PersistentClient(path=str(chroma_dir))
+            c = client.get_collection(name=settings.active_chroma_collection()).count()
+            if c > 0 or not cloud_mode:
+                return c
+        if cloud_mode:
+            from backend.services.rag import _get_cloud_index
+
+            return len(_get_cloud_index()["ids"])
+        return 0
     except Exception:
+        if settings.is_cloud_rag():
+            try:
+                from backend.services.rag import _get_cloud_index
+
+                return len(_get_cloud_index()["ids"])
+            except Exception:
+                return 0
         return 0
 
 
@@ -111,7 +126,25 @@ def query_rag_passages(
     category: str | None = None,
     top_k: int = 4,
 ) -> tuple[list[CitationItem], float | None]:
-    """Query active ChromaDB collection (`local` E5 prefix or `cloud` Gemini embedding)."""
+    """Query active ChromaDB collection (`local` E5 prefix or `cloud` TF-IDF/BM25 fallback)."""
+    if settings.is_cloud_rag():
+        from backend.services.rag import search_cloud_candidates
+
+        hits = search_cloud_candidates(query.strip(), top_k=top_k)
+        citations = [
+            CitationItem(
+                id=str(item["id"]),
+                title=str((item.get("meta") or {}).get("title", "ICAR Knowledge Card")),
+                source=str((item.get("meta") or {}).get("source", "ICAR")),
+                category=str((item.get("meta") or {}).get("category", "general")),
+                distance=round(max(0.0, 1.0 - float(item.get("score", 0.0))), 4),
+                snippet=str(item.get("text") or "").removeprefix("passage: ").strip(),
+            )
+            for item in hits
+        ]
+        min_dist = citations[0].distance if citations else None
+        return citations, min_dist
+
     collection = get_chroma_collection()
     if collection.count() == 0:
         return [], None
@@ -123,23 +156,12 @@ def query_rag_passages(
         else None
     )
 
-    if settings.is_cloud_rag():
-        from backend.core.embeddings import embed_cloud_texts
-
-        q_vec = embed_cloud_texts([query.strip()], task_type="RETRIEVAL_QUERY")[0]
-        res = collection.query(
-            query_embeddings=[q_vec],
-            n_results=min(top_k, collection.count()),
-            where=where_filter,
-            include=["documents", "metadatas", "distances"],
-        )
-    else:
-        res = collection.query(
-            query_texts=[f"query: {query.strip()}"],
-            n_results=min(top_k, collection.count()),
-            where=where_filter,
-            include=["documents", "metadatas", "distances"],
-        )
+    res = collection.query(
+        query_texts=[f"query: {query.strip()}"],
+        n_results=min(top_k, collection.count()),
+        where=where_filter,
+        include=["documents", "metadatas", "distances"],
+    )
 
     ids = (res.get("ids") or [[]])[0]
     docs = (res.get("documents") or [[]])[0]
@@ -240,7 +262,11 @@ def search_with_gemini_grounding(query: str) -> str:
         return ""
 
     logger = logging.getLogger(__name__)
-    client = genai.Client(api_key=api_key)
+    try:
+        client = genai.Client(api_key=api_key)
+    except Exception as exc:
+        logger.warning("Gemini grounding client init failed: %s", str(exc)[:180])
+        return ""
     prompt = (
         f"Search for live, up-to-date facts for: {query.strip()}\n"
         "If asking for mandi or commodity prices in India, return exact ₹/quintal (min, max, modal/average), "
@@ -269,8 +295,8 @@ def search_with_gemini_grounding(query: str) -> str:
         except Exception as exc:
             msg = str(exc)
             logger.warning("Gemini google_search failed (%s): %s", model_name, msg[:180])
-            if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
-                _GEMINI_GROUNDING_COOLDOWN_UNTIL = time.monotonic() + 60.0
+            if "429" in msg or "RESOURCE_EXHAUSTED" in msg or "FAILED_PRECONDITION" in msg or "location is not supported" in msg:
+                _GEMINI_GROUNDING_COOLDOWN_UNTIL = time.monotonic() + 300.0
                 break
     return ""
 
@@ -816,6 +842,9 @@ def _call_gemini_vision_sync(
                 return _parse_gemini_json(text)
         except Exception as exc:
             last_exc = exc
+            msg = str(exc)
+            if "FAILED_PRECONDITION" in msg or "location is not supported" in msg:
+                break
             continue
     raise last_exc or RuntimeError("Empty response from Gemini Vision")
 

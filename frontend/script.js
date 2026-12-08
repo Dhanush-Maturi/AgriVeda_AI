@@ -63,6 +63,7 @@
             nc_btn: 'New Chat', t1n: 'gpt-oss-20b · EN / TE / HI', t2n: 'E5-Small · MultiBERT · ddgs', s4b: '100% Free',
             netOnSide: 'Online · Live AI', netOffSide: 'Offline · Phone AI',
             netOnSub: 'Offline fallback ready', netOffSub: 'Offline mode active',
+            kb_lbl: 'Verified knowledge base',
             toastOffline: 'Offline mode on — using local AI & saved data',
             toastOnline: 'Back online',
             pk: {
@@ -121,7 +122,7 @@
             t3t: 'వాతావరణం & నేల', t3d: 'స్థానిక వాతావరణం, వర్ష అవకాశం & నేల పరిస్థితులు చూస్తుంది.',
             t4t: 'సమాధానం', t4d: 'మీ భాషలో స్పష్టమైన చర్యలు — ఆఫ్‌లైన్‌లో కూడా.',
             dev_btn: 'డెవలపర్ల కోసం', ro: 'ఆన్‌లైన్: Gemini + Groq', rf: 'ఆఫ్‌లైన్: Ollama లోకల్', sa: 'సక్రియం', ss: 'సిద్ధం',
-            s1: 'వేగవంతమైన ఫోటో అప్‌లోడ్', s2: 'ఆఫ్‌లైన్ డేటా', s3: 'తెలుగు, హిందీ, ఇంగ్లీష్', s4: 'రైతులకు ఉచితం', s4b: '100% ఉచితం',
+            s1: 'వేగవంతమైన ఫోటో అప్‌లోడ్', s2: 'ఆఫ్‌లైన్ డేటా', kb_lbl: 'ధృవీకరించిన విజ్ఞాన స్థావరం', s3: 'తెలుగు, హిందీ, ఇంగ్లీష్', s4: 'రైతులకు ఉచితం', s4b: '100% ఉచితం',
             fn: 'భారతీయ రైతుల కోసం · తెలుగు, హిందీ & ఇంగ్లీష్',
             pk: {
                 leaf: { q: 'వరి ఆకు మచ్చలు. మందు కొట్టాలా?', t: 'leaf.jpg · 74 KB', a: 'ఉదయం 11 గంటలోపు మాంకోజెబ్ 2గ్రా/లీటర్ పిచికారీ చేయండి.' },
@@ -179,7 +180,7 @@
             t3t: 'मौसम व मिट्टी देखें', t3d: 'स्थानीय मौसम, बारिश की संभावना और मिट्टी देखता है।',
             t4t: 'जवाब पाएं', t4d: 'आपकी भाषा में साफ़ और आसान कदम — ऑफ़लाइन भी।',
             dev_btn: 'डेवलपर्स के लिए', ro: 'ऑनलाइन: Gemini + Groq', rf: 'ऑफ़लाइन: Ollama लोकल', sa: 'चालू', ss: 'तैयार',
-            s1: 'तेज़ पत्ती अपलोड', s2: 'ऑफ़लाइन डेटा', s3: 'तेलुगु, हिन्दी, अंग्रेज़ी', s4: 'किसानों के लिए मुफ़्त', s4b: '100% मुफ़्त',
+            s1: 'तेज़ पत्ती अपलोड', s2: 'ऑफ़लाइन डेटा', kb_lbl: 'सत्यापित कृषि ज्ञान आधार', s3: 'तेलुगु, हिन्दी, अंग्रेज़ी', s4: 'किसानों के लिए मुफ़्त', s4b: '100% मुफ़्त',
             fn: 'भारतीय किसानों के लिए · तेलुगु, हिन्दी और अंग्रेज़ी',
             pk: {
                 leaf: { q: 'धान की पत्ती पर भूरे धब्बे हैं. दवा?', t: 'leaf.jpg · 74 KB', a: 'सुबह 11 बजे से पहले मैंकोज़ेब 2g/लीटर छिड़कें।' },
@@ -752,7 +753,7 @@
     const apiLand = (lat, lon) => apiJson(
         `/api/land?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&lang=${encodeURIComponent(lang)}&soil_type=${encodeURIComponent(S.soil.soil)}&ph=${encodeURIComponent(S.soil.ph)}`,
         { method: 'GET' },
-        12000
+        25000
     );
     const apiVoiceTranscribe = (audioBlob, ext = 'webm') => {
         const fd = new FormData();
@@ -1530,7 +1531,9 @@
         const els = $$('#view-about .specs li b');
         if (els.length < 4) return;
         countUp(els[0], 80, { prefix: '< ', suffix: ' KB', duration: 480 });
-        countUp(els[1], 0, { suffix: ' KB', duration: 480 });
+        const kbCount = Number(S.health?.chroma_docs || S.health?.chroma_documents) || 54;
+        const kbSuffix = lang === 'te' ? ' ICAR పత్రాలు' : lang === 'hi' ? ' ICAR दस्तावेज़' : ' ICAR Docs';
+        countUp(els[1], kbCount, { suffix: kbSuffix, duration: 480 });
         countUp(els[2], 3, { suffix: '+', duration: 480 });
         const s4Txt = T[lang].s4b || '100% Free';
         countUp(els[3], 100, { suffix: s4Txt.replace(/^100/, ''), duration: 480 });
@@ -1591,6 +1594,7 @@
         }
         if (enteringAbout) animateAboutStats();
         if (view === 'dashboard') renderDashIntel();
+        syncAboutKbStat();
     };
 
     const navigate = (target, val, pushHash = true) => {
@@ -1937,7 +1941,19 @@
         $$('.sb-badge').forEach(b => { b.textContent = on ? t.bo : t.sr; });
         renderView();
         renderDashIntel();
+        syncAboutKbStat();
         syncVoiceUI();
+    };
+
+    const syncAboutKbStat = () => {
+        const kbEl = $('#aboutKbCount');
+        if (!kbEl) return;
+        const count = Number(S.health?.chroma_docs || S.health?.chroma_documents) || 54;
+        kbEl.textContent = lang === 'te'
+            ? `${count} ICAR పత్రాలు`
+            : lang === 'hi'
+                ? `${count} ICAR दस्तावेज़`
+                : `${count} ICAR Docs`;
     };
 
     let cloudWarmupStarted = false;
@@ -1962,6 +1978,7 @@
             clearTimeout(slowTimer);
             S.health = data;
             if (view === 'dashboard') renderDashIntel();
+            syncAboutKbStat();
             if (slowToastShown) showToast('Server ready');
         } catch {
             cloudWarmupPending = false;
@@ -1972,6 +1989,7 @@
     const probeHealth = async () => {
         if (cloudWarmupPending) return;
         try { S.health = await apiHealth(); } catch { S.health = null; }
+        syncAboutKbStat();
     };
 
     let prevOnline = null;

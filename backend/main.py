@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import logging
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.cache import check_sqlite_ready, init_db
@@ -39,12 +40,28 @@ async def lifespan(_app: FastAPI):
     yield
 
 
+logger = logging.getLogger("agriveda.main")
+
 app = FastAPI(
     title="AgriVeda API",
     description="Offline-first, multilingual, geospatial agricultural advisory backend.",
     version="0.2.0",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def cors_safe_exception_middleware(request: Request, call_next):
+    """Catch unhandled backend errors inside CORSMiddleware so 500s keep CORS headers."""
+    try:
+        return await call_next(request)
+    except Exception:
+        logger.exception("Unhandled backend exception during %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error. Please try again."},
+        )
+
 
 ALLOWED_CORS_ORIGINS = [
     "http://localhost:5173",

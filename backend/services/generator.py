@@ -7,6 +7,7 @@ import base64
 import json
 import logging
 import re
+import time
 from typing import Any
 
 import httpx
@@ -254,11 +255,17 @@ async def _gather_web_snippets(english_query: str, intent: str = "") -> tuple[st
     return await search_web_grounded(english_query, intent=intent, max_results=5)
 
 
+_GEMINI_GEO_BLOCKED_UNTIL = 0.0
+
+
 def _call_gemini_structured_sync(
     system_prompt: str,
     user_prompt: str,
     image_bytes: bytes | None,
 ) -> _GeminiWireOut:
+    global _GEMINI_GEO_BLOCKED_UNTIL
+    if time.monotonic() < _GEMINI_GEO_BLOCKED_UNTIL:
+        raise RuntimeError("Gemini temporarily skipped (region unsupported cooldown)")
     api_key = settings.GEMINI_API_KEY.strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY not configured")
@@ -308,6 +315,10 @@ def _call_gemini_structured_sync(
                 return _GeminiWireOut.model_validate_json(raw_text)
         except Exception as exc:
             last_exc = exc
+            msg = str(exc)
+            if "FAILED_PRECONDITION" in msg or "location is not supported" in msg:
+                _GEMINI_GEO_BLOCKED_UNTIL = time.monotonic() + 600.0
+                break
             continue
     raise last_exc or RuntimeError("Empty Gemini structured response")
 

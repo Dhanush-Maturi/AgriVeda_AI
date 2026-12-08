@@ -530,9 +530,15 @@ body.is-landing-view .top-bar .btn-ghost:hover {
     padding: var(--space-3);
     background: var(--bg-elevated);
     box-shadow: var(--shadow-lg);
-    transition-delay: 140ms;
+    transition-delay: 180ms;
   }
-  .sidebar:focus-within,
+  .sidebar:focus-within {
+    width: var(--sidebar-w);
+    padding: var(--space-3);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-lg);
+    transition-delay: 180ms;
+  }
   .app-shell.sidebar-pinned .sidebar {
     width: var(--sidebar-w);
     padding: var(--space-3);
