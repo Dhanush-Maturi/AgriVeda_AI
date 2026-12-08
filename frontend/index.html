@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AgriVeda - Grow Smarter. Farm Better. With AI.</title>
 <meta name="description" content="AgriVeda: offline-first AI farming assistant in Telugu, Hindi and English.">
-<meta name="theme-color" content="#07120C">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230F3D2A'/%3E%3Cpath d='M6 18c0-7 4-11 12-11 0 8-4 12-11 12M6 18l6-6' fill='none' stroke='%23B7E4C7' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=polish">
+<meta name="theme-color" content="#081C14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312372A'/%3E%3Cpath d='M6 18c0-7 4-11 12-11 0 8-4 12-11 12M6 18l6-6' fill='none' stroke='%23D8EF65' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=2.0">
 </head>
 <body class="is-landing-view">
 <svg style="display:none" aria-hidden="true"><defs>
@@ -161,6 +161,10 @@
       <section class="hero-bleed" aria-label="AgriVeda Hero">
         <img class="hero-bg" src="assets/hero.jpg" alt="Terraced green crop fields with a young sprout" fetchpriority="high">
         <div class="hero-scrim" aria-hidden="true"></div>
+        <svg class="hero-botanical" viewBox="0 0 260 260" fill="none" aria-hidden="true">
+          <path d="M224 24C144 30 82 92 76 172C156 166 218 104 224 24Z" stroke="rgba(216,239,101,0.22)" stroke-width="1.5"/>
+          <path d="M76 172C122 126 172 76 224 24M148 100L192 94M116 132L152 126M148 100L142 58" stroke="rgba(119,217,154,0.20)" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
         <div class="hero-container">
           <div class="hero-copy">
             <p class="pill"><span class="pill-dot"></span><span data-i="pl">ICAR-Verified · Live AI &amp; Offline Ready</span></p>
@@ -190,79 +194,93 @@
           </div>
         </div>
         <div class="feature-grid">
-          <button class="feature-card" type="button" data-nav="know">
+          <button class="feature-card" type="button" data-nav="know" data-toolkit="know">
             <span class="fc-icon-box" aria-hidden="true">
               <img class="asset-icon" src="assets/icon-crop.webp" width="84" height="84" alt="3D illustration of crops and farming handbook" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-book"></use></svg>
             </span>
             <span class="fc-body">
+              <span class="fc-kicker" data-i="k1">ICAR</span>
               <strong data-i="fc_crop_t">Crop Guides &amp; Handbook</strong>
               <small data-i="fc_crop_d">ICAR sowing depth, spray rules &amp; water-saving field advice.</small>
+              <span class="fc-cta" data-i="tr">Open →</span>
             </span>
             <svg class="ui-icon fc-chev" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
           </button>
 
-          <button class="feature-card" type="button" data-nav="disease">
+          <button class="feature-card" type="button" data-nav="disease" data-toolkit="disease">
             <span class="fc-icon-box" aria-hidden="true">
               <img class="asset-icon" src="assets/icon-leaf.webp" width="84" height="84" alt="3D illustration of leaf disease inspection" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-leaf"></use></svg>
             </span>
             <span class="fc-body">
+              <span class="fc-kicker" data-i="f2t">Leaf Scan</span>
               <strong data-i="fc_leaf_t">Leaf Disease Diagnosis</strong>
               <small data-i="fc_leaf_d">Snap a leaf photo or pick symptoms for instant diagnosis.</small>
+              <span class="fc-cta" data-i="tr">Open →</span>
             </span>
             <svg class="ui-icon fc-chev" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
           </button>
 
-          <button class="feature-card" type="button" data-nav="soil" data-subfocus="soil">
+          <button class="feature-card" type="button" data-nav="soil" data-subfocus="soil" data-toolkit="soil">
             <span class="fc-icon-box" aria-hidden="true">
               <img class="asset-icon" src="assets/icon-soil.webp" width="84" height="84" alt="3D illustration of fertile soil testing" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-flask"></use></svg>
             </span>
             <span class="fc-body">
+              <span class="fc-kicker" data-i="sl">Soil Type</span>
               <strong data-i="fc_soil_t">Soil &amp; Crop Suitability</strong>
               <small data-i="fc_soil_d">Adjust soil type &amp; pH to rank high-yield crops for your plot.</small>
+              <span class="fc-cta" data-i="tr">Open →</span>
             </span>
             <svg class="ui-icon fc-chev" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
           </button>
 
-          <button class="feature-card" type="button" data-nav="soil" data-subfocus="weather">
+          <button class="feature-card" type="button" data-nav="soil" data-subfocus="weather" data-toolkit="weather">
             <span class="fc-icon-box" aria-hidden="true">
               <img class="asset-icon" src="assets/icon-weather.webp" width="84" height="84" alt="3D illustration of weather and rainfall forecast" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-cloud"></use></svg>
             </span>
             <span class="fc-body">
+              <span class="fc-kicker" data-i="bs_dock">Weather</span>
               <strong data-i="fc_weather_t">Weather &amp; Spray Check</strong>
               <small data-i="fc_weather_d">GPS rainfall, temperature &amp; live spray-timing advisories.</small>
+              <span class="fc-cta" data-i="tr">Open →</span>
             </span>
             <svg class="ui-icon fc-chev" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
           </button>
 
-          <button class="feature-card" type="button" data-nav="fert">
+          <button class="feature-card" type="button" data-nav="fert" data-toolkit="fert">
             <span class="fc-icon-box" aria-hidden="true">
               <img class="asset-icon" src="assets/icon-fertilizer.webp" width="84" height="84" alt="3D illustration of NPK fertilizer bags" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-spark"></use></svg>
             </span>
             <span class="fc-body">
+              <span class="fc-kicker" data-i="kf">NPK</span>
               <strong data-i="fc_fert_t">Fertilizer &amp; NPK Planner</strong>
               <small data-i="fc_fert_d">Stage-wise Urea, DAP &amp; MOP doses tailored to your budget.</small>
+              <span class="fc-cta" data-i="tr">Open →</span>
             </span>
             <svg class="ui-icon fc-chev" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
           </button>
 
-          <button class="feature-card" type="button" data-nav="scheme">
+          <button class="feature-card" type="button" data-nav="scheme" data-toolkit="scheme">
             <span class="fc-icon-box" aria-hidden="true">
               <img class="asset-icon" src="assets/icon-scheme.webp" width="84" height="84" alt="3D illustration of government farmer schemes" loading="lazy">
               <svg class="ui-icon fc-calm-ic" aria-hidden="true"><use href="#icon-shield"></use></svg>
             </span>
             <span class="fc-body">
+              <span class="fc-kicker" data-i="bsc">Schemes</span>
               <strong data-i="fc_scheme_t">Govt Schemes &amp; Support</strong>
               <small data-i="fc_scheme_d">PM-KISAN, PMFBY insurance &amp; KCC deadlines and steps.</small>
+              <span class="fc-cta" data-i="tr">Open →</span>
             </span>
             <svg class="ui-icon fc-chev" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
           </button>
         </div>
       </section>
+
+      <section class="intel-section" id="dashIntelMount" aria-label="Farmer Intelligence Workspace"></section>
 
       <section class="dash-preview-wrap" aria-labelledby="dashDemoTitle">
         <div class="dash-preview-copy">
@@ -279,6 +297,7 @@
           <div class="phone" id="preview">
             <div class="ph-head">
               <div class="ph-brand"><span class="ph-dot"></span><strong>AgriVeda Quick-Ask</strong></div>
+              <span class="ph-preview-pill" id="phModeTag">Sample</span>
             </div>
             <div class="ph-status"><svg class="ui-icon" aria-hidden="true"><use id="badgeIcon" href="#icon-wifi"></use></svg><span id="badgeText"></span></div>
             <div class="ph-picks">
@@ -430,6 +449,6 @@
 
 <div class="app-toast" id="appToast" role="status" aria-live="polite" hidden></div>
 
-<script src="script.js?v=polish" defer></script>
+<script src="script.js?v=2.0" defer></script>
 </body>
 </html>

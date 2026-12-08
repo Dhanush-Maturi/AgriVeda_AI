@@ -682,7 +682,7 @@
     const S = {
         health: null,
         disease: { mode: 'photo', resKey: 'paddy', sample: 1, img: null, info: '', loading: false, error: null, apiRes: null },
-        soil: { soil: 'Alluvial', temp: 28, rain: 25, ph: 6.6, humidity: 65, wind: null, precipMm: null, lat: null, lon: null, landData: null, topCrops: null, mlLoading: false, prevCropPcts: {}, sparkRange: 'today', noteKey: '', coords: '', ans: null, loading: false, error: null, apiRes: null },
+        soil: { soil: 'Alluvial', temp: 28, rain: 25, ph: 6.6, humidity: 65, wind: null, precipMm: null, lat: null, lon: null, landData: null, topCrops: null, mlLoading: false, prevCropPcts: {}, sparkRange: 'today', userAdjusted: false, noteKey: '', coords: '', ans: null, loading: false, error: null, apiRes: null },
         fert: { crop: 'Paddy', stage: 0, acres: 1, budget: 3000, prevTotal: null, ans: null, loading: false, error: null, apiRes: null },
         scheme: { open: 'pmkisan', ans: null, loading: false, error: null, apiRes: null },
         voice: { msgs: [] },
@@ -798,15 +798,19 @@
     const renderLoading = (msg) => `<div class="agri-loading" role="status">${uiIcon('clock')} <span>${esc(msg || loadingText())}</span></div>`;
     const renderError = (msg) => `<div class="agri-err" role="alert">${uiIcon('alert')} <span>${esc(msg)}</span></div>`;
 
+    const formatSafeRichText = str => esc(String(str || ''))
+        .replace(/\*\*([^*\n]{1,120})\*\*/g, '<strong>$1</strong>')
+        .replace(/\n+/g, '<br>');
+
     const renderAgriResponseCard = res => {
-        if (!res || typeof res === 'string') return `<div class="agri-card"><div class="agri-direct">${esc(res || '')}</div></div>`;
+        if (!res || typeof res === 'string') return `<div class="agri-card"><div class="agri-direct">${formatSafeRichText(res || '')}</div></div>`;
         const steps = Array.isArray(res.action_steps) ? res.action_steps.slice(0, 3).filter(Boolean) : [];
         const metrics = res.key_metrics && typeof res.key_metrics === 'object' ? Object.entries(res.key_metrics).filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '') : [];
         const warn = typeof res.warning === 'string' && res.warning.trim() ? res.warning.trim() : '';
         const src = res.source_used || 'agriveda';
         return `<div class="agri-card">`
-            + `<div class="agri-direct">${esc(res.direct_answer || '')}</div>`
-            + (steps.length ? `<ol class="agri-steps">${steps.map((st, i) => `<li><span class="agri-step-n">${i + 1}</span><span>${esc(st)}</span></li>`).join('')}</ol>` : '')
+            + `<div class="agri-direct">${formatSafeRichText(res.direct_answer || '')}</div>`
+            + (steps.length ? `<ol class="agri-steps">${steps.map((st, i) => `<li><span class="agri-step-n">${i + 1}</span><span>${formatSafeRichText(st)}</span></li>`).join('')}</ol>` : '')
             + (metrics.length ? `<div class="agri-metrics">${metrics.map(([k, v]) => `<span class="agri-metric-pill"><span>${esc(k)}:</span> ${esc(v)}</span>`).join('')}</div>` : '')
             + (warn ? `<div class="agri-warning" role="alert">${uiIcon('alert')} <span>${esc(warn)}</span></div>` : '')
             + `<div class="agri-source">${uiIcon('zap')} <span>${esc(src)}</span></div>`
@@ -967,10 +971,12 @@
             `<text x="${c.x}" y="116" text-anchor="middle" fill="var(--text-muted)" font-size="9.5" font-weight="700">${esc(c.lbl)}</text>`
         ).join('');
         const dots = coords.map((c, i) =>
-            `<circle cx="${c.x}" cy="${c.y}" r="${i === peakIdx ? 4.5 : 3}" fill="${i === peakIdx ? spStroke : 'var(--bg-surface)'}" stroke="${spStroke}" stroke-width="2"/>`
+            `<circle class="spark-pt" tabindex="0" role="button" data-sp-lbl="${esc(c.lbl)}" data-sp-val="${c.v}%" aria-label="${esc(`${c.lbl}: ${c.v}%`)}" cx="${c.x}" cy="${c.y}" r="${i === peakIdx ? 4.8 : 3.4}" fill="${i === peakIdx ? spStroke : 'var(--bg-surface)'}" stroke="${spStroke}" stroke-width="2"/>`
         ).join('');
-        const statusFill = isGood ? (isSun ? '#1E6B43' : '#10B981') : '#DC2626';
-        return `<div class="spark-status-row"><span class="spark-status-pill ${isGood ? 'is-good' : 'is-avoid'}">${esc(sprayStatusLbl)} · ${esc(`${peakLbl} ${pkPt.v}%`)}</span></div>
+        const statusFill = isGood ? (isSun ? '#12372A' : '#77D99A') : '#DC2626';
+        return `<div class="spark-wrap">
+        <div class="spark-tooltip" role="status" hidden></div>
+        <div class="spark-status-row"><span class="spark-status-pill ${isGood ? 'is-good' : 'is-avoid'}">${esc(sprayStatusLbl)} · ${esc(`${peakLbl} ${pkPt.v}%`)}</span></div>
         <svg class="spark-svg" viewBox="0 0 320 124" role="img" aria-label="${esc(`${sprayStatusLbl}: ${peakLbl} ${pkPt.v}%`)}">
             <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${spStroke}" stop-opacity="${isSun ? '0.24' : '0.32'}"/><stop offset="100%" stop-color="${spStroke}" stop-opacity="0.02"/></linearGradient></defs>
             ${bandHtml}
@@ -979,16 +985,125 @@
             <path d="${areaD}" fill="url(#${gradId})"/>
             <path d="${lineD}" fill="none" stroke="${spStroke}" stroke-width="2.6" stroke-linecap="round"/>
             ${dots}
-            <circle cx="${pkPt.x}" cy="${pkPt.y}" r="5.5" fill="none" stroke="${statusFill}" stroke-width="1.5" opacity="0.55"/>
+            <circle cx="${pkPt.x}" cy="${pkPt.y}" r="6" fill="none" stroke="${statusFill}" stroke-width="1.5" opacity="0.55" pointer-events="none"/>
         </svg>
         <div class="spark-meta-row">
             <span>${esc(moistLbl)}: <strong>${smRaw}%</strong></span>
             <span>${esc(humLbl)}: <strong>${hum}%</strong></span>
+        </div>
+        </div>`;
+    };
+
+    const buildSoilCrossSectionSVG = (soilKey, lx) => {
+        const pal = {
+            Alluvial: { top: '#6D4C2F', mid: '#8C6743', sub: '#A68763', note: 'Deep fertile silt-loam · balanced drainage' },
+            Black: { top: '#242422', mid: '#383733', sub: '#524E46', note: 'High moisture retention · swells when wet' },
+            'Red Sandy': { top: '#9A4726', mid: '#B55B34', sub: '#C97C51', note: 'Fast-draining sandy profile · mulching helps' }
+        }[soilKey] || { top: '#6D4C2F', mid: '#8C6743', sub: '#A68763', note: 'Illustrative soil texture profile' };
+        const soilLbl = lx.soils[soilKey] || soilKey;
+        return `<div class="soil-profile-card">
+            <div class="bento-head">
+                <div><p class="eyebrow">${esc(lx.sl || 'SOIL HORIZONS')}</p><h4 class="bento-title">${esc(soilLbl)}</h4></div>
+                <span class="provenance-pill">${esc(lang === 'te' ? 'సూచనా చిత్రం' : lang === 'hi' ? 'प्रोफ़ाइल चित्रण' : 'Illustrative Profile')}</span>
+            </div>
+            <svg class="soil-profile-svg" viewBox="0 0 360 88" role="img" aria-label="${esc(soilLbl)}: ${esc(pal.note)}">
+                <rect x="0" y="0" width="360" height="22" rx="4" fill="#367B52" opacity="0.88"/>
+                <rect x="0" y="22" width="360" height="24" fill="${pal.top}"/>
+                <rect x="0" y="46" width="360" height="22" fill="${pal.mid}"/>
+                <rect x="0" y="68" width="360" height="20" rx="4" fill="${pal.sub}"/>
+                <circle cx="46" cy="34" r="2.2" fill="rgba(255,255,255,0.28)"/><circle cx="132" cy="56" r="3" fill="rgba(255,255,255,0.22)"/><circle cx="245" cy="36" r="2.5" fill="rgba(255,255,255,0.25)"/><circle cx="310" cy="76" r="3.5" fill="rgba(255,255,255,0.20)"/>
+                <text x="12" y="15" fill="#F2F5ED" font-size="10.5" font-weight="700">Surface Humus &amp; Organic Matter</text>
+                <text x="12" y="38" fill="#F2F5ED" font-size="10.5" font-weight="700">Topsoil (0–25 cm) · Active Root Zone</text>
+                <text x="12" y="61" fill="#F2F5ED" font-size="10" font-weight="600">Subsoil Mineral &amp; Moisture Layer</text>
+                <text x="12" y="81" fill="#F2F5ED" font-size="9.5" font-weight="600">Parent Bedrock Substrate</text>
+            </svg>
+            <p class="fine">${esc(pal.note)}</p>
+        </div>`;
+    };
+
+    const renderDashIntel = () => {
+        const mount = $('#dashIntelMount');
+        if (!mount) return;
+        const s = S.soil;
+        const lx = l();
+        const doneMsgs = S.voice.msgs.filter(x => !x.loading);
+        const lastMsg = doneMsgs.length ? doneMsgs[doneMsgs.length - 1] : null;
+        const hasLiveLand = !!s.landData || s.noteKey === 'live';
+        const copy = lang === 'te' ? {
+            eye: 'రైతు వర్క్‌స్పేస్',
+            title: 'ప్రత్యక్ష క్షేత్ర స్థితి & సూచనలు',
+            sub: 'మీ ప్రస్తుత ప్లాట్ డేటా మరియు సేవ్ చేసిన సలహాల నిజమైన స్థితి.',
+            c1k: 'వాతావరణం & నేల',
+            c1Live: s.userAdjusted ? 'సర్దుబాటు చేసింది' : (s.landData?.cached ? 'క్యాష్ డేటా' : 'ప్రత్యక్షం'),
+            c1None: 'గుర్తించలేదు',
+            c1NoMsg: 'ప్రత్యక్ష వాతావరణం కోసం స్థానాన్ని గుర్తించండి.',
+            c1Btn: 'నేల & వాతావరణం తెరవండి',
+            c2k: 'వాయిస్ చరిత్ర',
+            c2None: 'ఇంకా ప్రశ్నలు లేవు — వాయిస్ లేదా టెక్స్ట్ ద్వారా అడగండి.',
+            c2Btn: 'వాయిస్ సహాయకం తెరవండి',
+            c3k: 'ఆఫ్‌లైన్ సిద్ధత',
+            c3Btn: 'ఆకు స్కాన్ తెరవండి'
+        } : lang === 'hi' ? {
+            eye: 'किसान कार्यक्षेत्र',
+            title: 'वर्तमान खेत स्थिति और सलाह',
+            sub: 'केवल वास्तविक सेंसर/API डेटा और सहेजे गए सत्र दिखाता है।',
+            c1k: 'मौसम और मिट्टी',
+            c1Live: s.userAdjusted ? 'संशोधित' : (s.landData?.cached ? 'कैश डेटा' : 'लाइव'),
+            c1None: 'स्थान अज्ञात',
+            c1NoMsg: 'लाइव मौसम व मिट्टी के लिए खेत का स्थान चुनें।',
+            c1Btn: 'मिट्टी व मौसम खोलें',
+            c2k: 'वॉइस इतिहास',
+            c2None: 'अभी कोई सहेजा गया प्रश्न नहीं है — वॉइस से पूछें।',
+            c2Btn: 'वॉइस सहायक खोलें',
+            c3k: 'ऑफ़लाइन तैयारी',
+            c3Btn: 'पत्ती स्कैन खोलें'
+        } : {
+            eye: 'Farmer Workspace',
+            title: 'Field Telemetry & Readiness',
+            sub: 'Shows only real fetched plot conditions, saved sessions, and offline knowledge status.',
+            c1k: 'Plot Weather & Soil',
+            c1Live: s.userAdjusted ? 'Adjusted' : (s.landData?.cached ? 'Cached' : 'Live Telemetry'),
+            c1None: 'Location Not Detected',
+            c1NoMsg: 'Tap Soil & Weather to detect GPS weather and soil pH.',
+            c1Btn: 'Open Soil & Weather',
+            c2k: 'Saved Advisory Thread',
+            c2None: 'No saved Q&A sessions yet — ask via Voice or Quick-Ask.',
+            c2Btn: 'Open Voice Companion',
+            c3k: 'Offline & AI Readiness',
+            c3Btn: 'Open Crop Health'
+        };
+        const soilLbl = lx.soils?.[s.soil] || s.soil;
+        const c1Badge = hasLiveLand ? copy.c1Live : copy.c1None;
+        const c1Val = hasLiveLand
+            ? `${s.temp}°C · ${s.rain}% · pH ${s.ph.toFixed(1)}`
+            : `${soilLbl} (${s.temp}°C · pH ${s.ph.toFixed(1)} preset)`;
+        const c1Meta = hasLiveLand ? `${s.coords || 'Plot active'} · ${soilLbl}` : copy.c1NoMsg;
+        const chunks = S.health?.chromadb_chunks || S.health?.rag_chunks;
+        const c3Val = on
+            ? (chunks ? `Online · ${chunks} ICAR chunks ready` : 'Online · Cloud AI + ICAR RAG ready')
+            : 'Offline · Verified ICAR cards ready';
+        mount.innerHTML = `<div class="section-head"><div><p class="eyebrow">${esc(copy.eye)}</p><h2>${esc(copy.title)}</h2><p class="section-sub">${esc(copy.sub)}</p></div></div>
+        <div class="intel-grid">
+            <article class="intel-card">
+                <div class="intel-card-head"><span class="intel-kicker">${esc(copy.c1k)}</span><span class="intel-status${hasLiveLand ? '' : ' is-warn'}">${esc(c1Badge)}</span></div>
+                <div><p class="intel-val">${esc(c1Val)}</p><p class="intel-meta">${esc(c1Meta)}</p></div>
+                <button type="button" class="btn btn-outline intel-act" data-nav="soil">${uiIcon('pin')}<span>${esc(copy.c1Btn)}</span></button>
+            </article>
+            <article class="intel-card">
+                <div class="intel-card-head"><span class="intel-kicker">${esc(copy.c2k)}</span><span class="intel-status">${doneMsgs.length} saved</span></div>
+                <div><p class="intel-val">${esc(lastMsg ? (lastMsg.q || 'Session active') : 'Ready to listen')}</p><p class="intel-meta">${esc(lastMsg ? (lastMsg.res?.source_used || 'Advised session stored in current thread') : copy.c2None)}</p></div>
+                <button type="button" class="btn btn-outline intel-act" data-nav="voice">${uiIcon('mic')}<span>${esc(copy.c2Btn)}</span></button>
+            </article>
+            <article class="intel-card">
+                <div class="intel-card-head"><span class="intel-kicker">${esc(copy.c3k)}</span><span class="intel-status${on ? '' : ' is-warn'}">${esc(on ? 'Connected' : 'Offline Mode')}</span></div>
+                <div><p class="intel-val">${esc(c3Val)}</p><p class="intel-meta">Crop disease photo diagnosis compresses to &lt;80 KB JPEG before upload.</p></div>
+                <button type="button" class="btn btn-outline intel-act" data-nav="disease">${uiIcon('camera')}<span>${esc(copy.c3Btn)}</span></button>
+            </article>
         </div>`;
     };
     const sevC = p => p < 34 ? '#2E9E62' : p < 60 ? '#E0A93B' : '#C4572B';
     const qform = (disabled = false) => `<form class="sb-form cmd-pill" autocomplete="off"><span class="cmd-badge" aria-hidden="true">${uiIcon('sparkle')}</span><input name="q" type="text" placeholder="${esc(u('ty'))}" aria-label="${esc(u('ty'))}"><div class="cmd-actions"><button type="button" class="cmd-mic sb-mic" data-act="mic" aria-pressed="false" aria-label="${esc(u('sp'))}">${uiIcon('mic')}</button><button type="submit" class="cmd-send" aria-label="${esc(u('ask'))}"${disabled ? ' disabled' : ''}>${uiIcon('send')}</button></div></form>`;
-    const slider = (k, lab, mn, mx, st, v, ic) => `<label class="sl"><span><span class="sl-label">${ic ? uiIcon(ic) : ''}${lab}</span><output>${fmt[k](v)}</output></span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" style="--sl-p:${Math.round((v - mn) / (mx - mn) * 100)}%"></label>`;
+    const slider = (k, lab, mn, mx, st, v, ic) => `<label class="sl"><span><span class="sl-label">${ic ? uiIcon(ic) : ''}${lab}</span><span class="sl-val-wrap"><output>${fmt[k](v)}</output><input class="sl-num" type="number" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${esc(lab)}"></span></span><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" style="--sl-p:${Math.round((v - mn) / (mx - mn) * 100)}%"></label>`;
     const opt = (d, v, l2, on2) => `<button class="sb-opt" data-${d}="${v}" aria-pressed="${!!on2}">${l2}</button>`;
     const empty = (e, t) => `<div class="empty"><span>${e}</span><p>${t}</p></div>`;
 
@@ -999,6 +1114,8 @@
         rec: null,
         mediaRec: null,
         stream: null,
+        audioCtx: null,
+        meterRaf: null,
         chunks: [],
         maxTimer: null,
         _cancelled: false,
@@ -1009,6 +1126,12 @@
         toastTimer: null
     };
     const cleanupMediaStream = () => {
+        if (voiceRec.meterRaf) { cancelAnimationFrame(voiceRec.meterRaf); voiceRec.meterRaf = null; }
+        if (voiceRec.audioCtx) { try { voiceRec.audioCtx.close(); } catch { } voiceRec.audioCtx = null; }
+        const orbBtn = $('#voiceOrbBtn');
+        if (orbBtn) orbBtn.style.setProperty('--mic-lvl', '1');
+        const mBar = $('#voiceMeterBar');
+        if (mBar) mBar.style.width = '12%';
         if (voiceRec.maxTimer) { clearTimeout(voiceRec.maxTimer); voiceRec.maxTimer = null; }
         if (voiceRec.stream) {
             try { voiceRec.stream.getTracks().forEach(t => t.stop()); } catch { }
@@ -1017,12 +1140,72 @@
         voiceRec.mediaRec = null;
         voiceRec.chunks = [];
     };
+    const startVoiceMeter = stream => {
+        if (R.classList.contains('calm')) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC || !stream) return;
+        try {
+            const ctx = new AC();
+            const src = ctx.createMediaStreamSource(stream);
+            const an = ctx.createAnalyser();
+            an.fftSize = 64;
+            src.connect(an);
+            voiceRec.audioCtx = ctx;
+            const buf = new Uint8Array(an.frequencyBinCount);
+            const loop = () => {
+                if (voiceRec.state !== 'recording') return;
+                an.getByteTimeDomainData(buf);
+                let sum = 0;
+                for (let i = 0; i < buf.length; i++) {
+                    const d = (buf[i] - 128) / 128;
+                    sum += d * d;
+                }
+                const rms = Math.min(1, Math.sqrt(sum / buf.length) * 3.5);
+                const orbBtn = $('#voiceOrbBtn');
+                if (orbBtn) orbBtn.style.setProperty('--mic-lvl', (1 + rms * 0.14).toFixed(3));
+                const mBar = $('#voiceMeterBar');
+                if (mBar) mBar.style.width = `${Math.round(12 + rms * 88)}%`;
+                voiceRec.meterRaf = requestAnimationFrame(loop);
+            };
+            voiceRec.meterRaf = requestAnimationFrame(loop);
+        } catch { }
+    };
     const syncVoiceUI = () => {
         const strip = $('#voiceLiveStrip');
         const interimEl = $('#voiceInterim');
         const toastEl = $('#voiceToast');
         const isRec = voiceRec.state === 'recording' || (voiceRec.active && !voiceRec.mediaRec);
         const isTrans = voiceRec.state === 'transcribing';
+        const hasPendingReply = tab === 'voice' && S.voice.msgs.some(x => x.loading);
+        const micSupported = !!SR || (!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof MediaRecorder !== 'undefined');
+        const orbState = voiceRec.state === 'denied'
+            ? 'denied'
+            : voiceRec.state === 'error'
+                ? 'error'
+                : !micSupported
+                    ? 'unavailable'
+                    : isRec
+                        ? 'listening'
+                        : (isTrans || hasPendingReply)
+                            ? 'processing'
+                            : (spk === 1 && tab === 'voice')
+                                ? 'speaking'
+                                : 'idle';
+        const orbBtn = $('#voiceOrbBtn');
+        const orbCap = $('.voice-orb-cap');
+        if (orbBtn) orbBtn.dataset.state = orbState;
+        if (orbCap) {
+            const capMap = {
+                idle: u('tapSpeak'),
+                listening: u('voiceListening'),
+                processing: u('voiceTranscribing'),
+                speaking: u('sb2'),
+                unavailable: u('voiceUnsupported'),
+                denied: u('voicePermDeniedToast'),
+                error: u('voiceFail')
+            };
+            orbCap.textContent = capMap[orbState] || u('tapSpeak');
+        }
         const micBtns = $$('.sb-mic, #phMic');
         micBtns.forEach(b => {
             const matches = !voiceRec.btn || b === voiceRec.btn || (tab === 'voice' && b.classList.contains('sb-mic'));
@@ -1157,21 +1340,7 @@
         } else {
             h = `<p class="sb-l">${u('tpk')}</p><div class="opts">${Object.entries(lx.kn).map(([k, d]) => opt('know', k, uiIcon(k === 'sowing' ? 'leaf' : k === 'pest' ? 'flask' : 'drop') + ' ' + d.t, k === s.topic && !s.ans)).join('')}</div>${qform()}`;
         }
-        const fertPrevShown = tab === 'fert' ? $('#sbOut .donut b')?.textContent : null;
         el.innerHTML = h;
-        if (tab === 'fert') {
-            const c2 = fertCalc(), costEl = $('#sbOut .donut b');
-            if (costEl) {
-                const parsedPrev = fertPrevShown ? Number(fertPrevShown.replace(/[^\d]/g, '')) : NaN;
-                const fromVal = Number.isFinite(parsedPrev) ? parsedPrev : (typeof S.fert.prevTotal === 'number' ? S.fert.prevTotal : 0);
-                S.fert.prevTotal = c2.total;
-                countUp(costEl, c2.total, {
-                    from: fromVal,
-                    duration: 480,
-                    format: v => '₹' + Math.round(v).toLocaleString('en-IN')
-                });
-            }
-        }
     };
 
     const renderNpkSegmentsHTML = (rows, lx, fcMap) => {
@@ -1213,21 +1382,24 @@
                         : '';
                     return userBub + `<div class="bub a"><div class="bub-head"><svg class="bub-avatar" aria-hidden="true"><use href="#i-logo"></use></svg><strong>AgriVeda</strong><span class="bub-mode${isOfflineReply ? ' off' : ''}">${esc(modeLbl)}</span>${x.replyTs ? `<span class="bub-time">${esc(x.replyTs)}</span>` : ''}</div>${replyBody}${actionsBar}</div>`;
                 }).join('')
-                : `<div class="voice-welcome"><img class="voice-hero-icon asset-icon" src="assets/icon-crop.webp" width="76" height="76" alt="AgriVeda crop advisor 3D icon" loading="lazy"><div class="voice-welcome-head"><h4>${esc(u('voiceWelcomeTitle'))}</h4><p>${esc(u('voiceWelcomeSub'))}</p></div><div class="voice-orb-wrap"><button type="button" class="voice-orb sb-mic" id="voiceOrbBtn" data-act="mic" aria-pressed="false" aria-label="${esc(u('sp'))}"><span class="voice-orb-ring" aria-hidden="true"></span><span class="voice-orb-ring voice-orb-ring--2" aria-hidden="true"></span><span class="voice-orb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>${uiIcon('mic')}</button><small class="voice-orb-cap">${esc(u('tapSpeak'))}</small></div><div class="voice-chips">${chipHtml}</div></div>`;
+                : `<div class="voice-welcome"><img class="voice-hero-icon asset-icon" src="assets/icon-crop.webp" width="76" height="76" alt="AgriVeda crop advisor 3D icon" loading="lazy"><div class="voice-welcome-head"><h4>${esc(u('voiceWelcomeTitle'))}</h4><p>${esc(u('voiceWelcomeSub'))}</p></div><div class="voice-orb-wrap"><button type="button" class="voice-orb sb-mic" id="voiceOrbBtn" data-act="mic" data-state="idle" aria-pressed="false" aria-label="${esc(u('sp'))}"><svg class="voice-orb-petals" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke-dasharray="6 6"/><path d="M60 8C72 28 72 44 60 60C48 44 48 28 60 8Z" opacity="0.55"/><path d="M112 60C92 72 76 72 60 60C76 48 92 48 112 60Z" opacity="0.55"/><path d="M60 112C48 92 48 76 60 60C72 76 72 92 60 112Z" opacity="0.55"/><path d="M8 60C28 48 44 48 60 60C44 72 28 72 8 60Z" opacity="0.55"/></svg><span class="voice-orb-ring" aria-hidden="true"></span><span class="voice-orb-ring voice-orb-ring--2" aria-hidden="true"></span><span class="voice-orb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>${uiIcon('mic')}</button><small class="voice-orb-cap">${esc(u('tapSpeak'))}</small></div><div class="voice-chips">${chipHtml}</div></div>`;
             const compactStrip = m.length ? `<div class="chips-strip is-compact" aria-label="${esc(u('ex'))}">${chipHtml}</div>` : '';
-            const liveStrip = `<div class="voice-live-strip" id="voiceLiveStrip" role="status" aria-live="polite" hidden><span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="voice-live-txt" id="voiceInterim">${esc(u('voiceListening'))}</span><button type="button" class="voice-stop-btn" id="voiceStopBtn" data-act="stop-mic">${uiIcon('stop')}<span>${esc(u('voiceStop'))}</span></button></div>`;
+            const liveStrip = `<div class="voice-live-strip" id="voiceLiveStrip" role="status" aria-live="polite" hidden><span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="voice-live-txt" id="voiceInterim">${esc(u('voiceListening'))}</span><span class="voice-meter" aria-hidden="true"><i id="voiceMeterBar"></i></span><button type="button" class="voice-stop-btn" id="voiceStopBtn" data-act="stop-mic">${uiIcon('stop')}<span>${esc(u('voiceStop'))}</span></button></div>`;
             const toastHtml = `<div class="voice-toast" id="voiceToast" role="status" hidden></div>`;
             h = `<div class="thread" id="thread">${body}</div>${compactStrip}${liveStrip}${toastHtml}<div class="voice-bar">${qform(pending)}</div>`;
             const lastDone = [...m].reverse().find(x => x.res || x.a);
             sbText = lastDone ? (lastDone.res ? agriToSpeechText(lastDone.res) : lastDone.a) : '';
             sbSpeakText = lastDone ? (lastDone.res?.direct_answer || sbText) : '';
         } else if (tab === 'disease') {
+            const leafFrameHtml = s.img
+                ? `<div class="scan-frame${s.loading ? ' is-scanning' : ''}"><img class="res-img" src="${s.img}" alt="Leaf">${s.loading ? '<div class="scan-laser" aria-hidden="true"></div>' : ''}<div class="scan-actions"><span class="provenance-pill">${uiIcon('camera')}<span>${esc(lx.photoTag || 'Photo Upload')}</span></span><div class="scan-btn-row"><button type="button" class="btn btn-outline scan-act-btn" data-act="upload">${uiIcon('camera')}<span>${esc(lang === 'te' ? 'ఫోటో మార్చండి' : lang === 'hi' ? 'फोटो बदलें' : 'Replace Photo')}</span></button><button type="button" class="btn btn-ghost scan-act-btn" data-act="clear-leaf">${esc(lang === 'te' ? 'తొలగించు' : lang === 'hi' ? 'हटाएं' : 'Remove')}</button></div></div></div>`
+                : '';
             if (s.loading) {
-                const disSkel = `<div class="skeleton-card" role="status" aria-label="${esc(loadingText())}"><div style="display:flex;gap:14px;align-items:center"><div class="skeleton skeleton-circle"></div><div class="skeleton skeleton-circle"></div><div style="flex:1;display:grid;gap:8px"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div>`;
-                h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${renderLoading()}${disSkel}</div>`;
+                const disSkel = `<div class="skeleton-card" role="status" aria-label="${esc(loadingText())}"><div style="display:flex;gap:14px;align-items:center"><div class="skeleton skeleton-circle"></div><div style="flex:1;display:grid;gap:8px"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div>`;
+                h = `<div class="res">${leafFrameHtml}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${renderLoading()}${disSkel}</div>`;
                 sbText = '';
             } else if (s.error || s.apiRes) {
-                h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${s.error ? renderError(s.error) : renderAgriResponseCard(s.apiRes)}</div>`;
+                h = `<div class="res">${leafFrameHtml}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${s.error ? renderError(s.error) : renderAgriResponseCard(s.apiRes)}<p class="confidence-note">${esc(lx.disFoot || 'AI diagnosis is advisory — verify field symptoms before applying chemical sprays.')}</p></div>`;
                 sbText = s.apiRes ? agriToSpeechText(s.apiRes) : '';
             } else {
                 const k = s.resKey;
@@ -1236,9 +1408,10 @@
                     sbText = '';
                 } else {
                     const d = lx.dis[k], sev = DIS_SEV[k], conf = DIS_CONF[k];
-                    const sevCol = '#FFB555';
-                    const confCol = R.dataset.theme === 'sun' ? '#166534' : '#E1F12E';
-                    h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}<div class="res-top"><span class="big-e">${escDisIcon[k]()}</span><div><span class="sb-tag">${s.img ? lx.photoTag : s.sample ? lx.sampleTag : lx.descTag}</span><h4>${esc(d.n)}</h4></div></div><div class="dis-gauges-card"><div class="gauges"><div class="g">${ring(sev, sevCol)}<small>${u('sv')}</small></div><div class="g">${ring(conf, confCol)}<small>${u('cf')}</small></div>${s.img ? `<p class="fine info">${esc(s.info)}</p>` : ''}</div></div><div class="dis-what-card"><p class="what"><b>${u('wh')}</b>${d.what}</p></div><h5>${u('td')}</h5><ol class="steps">${d.steps.map(([, txt], i) => `<li><span class="step-num">${i + 1}</span><span>${txt}</span></li>`).join('')}</ol><p class="fine">${lx.disFoot}</p></div>`;
+                    const sevCol = '#E5B96B';
+                    const confCol = R.dataset.theme === 'sun' ? '#12372A' : '#D8EF65';
+                    const provBadge = s.img ? lx.photoTag : s.sample ? lx.sampleTag : lx.descTag;
+                    h = `<div class="res">${leafFrameHtml}<div class="res-top"><span class="big-e">${escDisIcon[k]()}</span><div><span class="sb-tag">${esc(provBadge)}</span><h4>${esc(d.n)}</h4></div></div><div class="dis-gauges-card"><div class="gauges"><div class="g">${ring(sev, sevCol)}<small>${u('sv')}</small></div><div class="g">${ring(conf, confCol)}<small>${u('cf')}</small></div>${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}</div><p class="confidence-note">${esc(lang === 'te' ? 'విశ్వాస స్కోర్ సూచన మాత్రమే — పిచికారీ ముందు పొలంలో లక్షణాలు సరిచూసుకోండి.' : lang === 'hi' ? 'विश्वास स्कोर केवल मार्गदर्शन है — छिड़काव से पहले खेत में लक्षण अवश्य जांचें।' : 'Confidence & demo values are advisory only — verify leaf symptoms before spraying.')}</p></div><div class="dis-what-card"><p class="what"><b>${u('wh')}</b>${d.what}</p></div><h5>${u('td')}</h5><ol class="steps">${d.steps.map(([, txt], i) => `<li><span class="step-num">${i + 1}</span><span>${txt}</span></li>`).join('')}</ol><p class="fine">${lx.disFoot}</p></div>`;
                     sbText = `${d.n}. ${d.what} ${d.steps.map(x => x[1]).join('. ')}`;
                 }
             }
@@ -1254,16 +1427,24 @@
                 ? s.topCrops.map(x => `${lx.crops[x.crop] || x.crop} (${x.confidence_pct}%)`)
                 : SOILC[s.soil].map(c => lx.crops[c]);
             const tm = T[lang];
+            const soilProv = s.userAdjusted
+                ? `<span class="provenance-pill is-adjusted">${uiIcon('zap')}<span>${esc(lang === 'te' ? 'వినియోగదారు సర్దుబాటు చేసిన పరిస్థితులు' : lang === 'hi' ? 'उपयोगकर्ता द्वारा संशोधित स्थितियां' : 'User-Adjusted Conditions')}</span></span>`
+                : s.landData?.cached
+                    ? `<span class="provenance-pill">${uiIcon('pin')}<span>${esc(`Cached Plot Weather · ${s.coords || ''}`)}</span></span>`
+                    : s.noteKey === 'live'
+                        ? `<span class="provenance-pill">${uiIcon('pin')}<span>${esc(`Live Weather (Open-Meteo)${s.coords ? ' · ' + s.coords : ''}`)}</span></span>`
+                        : `<span class="provenance-pill">${uiIcon('cloud')}<span>${esc(lang === 'te' ? 'ప్రీసెట్ / ఆఫ్‌లైన్ డిఫాల్ట్స్' : lang === 'hi' ? 'प्रीसेट / ऑफ़लाइन डिफ़ॉल्ट' : 'Preset / Offline Defaults')}</span></span>`;
+            const soilProfileCard = buildSoilCrossSectionSVG(s.soil, lx);
             const cropPanel = `<div class="soil-ml-panel"><div class="bento-head"><div><p class="eyebrow">${esc(u('cr'))}</p><h4 class="bento-title">${esc(tm.bento_ml_title || 'Top Crop Suitability')}</h4></div></div>${buildRankedCropBarsHTML(s, lx)}</div>`;
             const sparkPanel = `<div class="soil-spark-panel"><div class="bento-head"><div><p class="eyebrow">${esc(tm.bento_rain_eye || 'MOISTURE & RAIN')}</p><h4 class="bento-title">${esc(tm.bento_rain_title || 'Spray Window')}</h4></div><div class="spark-seg" role="group"><button type="button" class="spark-tab${s.sparkRange === 'today' ? ' on' : ''}" data-spark-range="today" aria-pressed="${s.sparkRange === 'today'}">${esc(tm.spark_today || 'Today')}</button><button type="button" class="spark-tab${s.sparkRange === '3day' ? ' on' : ''}" data-spark-range="3day" aria-pressed="${s.sparkRange === '3day'}">${esc(tm.spark_3day || '3-Day')}</button></div></div>${buildRainSparklineHTML(s, lx)}</div>`;
             const extraAns = s.loading ? `<div class="ans">${renderLoading()}</div>` : s.error ? `<div class="ans">${renderError(s.error)}</div>` : s.apiRes ? `<div class="ans">${renderAgriResponseCard(s.apiRes)}</div>` : s.ans ? `<div class="ans">${uiIcon('chat')} ${esc(s.ans)}</div>` : '';
-            h = `<div class="verdict ${v[0]}"><span>${v[1]}</span><div>${v[2]}</div></div><div class="tiles"><div class="tile"><div class="thermo"><i style="height:${Math.round((t - 10) / 35 * 100)}%"></i></div><b>${t}°C</b><small>${tl}</small></div><div class="tile">${ring(r, r >= 60 ? '#3B7FB5' : '#6FA8D6', 1)}<small>${rl}</small></div><div class="tile"><div class="ph"><i style="left:${Math.round((p - 4.5) / 4.5 * 100)}%"></i></div><b>pH ${p.toFixed(1)}</b><small>${ps}</small></div></div>${cropPanel}${sparkPanel}<div class="sug"><div><em>${assetIcon('icon-weather.webp', 'drop')}</em><span><small>${u('rt')}</small><p>${rt}</p></span></div><div><em>${assetIcon('icon-soil.webp', 'flask')}</em><span><small>${u('ft')}</small><p>${ft}</p></span></div></div>${extraAns}`;
+            h = `<div class="data-provenance-row">${soilProv}</div><div class="verdict ${v[0]}"><span>${v[1]}</span><div>${v[2]}</div></div><div class="tiles"><div class="tile"><div class="thermo"><i style="height:${Math.round((t - 10) / 35 * 100)}%"></i></div><b>${t}°C</b><small>${tl}</small></div><div class="tile">${ring(r, r >= 60 ? '#3B7FB5' : '#6FA8D6', 1)}<small>${rl}</small></div><div class="tile"><div class="ph"><i style="left:${Math.round((p - 4.5) / 4.5 * 100)}%"></i></div><b>pH ${p.toFixed(1)}</b><small>${ps}</small></div></div>${soilProfileCard}${cropPanel}${sparkPanel}<div class="sug"><div><em>${assetIcon('icon-weather.webp', 'drop')}</em><span><small>${u('rt')}</small><p>${rt}</p></span></div><div><em>${assetIcon('icon-soil.webp', 'flask')}</em><span><small>${u('ft')}</small><p>${ft}</p></span></div></div>${extraAns}`;
             sbText = s.apiRes ? agriToSpeechText(s.apiRes) : `${v[2]} ${rt} ${u('cr')}: ${cr.join(', ')}. ${u('ft')}: ${ft}`;
         } else if (tab === 'fert') {
             const c = fertCalc(), s2 = S.fert, over = c.total > s2.budget, pc = Math.min(100, Math.round(c.total / s2.budget * 100));
             const fcMap = R.dataset.theme === 'sun'
-                ? { Urea: '#2B3A2E', DAP: '#FFB555', MOP: '#A86A3D' }
-                : { Urea: '#E1F12E', DAP: '#FFB555', MOP: '#A86A3D' };
+                ? { Urea: '#12372A', DAP: '#C89B52', MOP: '#8C5E3C' }
+                : { Urea: '#77D99A', DAP: '#E5B96B', MOP: '#D8EF65' };
             let a = 0;
             const g = c.rows.map(r => {
                 const q = c.total ? r.c / c.total * 100 : 0;
@@ -1284,7 +1465,7 @@
         } else if (tab === 'scheme') {
             const d = lx.sch[s.open];
             const extraAns = s.loading ? `<div class="ans">${renderLoading()}</div>` : s.error ? `<div class="ans">${renderError(s.error)}</div>` : s.apiRes ? `<div class="ans">${renderAgriResponseCard(s.apiRes)}</div>` : s.ans ? `<div class="ans">${uiIcon('chat')} ${esc(s.ans)}</div>` : '';
-            h = `${extraAns}<div class="res-top"><span class="big-e">${SCH_META[s.open]()}</span><div><span class="sb-tag">${uiIcon('check')} ${u('act')}</span><h4>${d.n}</h4></div></div><div class="benefit"><small>${u('bn')}</small><b>${d.k}</b><p>${d.sub}</p></div><div class="deadline"><span>${uiIcon('calendar')}</span><div><small>${u('end')}</small><b>${d.end}</b><p>${d.endNote}</p></div></div><h5>${u('el')}</h5><ul class="chk">${d.elig.map(x => `<li>${uiIcon('check')}<span>${x}</span></li>`).join('')}</ul><h5>${u('dc')}</h5><div class="opts">${d.docs.map(x => `<span class="sb-pill">${uiIcon('doc')}<span>${x}</span></span>`).join('')}</div><h5>${u('ap')}</h5><p class="what">${d.apply}</p>`;
+            h = `${extraAns}<div class="scheme-disclosure">${uiIcon('shield')}<span>${esc(lang === 'te' ? 'సూచనా పథకం సారాంశం — దరఖాస్తు ముందు అధికారిక పోర్టల్‌లో తాజా తేదీలు & నిబంధనలు సరిచూడండి.' : lang === 'hi' ? 'स्थिर योजना सारांश — आवेदन से पहले आधिकारिक पोर्टल पर सक्रिय तिथियां व पात्रता जांचें।' : 'Static scheme reference — verify active enrollment dates & eligibility on official government portals before applying.')}</span></div><div class="res-top"><span class="big-e">${SCH_META[s.open]()}</span><div><span class="sb-tag">${uiIcon('check')} ${u('act')}</span><h4>${d.n}</h4></div></div><div class="benefit"><small>${u('bn')}</small><b>${d.k}</b><p>${d.sub}</p></div><div class="deadline"><span>${uiIcon('calendar')}</span><div><small>${u('end')}</small><b>${d.end}</b><p>${d.endNote}</p></div></div><h5>${u('el')}</h5><ul class="chk">${d.elig.map(x => `<li>${uiIcon('check')}<span>${x}</span></li>`).join('')}</ul><h5>${u('dc')}</h5><div class="opts">${d.docs.map(x => `<span class="sb-pill">${uiIcon('doc')}<span>${x}</span></span>`).join('')}</div><h5>${u('ap')}</h5><p class="what">${d.apply}</p>`;
             sbText = s.apiRes ? agriToSpeechText(s.apiRes) : `${d.n}. ${d.k}. ${d.sub}. ${d.end}. ${d.endNote}. ${u('el')}: ${d.elig.join(', ')}.`;
         } else {
             if (s.loading || s.error || s.apiRes) {
@@ -1292,7 +1473,7 @@
                 sbText = s.apiRes ? agriToSpeechText(s.apiRes) : '';
             } else {
                 const k = lx.kn[s.topic], d = s.ans || { t: k.t, g: lx.knTag, d: k.d, m: k.m };
-                h = `<div class="res-top"><span class="big-e">${s.ans ? uiIcon('book') : KN_ICON[s.topic]()}</span><div><span class="sb-tag">${esc(d.g || lx.knTag)}</span><h4>${esc(d.t)}</h4></div></div><p class="what">${esc(d.d)}</p>${d.m ? `<ul class="sb-metrics">${d.m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
+                h = `<div class="know-badges-row"><span class="provenance-pill">${uiIcon('book')}<span>${esc(lang === 'te' ? 'ఆఫ్‌లైన్ హ్యాండ్‌బుక్' : lang === 'hi' ? 'ऑफ़लाइन पुस्तिका' : 'Offline Reference Guide')}</span></span></div><div class="res-top"><span class="big-e">${s.ans ? uiIcon('book') : KN_ICON[s.topic]()}</span><div><span class="sb-tag">${esc(d.g || lx.knTag)}</span><h4>${esc(d.t)}</h4></div></div><p class="what">${esc(d.d)}</p>${d.m ? `<ul class="sb-metrics">${d.m.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<details class="know-note-details"><summary><span>${esc(lang === 'te' ? 'పొలం ఆచరణ గమనిక' : lang === 'hi' ? 'खेत प्रबंधन नोट' : 'Field Best-Practice Note')}</span><span>+</span></summary><p>${esc(lang === 'te' ? 'సూర్యోదయం తర్వాత లేదా సాయంత్రం చల్లటి వేళల్లో పంట పరిశీలన & పిచికారీ చేస్తే మెరుగైన ఫలితం ఉంటుంది.' : lang === 'hi' ? 'सुबह या देर शाम कम तापमान में फसल निरीक्षण और छिड़काव करना अधिक प्रभावी रहता है।' : 'Inspect foliage early morning or late afternoon and check wind speed before any field application.')}</p></details>`;
                 sbText = `${d.t}. ${d.d}`;
             }
         }
@@ -1302,13 +1483,18 @@
             const c2 = fertCalc(), costEl = $('#sbOut .donut b');
             if (costEl) {
                 const parsedPrev = fertPrevShown ? Number(fertPrevShown.replace(/[^\d]/g, '')) : NaN;
-                const fromVal = Number.isFinite(parsedPrev) ? parsedPrev : (typeof S.fert.prevTotal === 'number' ? S.fert.prevTotal : 0);
+                const prevStored = typeof S.fert.prevTotal === 'number' ? S.fert.prevTotal : null;
                 S.fert.prevTotal = c2.total;
-                countUp(costEl, c2.total, {
-                    from: fromVal,
-                    duration: 480,
-                    format: v => '₹' + Math.round(v).toLocaleString('en-IN')
-                });
+                if (prevStored !== null && prevStored !== c2.total) {
+                    const fromVal = Number.isFinite(parsedPrev) ? parsedPrev : prevStored;
+                    countUp(costEl, c2.total, {
+                        from: fromVal,
+                        duration: 360,
+                        format: v => '₹' + Math.round(v).toLocaleString('en-IN')
+                    });
+                } else {
+                    costEl.textContent = '₹' + Math.round(c2.total).toLocaleString('en-IN');
+                }
             }
         }
         if (tab === 'soil') {
@@ -1404,6 +1590,7 @@
             $('#sandbox').classList.remove('voice-mode');
         }
         if (enteringAbout) animateAboutStats();
+        if (view === 'dashboard') renderDashIntel();
     };
 
     const navigate = (target, val, pushHash = true) => {
@@ -1606,6 +1793,7 @@
                     if (sg && typeof sg.phh2o === 'number') S.soil.ph = Math.min(9, Math.max(4.5, Number(sg.phh2o.toFixed(1))));
                     if (Array.isArray(land?.top_crops) && land.top_crops.length) S.soil.topCrops = land.top_crops;
                     S.soil.noteKey = w ? 'live' : 'offline';
+                    S.soil.userAdjusted = false;
                     S.soil.landData = land;
                     S.soil.apiRes = buildLandAgriResponse(land, l());
                     S.soil.loading = false;
@@ -1620,14 +1808,17 @@
                 renderIn();
             }, { timeout: 8000 });
         }
+        else if (d.act === 'clear-leaf') {
+            S.disease.img = null; S.disease.info = ''; S.disease.loading = false; S.disease.error = null; S.disease.apiRes = null; S.disease.sample = 0; S.disease.resKey = S.disease.mode === 'photo' ? 'paddy' : null; both();
+        }
         else if (d.dm) { s.mode = d.dm; renderIn(); }
         else if (d.smp) { s.resKey = d.smp; s.sample = 1; s.img = null; s.loading = false; s.error = null; s.apiRes = null; both(); }
         else if (d.sym) { const i = sbIn.querySelector('input[name=q]'); i.value = d.sym; sbIn.querySelector('form').requestSubmit(); }
         else if (d.wpre) {
             const P = { sunny: [30, 10], cloudy: [26, 40], rainy: [23, 80] }[d.wpre];
-            if (P) { S.soil.temp = P[0]; S.soil.rain = P[1]; S.soil.ans = null; S.soil.apiRes = null; S.soil.error = null; renderIn(); renderOut(); refreshMlCrops(0); }
+            if (P) { S.soil.temp = P[0]; S.soil.rain = P[1]; S.soil.userAdjusted = true; S.soil.ans = null; S.soil.apiRes = null; S.soil.error = null; renderIn(); renderOut(); refreshMlCrops(0); }
         }
-        else if (d.soil) { s.soil = d.soil; s.ans = null; s.apiRes = null; s.error = null; renderIn(); renderOut(); if (tab === 'soil') refreshMlCrops(0); }
+        else if (d.soil) { s.soil = d.soil; s.userAdjusted = true; s.ans = null; s.apiRes = null; s.error = null; renderIn(); renderOut(); if (tab === 'soil') refreshMlCrops(0); }
         else if (d.crop) { s.crop = d.crop; s.ans = null; s.apiRes = null; s.error = null; renderIn(); renderOut(); }
         else if (d.stage !== undefined) { s.stage = +d.stage; s.ans = null; s.apiRes = null; s.error = null; renderIn(); renderOut(); }
         else if (d.sch) { s.open = d.sch; s.ans = null; s.apiRes = null; s.error = null; both(); }
@@ -1647,14 +1838,40 @@
 
     sbIn.addEventListener('input', e => {
         const r = e.target;
-        if (r.type !== 'range') return;
-        const k = r.dataset.k, v = +r.value, s = S[tab];
-        s[k] = v; s.ans = null;
-        const mn = +r.min || 0, mx = +r.max || 100;
-        r.style.setProperty('--sl-p', `${mx > mn ? Math.round((v - mn) / (mx - mn) * 100) : 0}%`);
-        r.parentElement.querySelector('output').textContent = fmt[k](v);
+        if (r.type !== 'range' && !r.classList.contains('sl-num')) return;
+        const k = r.dataset.k, s = S[tab];
+        const slLabel = r.closest('.sl');
+        const rangeEl = r.type === 'range' ? r : slLabel?.querySelector('input[type="range"]');
+        const numEl = r.classList.contains('sl-num') ? r : slLabel?.querySelector('.sl-num');
+        const mn = +(rangeEl?.min ?? r.min ?? 0), mx = +(rangeEl?.max ?? r.max ?? 100);
+        let v = parseFloat(r.value);
+        if (!Number.isFinite(v)) return;
+        v = Math.min(mx, Math.max(mn, v));
+        s[k] = v;
+        if (tab === 'soil') s.userAdjusted = true;
+        s.ans = null;
+        if (rangeEl) {
+            if (r !== rangeEl) rangeEl.value = v;
+            rangeEl.style.setProperty('--sl-p', `${mx > mn ? Math.round((v - mn) / (mx - mn) * 100) : 0}%`);
+        }
+        if (numEl && r !== numEl) numEl.value = v;
+        const outEl = slLabel?.querySelector('output');
+        if (outEl) outEl.textContent = fmt[k](v);
         renderOut();
         if (tab === 'soil') refreshMlCrops(150);
+    });
+    sbIn.addEventListener('change', e => {
+        const r = e.target;
+        if (!r.classList.contains('sl-num')) return;
+        const k = r.dataset.k, s = S[tab];
+        const mn = +r.min || 0, mx = +r.max || 100;
+        let v = parseFloat(r.value);
+        if (!Number.isFinite(v)) v = s[k];
+        v = Math.min(mx, Math.max(mn, v));
+        r.value = v;
+        if (Math.abs((s[k] || 0) - v) > 1e-6) {
+            r.dispatchEvent(new Event('input', { bubbles: true }));
+        }
     });
 
     const render = () => {
@@ -1680,6 +1897,20 @@
         const p = cq || t.pk[pk];
         $$('.pk').forEach(b => b.classList.toggle('on', !cq && b.dataset.pk === pk));
         $('#query').textContent = p.q;
+        const modeTag = $('#phModeTag');
+        if (modeTag) {
+            const isLiveRes = !!(cq?.res);
+            modeTag.classList.toggle('is-live', isLiveRes);
+            modeTag.textContent = cq?.loading
+                ? 'Live AI...'
+                : isLiveRes
+                    ? 'Live AI'
+                    : cq?.err
+                        ? 'Error'
+                        : cq
+                            ? 'Offline Match'
+                            : 'Sample';
+        }
         if (cq?.loading) {
             $('#scanTag').textContent = '...';
             $('#answer').innerHTML = renderLoading();
@@ -1705,6 +1936,8 @@
         if (phNl) phNl.textContent = on ? t.no : t.nf2;
         $$('.sb-badge').forEach(b => { b.textContent = on ? t.bo : t.sr; });
         renderView();
+        renderDashIntel();
+        syncVoiceUI();
     };
 
     const probeHealth = async () => {
@@ -2007,6 +2240,8 @@
         } catch (err) {
             const name = err?.name || '';
             if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+                voiceRec.state = 'denied';
+                syncVoiceUI();
                 showToast(u('voicePermDeniedToast'));
                 return;
             }
@@ -2103,11 +2338,12 @@
 
         try {
             mr.start(250);
+            startVoiceMeter(stream);
             voiceRec.maxTimer = setTimeout(() => stopMic(false), 15000);
             syncVoiceUI();
         } catch {
             cleanupMediaStream();
-            voiceRec.state = 'idle';
+            voiceRec.state = 'error';
             voiceRec.active = false;
             syncVoiceUI();
             runSpeechFallback(btn, cb);
@@ -2140,7 +2376,27 @@
             S.soil.sparkRange = spBtn.dataset.sparkRange === '3day' ? '3day' : 'today';
             if (view === 'tool' && tab === 'soil') renderOut();
         }
+        const dynNav = e.target.closest('#dashIntelMount [data-nav]');
+        if (dynNav) {
+            e.preventDefault();
+            navigate(dynNav.dataset.nav);
+        }
     });
+    const showSparkTip = pt => {
+        const wrap = pt?.closest('.spark-wrap');
+        const tip = wrap?.querySelector('.spark-tooltip');
+        if (!tip) return;
+        tip.textContent = `${pt.dataset.spLbl}: ${pt.dataset.spVal}`;
+        tip.hidden = false;
+    };
+    const hideSparkTip = pt => {
+        const tip = pt?.closest('.spark-wrap')?.querySelector('.spark-tooltip');
+        if (tip) tip.hidden = true;
+    };
+    sbOut.addEventListener('mouseover', e => { const pt = e.target.closest('.spark-pt'); if (pt) showSparkTip(pt); });
+    sbOut.addEventListener('mouseout', e => { const pt = e.target.closest('.spark-pt'); if (pt) hideSparkTip(pt); });
+    sbOut.addEventListener('focusin', e => { const pt = e.target.closest('.spark-pt'); if (pt) showSparkTip(pt); });
+    sbOut.addEventListener('focusout', e => { const pt = e.target.closest('.spark-pt'); if (pt) hideSparkTip(pt); });
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
         if (!langMenu.hidden) { setLangMenu(false); langBtn.focus(); }
@@ -2186,7 +2442,42 @@
 
     addEventListener('hashchange', applyHash);
 
+    const initMotionPolish = () => {
+        const reduced = () => R.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const hero = $('.hero-bleed');
+        if (hero) {
+            let pRaf = 0;
+            const onScroll = () => {
+                if (pRaf || reduced()) return;
+                pRaf = requestAnimationFrame(() => {
+                    pRaf = 0;
+                    const y = Math.min(24, Math.max(0, scrollY * 0.08));
+                    hero.style.setProperty('--hero-parallax', `${y.toFixed(1)}px`);
+                });
+            };
+            addEventListener('scroll', onScroll, { passive: true });
+        }
+        if (matchMedia('(hover: hover)').matches) {
+            $$('.feature-card').forEach(card => {
+                card.addEventListener('pointermove', e => {
+                    if (reduced()) return;
+                    const rect = card.getBoundingClientRect();
+                    if (!rect.width || !rect.height) return;
+                    const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -4.2;
+                    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 4.2;
+                    card.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
+                    card.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
+                });
+                card.addEventListener('pointerleave', () => {
+                    card.style.setProperty('--tilt-x', '0deg');
+                    card.style.setProperty('--tilt-y', '0deg');
+                });
+            });
+        }
+    };
+
     uiReady = true;
     applyHash();
     renderNet();
+    initMotionPolish();
 })();
