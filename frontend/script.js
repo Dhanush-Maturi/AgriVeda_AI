@@ -798,7 +798,7 @@
     const renderLoading = (msg) => `<div class="agri-loading" role="status">${uiIcon('clock')} <span>${esc(msg || loadingText())}</span></div>`;
     const renderError = (msg) => `<div class="agri-err" role="alert">${uiIcon('alert')} <span>${esc(msg)}</span></div>`;
 
-    const renderAgriResponseCard = res => {
+    const renderAgriResponseCard = (res, { showSource = true } = {}) => {
         if (!res || typeof res === 'string') return `<div class="agri-card"><div class="agri-direct">${esc(res || '')}</div></div>`;
         const steps = Array.isArray(res.action_steps) ? res.action_steps.slice(0, 3).filter(Boolean) : [];
         const metrics = res.key_metrics && typeof res.key_metrics === 'object' ? Object.entries(res.key_metrics).filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '') : [];
@@ -809,7 +809,7 @@
             + (steps.length ? `<ol class="agri-steps">${steps.map((st, i) => `<li><span class="agri-step-n">${i + 1}</span><span>${esc(st)}</span></li>`).join('')}</ol>` : '')
             + (metrics.length ? `<div class="agri-metrics">${metrics.map(([k, v]) => `<span class="agri-metric-pill"><span>${esc(k)}:</span> ${esc(v)}</span>`).join('')}</div>` : '')
             + (warn ? `<div class="agri-warning" role="alert">${uiIcon('alert')} <span>${esc(warn)}</span></div>` : '')
-            + `<div class="agri-source">${uiIcon('zap')} <span>${esc(src)}</span></div>`
+            + (showSource ? `<div class="agri-source">${uiIcon('zap')} <span>${esc(src)}</span></div>` : '')
             + `</div>`;
     };
 
@@ -1180,7 +1180,7 @@
                     const replyBody = x.err
                         ? renderError(x.err)
                         : x.res
-                            ? renderAgriResponseCard(x.res)
+                            ? renderAgriResponseCard(x.res, { showSource: false })
                             : `<div class="agri-card"><div class="agri-direct">${esc(x.a || '')}</div></div>`;
                     const actionsBar = !x.err
                         ? `<div class="bub-actions"><button type="button" class="bub-act-btn" data-act="copy-msg" data-msg-idx="${idx}">${uiIcon('copy')}<span>${u('copy')}</span></button><button type="button" class="bub-act-btn" data-act="speak-msg" data-msg-idx="${idx}">${uiIcon('volume')}<span>${u('speakOne')}</span></button></div>`

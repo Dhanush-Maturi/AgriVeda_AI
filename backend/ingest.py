@@ -61,6 +61,31 @@ DOCUMENT_CATALOG: dict[str, dict[str, str]] = {
         "source": "ICAR-IIWBR",
         "title": "Wheat Cultivation & 21-Day CRI Urea Schedule",
     },
+    "maize_cultivation_npk_pests.md": {
+        "category": "crops",
+        "source": "ICAR-IIMR",
+        "title": "Maize Cultivation, NPK Schedule & Pest Management",
+    },
+    "cotton_comprehensive_guide.md": {
+        "category": "crops",
+        "source": "ICAR-CICR",
+        "title": "Cotton Comprehensive NPK, Pest & Irrigation Guide",
+    },
+    "chilli_cultivation_npk_pests.md": {
+        "category": "crops",
+        "source": "ICAR-IIHR",
+        "title": "Chilli Cultivation, NPK Schedule & Pest Management",
+    },
+    "tomato_cultivation_npk_pests.md": {
+        "category": "crops",
+        "source": "ICAR-IIHR",
+        "title": "Tomato Cultivation, NPK Schedule & Pest Management",
+    },
+    "groundnut_cultivation_npk_pests.md": {
+        "category": "crops",
+        "source": "ICAR-DGR",
+        "title": "Groundnut Cultivation, NPK Schedule & Pest Management",
+    },
     "pm_kisan_scheme.md": {
         "category": "schemes",
         "source": "Govt of India (MoA&FW)",

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import re
 from typing import Any
 
 import httpx
@@ -19,6 +21,11 @@ from backend.schemas import AgriResponse, RouteDecision
 from backend.services.geo_ml import predict_crop_from_telemetry
 from backend.services.rag import retrieve_and_rerank
 from backend.services.router import route_query
+
+logger = logging.getLogger("agriveda.generator")
+
+_TELUGU_SCRIPT_RE = re.compile(r"[\u0C00-\u0C7F]")
+_HINDI_SCRIPT_RE = re.compile(r"[\u0900-\u097F]")
 
 DEFAULT_LOCATION = {"lat": 16.5062, "lon": 80.6480}
 CLOUD_TIMEOUT_SEC = 22.0
@@ -82,14 +89,22 @@ _LANG_LABELS: dict[str, str] = {
 }
 
 
-def _build_system_prompt(language: str) -> str:
+def _build_system_prompt(language: str, rag_missed: bool = False) -> str:
     lang_code = (language or "en").lower().split("-")[0]
     lang_label = _LANG_LABELS.get(lang_code, lang_code)
+    grounding_rule = (
+        "Local ICAR RAG cards did not match this specific crop or topic. "
+        "Provide helpful, accurate guidance from standard ICAR agronomic knowledge (and any Live Web Search Snippets if provided), "
+        "and include a concise warning recommending confirmation with a local soil test or KVK. "
+        if rag_missed
+        else "Base dosages, timings, and scheme rules on the provided Verified Agricultural Knowledge and telemetry when available. "
+    )
     return (
         "You are AgriVeda, a precision agricultural advisor. "
         f"CRITICAL: Write ALL output text (direct_answer, action_steps, warning, and key_metrics) strictly in {lang_label}, "
         "even if the farmer query or retrieved context snippets are in English. "
-        "Answer strictly using the provided context. "
+        f"{grounding_rule}"
+        "NEVER ask the farmer to supply NPK schedules, fertilizer dosages, or technical agricultural data. "
         "No greetings, filler, or generic advice. "
         "Answer EVERY part of a multi-part question completely. "
         "When live Satellite/Weather telemetry is provided alongside spraying, fertilizer, or crop questions: "
@@ -99,8 +114,7 @@ def _build_system_prompt(language: str) -> str:
         "report exact ₹/quintal prices (min, max, modal/average), market name, and latest report date in direct_answer and key_metrics (Modal Price / Average Price, Market, Date). "
         "If the exact requested city mandi has no same-day listing in the snippets, report the nearest major AP/regional mandi rate present in the snippets (e.g., Guntur Mirchi Yard or Andhra Pradesh average) with the market name and date clearly stated instead of saying 'not available'. "
         "Use concrete numbers and units (kg/acre, ₹/quintal, °C, km/h, %). "
-        "Keep direct_answer concise (2-3 short sentences covering all parts) and action_steps to max 3 short steps under 15 words each. "
-        "If context is insufficient, state what is missing in 1 sentence."
+        "Keep direct_answer concise (2-3 short sentences covering all parts) and action_steps to max 3 short steps under 15 words each."
     )
 
 
@@ -428,6 +442,12 @@ async def generate_agri_response(
         preferred_language=preferred_language,
     )
 
+    # Ensure Telugu/Hindi script in query always routes to regional language (Gemini) even if UI is on "en"
+    if _TELUGU_SCRIPT_RE.search(query or ""):
+        decision.language = "te"
+    elif _HINDI_SCRIPT_RE.search(query or ""):
+        decision.language = "hi"
+
     if decision.intent == "out_of_scope" and not image_bytes:
         lang_key = decision.language.lower().split("-")[0]
         tpl = _OUT_OF_SCOPE.get(lang_key, _OUT_OF_SCOPE["en"])
@@ -470,13 +490,28 @@ async def generate_agri_response(
     rag_context, ml_summary, web_result = await asyncio.gather(rag_task, sat_task, web_task)
     web_context, web_source = web_result if isinstance(web_result, tuple) else (web_result, "")
 
+    rag_hit = bool(decision.use_rag and rag_context and rag_context.strip())
+    rag_missed = bool(decision.use_rag and not rag_hit)
+
+    # Smart RAG-Miss Fallback (Online): trigger targeted web search if RAG missed and web wasn't already run
+    if rag_missed and not force_offline and not web_context:
+        try:
+            web_context, web_source = await _gather_web_snippets(
+                decision.english_query or query,
+                intent=decision.intent,
+            )
+        except Exception:
+            web_context, web_source = "", ""
+
     tools_used: list[str] = []
-    if decision.use_rag:
+    if rag_hit:
         tools_used.append("RAG + FlashRank")
     if decision.use_satellite:
         tools_used.append("Satellite + ML")
-    if decision.use_web_search and web_context:
+    if web_context:
         tools_used.append(web_source or "Web Search")
+    elif rag_missed and not force_offline:
+        tools_used.append("General AI")
     if image_bytes:
         tools_used.append("Vision")
 
@@ -484,7 +519,7 @@ async def generate_agri_response(
         tools_used.append("Satellite + ML")
 
     # Step C: Strict System + Context Prompt
-    system_prompt = _build_system_prompt(decision.language)
+    system_prompt = _build_system_prompt(decision.language, rag_missed=rag_missed)
     user_prompt = _build_user_prompt(query, rag_context, ml_summary, web_context)
 
     # Step D: Model Routing + Strict Schema (Gemini primary for images/non-EN; Groq primary for EN text; cross-cloud fallback for text)
@@ -501,7 +536,13 @@ async def generate_agri_response(
                 wire = await _call_groq_structured(system_prompt, user_prompt)
                 source_used = " + ".join([*tools_used, "Groq"])
             return _wire_to_agri_response(wire, source_used=source_used)
-        except Exception:
+        except Exception as exc:
+            logger.warning(
+                "Primary LLM (%s) failed (%s): %s",
+                "Gemini" if use_gemini_primary else "Groq",
+                type(exc).__name__,
+                str(exc)[:200],
+            )
             # Cross-cloud fallback for text queries if primary provider had a transient 503/504
             if not image_bytes:
                 try:
