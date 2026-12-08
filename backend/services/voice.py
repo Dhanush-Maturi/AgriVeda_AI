@@ -262,17 +262,28 @@ async def synthesize_speech(text: str, language: str = "en") -> bytes:
         _tts_cache.move_to_end(cache_key)
         return cached[1]
 
-    try:
-        mp3_bytes = await asyncio.wait_for(
-            _generate_edge_mp3(cleaned, voice),
-            timeout=TTS_TIMEOUT_SEC,
-        )
-    except asyncio.TimeoutError as exc:
-        raise HTTPException(status_code=503, detail="Neural TTS timed out.") from exc
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Neural TTS unavailable: {type(exc).__name__}") from exc
+    last_exc: Exception | None = None
+    mp3_bytes = b""
+    for _attempt in range(2):
+        try:
+            mp3_bytes = await asyncio.wait_for(
+                _generate_edge_mp3(cleaned, voice),
+                timeout=TTS_TIMEOUT_SEC,
+            )
+            if len(mp3_bytes) >= 256:
+                break
+        except asyncio.TimeoutError as exc:
+            last_exc = exc
+            continue
+        except Exception as exc:
+            last_exc = exc
+            break
 
     if len(mp3_bytes) < 256:
+        if isinstance(last_exc, asyncio.TimeoutError):
+            raise HTTPException(status_code=503, detail="Neural TTS timed out.") from last_exc
+        if last_exc is not None:
+            raise HTTPException(status_code=503, detail=f"Neural TTS unavailable: {type(last_exc).__name__}") from last_exc
         raise HTTPException(status_code=503, detail="Neural TTS returned empty audio.")
 
     _tts_cache[cache_key] = (time.monotonic() + TTS_CACHE_TTL_SEC, mp3_bytes)

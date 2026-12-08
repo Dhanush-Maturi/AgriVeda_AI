@@ -80,9 +80,73 @@ def rerank_candidates(
     return kept, "\n".join(lines)
 
 
+_CROP_ALIASES: dict[str, tuple[str, ...]] = {
+    "paddy": ("paddy", "rice", "వరి", "धान"),
+    "wheat": ("wheat", "గోధుమ", "गेहूं", "गेहूँ"),
+    "maize": ("maize", "corn", "మొక్కజొన్న", "मक्का"),
+    "cotton": ("cotton", "పత్తి", "कपास"),
+    "chilli": ("chilli", "chili", "mirchi", "మిర్చి", "मिर्च"),
+    "tomato": ("tomato", "టమాట", "టొమాట", "टमाटर"),
+    "groundnut": ("groundnut", "peanut", "వేరుశనగ", "మూంగ్ఫలీ", "मूंगफली"),
+    "sugarcane": ("sugarcane", "sugar cane", "చెరకు", "गन्ना"),
+    "banana": ("banana", "plantain", "అరటి", "केला"),
+    "turmeric": ("turmeric", "పసుపు", "हल्दी"),
+    "onion": ("onion", "ఉల్లి", "प्याज"),
+    "potato": ("potato", "బంగాళదుంప", "आलू"),
+    "soybean": ("soybean", "soya", "सोयाबीन"),
+    "pigeonpea": ("pigeonpea", "redgram", "red gram", "toor", "కంది", "अरहर", "तूर"),
+    "chickpea": ("chickpea", "bengal gram", "శనగ", "चना"),
+    "mustard": ("mustard", "ఆవాలు", "सरसों"),
+    "mango": ("mango", "మామిడి", "आम"),
+    "coconut": ("coconut", "కొబ్బరి", "नारियल"),
+}
+
+
+def _detect_requested_crops(query: str) -> list[str]:
+    q_low = (query or "").lower()
+    matched: list[str] = []
+    for canonical, aliases in _CROP_ALIASES.items():
+        for alias in aliases:
+            if alias.isascii():
+                if re.search(rf"\b{re.escape(alias)}s?\b", q_low):
+                    matched.append(canonical)
+                    break
+            elif alias in q_low:
+                matched.append(canonical)
+                break
+    return matched
+
+
+def _passage_matches_crops(passage_text: str, requested_crops: list[str]) -> bool:
+    if not requested_crops:
+        return True
+    p_low = (passage_text or "").lower()
+    for crop in requested_crops:
+        for alias in _CROP_ALIASES.get(crop, (crop,)):
+            if alias.isascii():
+                if re.search(rf"\b{re.escape(alias)}s?\b", p_low):
+                    return True
+            elif alias in p_low:
+                return True
+    return False
+
+
+def _format_passages(items: list[dict[str, Any]]) -> str:
+    lines: list[str] = []
+    for idx, item in enumerate(items, start=1):
+        meta = item.get("meta") or {}
+        title = str(meta.get("title") or "").strip()
+        source = str(meta.get("source") or "").strip()
+        header = f"{title} ({source})" if title and source else title or source
+        text = _collapse_whitespace(str(meta.get("_full_text") or item.get("text") or ""))
+        prefix = f"[{idx}] {header}: " if header else f"[{idx}] "
+        lines.append(f"{prefix}{text}")
+    return "\n".join(lines)
+
+
 def retrieve_and_rerank(
     query: str,
-    initial_k: int = 5,
+    initial_k: int = 16,
     top_k: int = 3,
     min_score: float = 0.5,
 ) -> str:
@@ -107,10 +171,14 @@ def retrieve_and_rerank(
     if not docs:
         return ""
 
+    requested_crops = _detect_requested_crops(cleaned_query)
     passages = []
     for i, (doc, meta) in enumerate(zip(docs, metas)):
         full_text = _collapse_whitespace(doc)
         meta_copy = dict(meta or {})
+        title = str(meta_copy.get("title") or "")
+        if not _passage_matches_crops(f"{title} {full_text}", requested_crops):
+            continue
         meta_copy["_full_text"] = full_text
         passages.append(
             {
@@ -119,10 +187,15 @@ def retrieve_and_rerank(
                 "meta": meta_copy,
             }
         )
+    if not passages:
+        return ""
     _, formatted_context = rerank_candidates(
         query=cleaned_query,
         passages=passages,
         top_k=top_k,
         min_score=min_score,
     )
+    if not formatted_context and requested_crops and not cleaned_query.isascii():
+        # MS MARCO FlashRank downweights non-Latin scripts; keep top crop-matched E5 hits for offline TE/HI
+        return _format_passages(passages[: min(top_k, 2)])
     return formatted_context

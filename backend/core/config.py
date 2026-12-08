@@ -46,6 +46,7 @@ class Settings(BaseSettings):
 
     CONNECTIVITY_TIMEOUT_SEC: float = 1.5
     LLM_TIMEOUT_SEC: float = 15.0
+    CORS_ORIGINS: str = ""
 
     def resolved_chroma_dir(self) -> Path:
         p = Path(self.CHROMA_DIR)

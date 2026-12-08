@@ -1,4 +1,4 @@
-# Maize (మొక్కజొన్న / मक्का) Cultivation, NPK Schedule & Pest Management (ICAR-IIMR)
+# Maize Cultivation, NPK Schedule & Pest Management (ICAR-IIMR)
 
 ## Maize Soil Suitability & Sowing
 - Maize thrives in well-drained loamy to sandy-loam soils with pH **6.0–7.5**; avoid waterlogged heavy clay soils.

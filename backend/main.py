@@ -53,6 +53,7 @@ ALLOWED_CORS_ORIGINS = [
     "http://127.0.0.1:3000",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
+    *[o.strip().rstrip("/") for o in settings.CORS_ORIGINS.split(",") if o.strip()],
 ]
 
 app.add_middleware(

@@ -1,4 +1,4 @@
-# Cotton (పత్తి / कपास) Comprehensive NPK, Pest & Irrigation Guide (ICAR-CICR)
+# Cotton Comprehensive NPK, Pest & Irrigation Guide (ICAR-CICR)
 
 ## Cotton Soil Suitability & Sowing
 - Best suited to deep, well-drained black cotton soils (Vertisols) and medium loams with pH **6.5–8.0**.

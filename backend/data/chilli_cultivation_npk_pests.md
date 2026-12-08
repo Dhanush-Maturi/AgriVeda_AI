@@ -1,4 +1,4 @@
-# Chilli (మిర్చి / मिर्च) Cultivation, NPK Schedule & Pest Management (ICAR-IIHR)
+# Chilli Cultivation, NPK Schedule & Pest Management (ICAR-IIHR)
 
 ## Chilli Soil Suitability & Transplanting
 - Grows best in well-drained sandy-loam to clay-loam soils rich in organic matter with pH **6.0–7.0**; avoid waterlogged fields.

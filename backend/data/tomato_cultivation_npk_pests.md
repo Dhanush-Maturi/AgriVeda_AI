@@ -1,4 +1,4 @@
-# Tomato (టమాటా / टमाटर) Cultivation, NPK Schedule & Pest Management (ICAR-IIHR)
+# Tomato Cultivation, NPK Schedule & Pest Management (ICAR-IIHR)
 
 ## Tomato Soil Suitability & Transplanting
 - Prefers well-drained sandy-loam to medium black soils with pH **6.0–7.0**; incorporate **8–10 tonnes/acre** FYM during land preparation.

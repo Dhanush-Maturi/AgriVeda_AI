@@ -21,6 +21,26 @@ _DISEASE_RE = re.compile(
     r"(spot|spots|blight|blast|pest|aphid|worm|mildew|yellow|leaf|disease|fungus|తెగు|మచ్చ|ఆకు|रोग|पत्ती|कीट)",
     re.IGNORECASE,
 )
+_WEATHER_SPRAY_RE = re.compile(
+    r"\b(weather|whether|rain|rainy|wind|spray|spraying|temperature|humidity|forecast|today|climate|ndvi)\b",
+    re.IGNORECASE,
+)
+_PRICE_RE = re.compile(
+    r"\b(mandi|price|prices|rate|rates|market|apmc|msp|quintal|cost|bhav)\b",
+    re.IGNORECASE,
+)
+
+
+def _augment_multi_intent(decision: RouteDecision, raw_query: str) -> RouteDecision:
+    """Ensure multi-domain farming queries activate both weather/satellite and live search."""
+    if decision.intent in ("general", "out_of_scope"):
+        return decision
+    combined = f"{raw_query} {decision.english_query}"
+    if _WEATHER_SPRAY_RE.search(combined):
+        decision.use_satellite = True
+    if _PRICE_RE.search(combined):
+        decision.use_web_search = True
+    return decision
 
 
 def _detect_script_language(text: str, preferred_language: str | None = None) -> str:
@@ -145,31 +165,32 @@ async def route_query(
     )
 
     try:
-        client = AsyncGroq(api_key=api_key, timeout=ROUTER_TIMEOUT_SEC)
-        completion = await asyncio.wait_for(
-            client.chat.completions.create(
-                model=ROUTER_MODEL,
-                messages=[
-                    {"role": "system", "content": _SYSTEM_PROMPT},
-                    {"role": "user", "content": user_message},
-                ],
-                temperature=0,
-                max_tokens=512,
-                response_format={
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": "route_decision",
-                        "strict": True,
-                        "schema": RouteDecision.model_json_schema(),
+        async with AsyncGroq(api_key=api_key, timeout=ROUTER_TIMEOUT_SEC) as client:
+            completion = await asyncio.wait_for(
+                client.chat.completions.create(
+                    model=ROUTER_MODEL,
+                    messages=[
+                        {"role": "system", "content": _SYSTEM_PROMPT},
+                        {"role": "user", "content": user_message},
+                    ],
+                    temperature=0,
+                    max_tokens=512,
+                    response_format={
+                        "type": "json_schema",
+                        "json_schema": {
+                            "name": "route_decision",
+                            "strict": True,
+                            "schema": RouteDecision.model_json_schema(),
+                        },
                     },
-                },
-            ),
-            timeout=ROUTER_TIMEOUT_SEC,
-        )
-        raw_content = (completion.choices[0].message.content or "").strip()
-        if not raw_content:
-            return _fallback_decision(query, preferred_language)
-        decision = RouteDecision.model_validate_json(raw_content)
-        return _apply_language_preference(decision, cleaned, preferred_language)
+                ),
+                timeout=ROUTER_TIMEOUT_SEC,
+            )
+            raw_content = (completion.choices[0].message.content or "").strip()
+            if not raw_content:
+                return _fallback_decision(query, preferred_language)
+            decision = RouteDecision.model_validate_json(raw_content)
+            decision = _augment_multi_intent(decision, cleaned)
+            return _apply_language_preference(decision, cleaned, preferred_language)
     except Exception:
-        return _fallback_decision(query, preferred_language)
+        return _augment_multi_intent(_fallback_decision(query, preferred_language), cleaned)

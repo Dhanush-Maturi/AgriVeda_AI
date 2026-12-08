@@ -174,8 +174,13 @@ def predict_crop_from_telemetry(
         f"NDVI: {ndvi:.2f}" if ndvi is not None else "NDVI: N/A",
         f"Temp: {temp:.1f}°C",
         f"Humidity: {humidity:.0f}%",
-        f"Rain: {precip:.1f}mm ({rain_prob:.0f}% chance)" if (precip is not None and rain_prob is not None) else f"Est. Rainfall: {rainfall:.0f}mm",
     ]
+    if precip is not None and rain_prob is not None:
+        parts.append(f"Rain: {precip:.1f}mm ({rain_prob:.0f}% chance)")
+    elif rain_prob is not None:
+        parts.append(f"Rain Chance: {rain_prob:.0f}%")
+    elif precip is not None:
+        parts.append(f"Rain: {precip:.1f}mm")
     if wind is not None:
         parts.append(f"Wind: {wind:.1f} km/h")
     parts.append(f"Soil pH: {ph_val:.1f}" + (f" ({soil_type})" if soil_type else ""))

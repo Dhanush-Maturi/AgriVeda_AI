@@ -1,4 +1,4 @@
-# Groundnut (వేరుశనగ / मूंगफली) Cultivation, NPK Schedule & Pest Management (ICAR-DGR)
+# Groundnut Cultivation, NPK Schedule & Pest Management (ICAR-DGR)
 
 ## Groundnut Soil Suitability & Sowing
 - Best grown in well-drained, friable sandy-loam to light red soils with pH **6.0–7.0**; heavy clay soils hinder peg penetration and pod harvesting.

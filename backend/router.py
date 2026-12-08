@@ -75,9 +75,15 @@ def get_chroma_collection() -> chromadb.Collection:
 
 
 def get_chroma_doc_count() -> int:
-    """Return total document count in `agri_knowledge`."""
+    """Return total document count in `agri_knowledge` without eager-loading PyTorch embeddings."""
     try:
-        return get_chroma_collection().count()
+        if _chroma_collection is not None:
+            return _chroma_collection.count()
+        chroma_dir = settings.resolved_chroma_dir()
+        if not (chroma_dir / "chroma.sqlite3").exists():
+            return 0
+        client = chromadb.PersistentClient(path=str(chroma_dir))
+        return client.get_collection(name=settings.CHROMA_COLLECTION).count()
     except Exception:
         return 0
 
@@ -213,7 +219,7 @@ def search_with_gemini_grounding(query: str) -> str:
         "also provide the nearest major state/regional mandi rate (for AP cities include Guntur / Andhra Pradesh)."
     )
     candidates: list[str] = []
-    for m in ("gemini-3.1-flash-lite", settings.GEMINI_VISION_MODEL, "gemini-3-flash-preview", "gemini-flash-latest"):
+    for m in ("gemini-flash-lite-latest", "gemini-3.1-flash-lite", settings.GEMINI_VISION_MODEL, "gemini-3-flash-preview", "gemini-flash-latest"):
         if m and m not in candidates:
             candidates.append(m)
 
@@ -260,23 +266,25 @@ def _ddgs_search_sync(
     q_lower = base.lower()
 
     attempts: list[tuple[str, str]] = []
-    if intent == "market_price" and crop_part:
+    is_price_query = intent == "market_price" or any(
+        tok in q_lower for tok in ("mandi", "price", "rate", "apmc", "quintal", "msp", "bhav")
+    )
+    if is_price_query and crop_part:
         if place_part:
-            attempts.append((f"{crop_part} mandi rate quintal apmc {place_part}", "auto"))
+            attempts.append((f"{crop_part} mandi rate quintal apmc {place_part}", "duckduckgo,yahoo"))
         else:
-            attempts.append((f"{crop_part} mandi rate quintal apmc India", "auto"))
+            attempts.append((f"{crop_part} mandi rate quintal apmc India", "duckduckgo,yahoo"))
         if any(city in q_lower for city in _AP_NEARBY_CITIES) or not place_part:
-            attempts.append((f"{crop_part} mandi price Andhra Pradesh Guntur", "auto"))
+            attempts.append((f"{crop_part} mandi price Andhra Pradesh Guntur", "duckduckgo,yahoo"))
         if place_part:
             attempts.append((f"{crop_part} mandi price {place_part}", "auto"))
-        attempts.append((f"{crop_part} mandi rate quintal apmc {place_part or 'Guntur'}", "duckduckgo,yahoo"))
     else:
-        attempts.append((base, "auto"))
-        attempts.append((f"{crop_part or base} India", "duckduckgo,yahoo"))
+        attempts.append((base, "duckduckgo,yahoo"))
+        attempts.append((f"{crop_part or base} India", "auto"))
 
     results: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
-    deadline = time.monotonic() + 16.0
+    deadline = time.monotonic() + 8.0
     for q_try, backend_try in attempts:
         if time.monotonic() >= deadline and results:
             break
@@ -342,11 +350,11 @@ async def _search_duckduckgo(
     max_results: int = 5,
     intent: str = "",
 ) -> list[dict[str, str]]:
-    """Safely search web via `ddgs` within 25s, logging errors instead of failing silently."""
+    """Safely search web via `ddgs` within 10s, logging errors instead of failing silently."""
     try:
         return await asyncio.wait_for(
             asyncio.to_thread(_ddgs_search_sync, query, max_results, intent),
-            timeout=25.0,
+            timeout=10.0,
         )
     except Exception as exc:
         logging.getLogger(__name__).warning("Web search timed out/failed for %r: %r", query, exc)
@@ -452,7 +460,6 @@ def _build_rag_prompts(
 
 async def _call_groq_chat(system_prompt: str, user_prompt: str) -> tuple[str, float]:
     """Call Groq chat model with bounded timeout and model fallback on 404."""
-    client = AsyncGroq(api_key=settings.GROQ_API_KEY, timeout=settings.LLM_TIMEOUT_SEC)
     candidates = []
     for m in (settings.GROQ_MODEL, "openai/gpt-oss-120b", "qwen/qwen3.8-27b", "llama-3.3-70b-versatile"):
         if m and m not in candidates:
@@ -460,26 +467,27 @@ async def _call_groq_chat(system_prompt: str, user_prompt: str) -> tuple[str, fl
 
     last_exc: Exception | None = None
     text = ""
-    for model_name in candidates:
-        try:
-            completion = await asyncio.wait_for(
-                client.chat.completions.create(
-                    model=model_name,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                    temperature=0.2,
-                    max_tokens=900,
-                ),
-                timeout=settings.LLM_TIMEOUT_SEC,
-            )
-            text = (completion.choices[0].message.content or "").strip()
-            if text:
-                break
-        except Exception as exc:
-            last_exc = exc
-            continue
+    async with AsyncGroq(api_key=settings.GROQ_API_KEY, timeout=settings.LLM_TIMEOUT_SEC) as client:
+        for model_name in candidates:
+            try:
+                completion = await asyncio.wait_for(
+                    client.chat.completions.create(
+                        model=model_name,
+                        messages=[
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        temperature=0.2,
+                        max_tokens=900,
+                    ),
+                    timeout=settings.LLM_TIMEOUT_SEC,
+                )
+                text = (completion.choices[0].message.content or "").strip()
+                if text:
+                    break
+            except Exception as exc:
+                last_exc = exc
+                continue
 
     if not text:
         raise last_exc or RuntimeError("Empty response from Groq")
@@ -760,7 +768,7 @@ def _call_gemini_vision_sync(
     """Synchronous Gemini Vision call executed via `asyncio.to_thread` with active model fallback."""
     client = genai.Client(api_key=settings.GEMINI_API_KEY)
     candidates = []
-    for m in (settings.GEMINI_VISION_MODEL, "gemini-3-flash-preview", "gemini-flash-latest", "gemini-3.1-flash-lite"):
+    for m in ("gemini-2.5-flash", "gemini-flash-lite-latest", settings.GEMINI_VISION_MODEL, "gemini-3-flash-preview", "gemini-flash-latest", "gemini-3.1-flash-lite"):
         if m and m not in candidates:
             candidates.append(m)
 

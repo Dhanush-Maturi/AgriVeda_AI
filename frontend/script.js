@@ -1703,7 +1703,7 @@
         if (netChanged) {
             showToast(on ? T[lang].toastOnline : T[lang].toastOffline);
         }
-        probeHealth();
+        if (on) probeHealth();
     };
 
     let currentAudio = null;

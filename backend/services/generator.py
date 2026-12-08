@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import logging
 import re
@@ -28,8 +29,29 @@ _TELUGU_SCRIPT_RE = re.compile(r"[\u0C00-\u0C7F]")
 _HINDI_SCRIPT_RE = re.compile(r"[\u0900-\u097F]")
 
 DEFAULT_LOCATION = {"lat": 16.5062, "lon": 80.6480}
-CLOUD_TIMEOUT_SEC = 22.0
+CLOUD_TIMEOUT_SEC = 26.0
+CLOUD_VISION_TIMEOUT_SEC = 28.0
 OLLAMA_TIMEOUT_SEC = 35.0
+GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
+
+_CROP_REC_RE = re.compile(
+    r"\b(which crop|best crop|suitable crop|recommend.*crop|what to grow|what to sow|crop selection|soil suitability|ml)\b",
+    re.IGNORECASE,
+)
+_GENERIC_IMAGE_PROMPTS = {
+    "",
+    "analyze this crop leaf image for disease, symptoms, and safe treatment dosage.",
+    "analyze this crop leaf image for disease, symptoms, and treatment dosage.",
+    "identify the crop leaf disease, severity, and practical treatment steps from this photo.",
+    "ఈ పంట ఆకు ఫోటోను పరిశీలించి తెగులు, తీవ్రత మరియు నివారణ చర్యలు చెప్పండి.",
+    "इस फसल की पत्ती की फोटो देखकर रोग, गंभीरता और उपचार के उपाय बताएं।",
+    "analyze the attached leaf image.",
+}
+
+
+def _is_photo_only_query(query: str) -> bool:
+    norm = re.sub(r"\s+", " ", (query or "").strip().lower())
+    return norm in _GENERIC_IMAGE_PROMPTS
 
 
 class _GroqMetricPair(BaseModel):
@@ -89,7 +111,7 @@ _LANG_LABELS: dict[str, str] = {
 }
 
 
-def _build_system_prompt(language: str, rag_missed: bool = False) -> str:
+def _build_system_prompt(language: str, rag_missed: bool = False, has_image: bool = False) -> str:
     lang_code = (language or "en").lower().split("-")[0]
     lang_label = _LANG_LABELS.get(lang_code, lang_code)
     grounding_rule = (
@@ -99,21 +121,28 @@ def _build_system_prompt(language: str, rag_missed: bool = False) -> str:
         if rag_missed
         else "Base dosages, timings, and scheme rules on the provided Verified Agricultural Knowledge and telemetry when available. "
     )
+    vision_rule = (
+        "Examine the uploaded photo honestly first. Describe ONLY what is genuinely visible in the photo; "
+        "if it is healthy, blurry, or not a crop/plant leaf, state clearly what is actually shown instead of inventing a plant disease or chemical spray. "
+        if has_image
+        else ""
+    )
     return (
         "You are AgriVeda, a precision agricultural advisor. "
         f"CRITICAL: Write ALL output text (direct_answer, action_steps, warning, and key_metrics) strictly in {lang_label}, "
         "even if the farmer query or retrieved context snippets are in English. "
+        f"{vision_rule}"
         f"{grounding_rule}"
         "NEVER ask the farmer to supply NPK schedules, fertilizer dosages, or technical agricultural data. "
         "No greetings, filler, or generic advice. "
         "Answer EVERY part of a multi-part question completely. "
-        "When live Satellite/Weather telemetry is provided alongside spraying, fertilizer, or crop questions: "
-        "state the live spray/weather suitability FIRST in direct_answer with exact temperature (°C), rainfall/rain chance (mm/%), and wind speed (km/h), "
-        "followed by the exact agronomic dosage/steps; AND include those live weather metrics inside key_metrics alongside any dosage/price/ML metrics. "
+        "When live weather telemetry is provided alongside spraying, fertilizer, or crop questions: "
+        "state the live spray suitability FIRST in direct_answer with exact temperature (°C), live precipitation (mm) and rain chance (%), and wind speed (km/h), "
+        "followed by the exact agronomic dosage/steps; AND include those live weather metrics inside key_metrics alongside any dosage/price metrics. Never invent or cite an unrequested 'Estimated Rainfall' value when live rain chance is reported. "
         "When answering market/mandi price questions using Live Web Search Snippets: "
         "report exact ₹/quintal prices (min, max, modal/average), market name, and latest report date in direct_answer and key_metrics (Modal Price / Average Price, Market, Date). "
         "If the exact requested city mandi has no same-day listing in the snippets, report the nearest major AP/regional mandi rate present in the snippets (e.g., Guntur Mirchi Yard or Andhra Pradesh average) with the market name and date clearly stated instead of saying 'not available'. "
-        "Use concrete numbers and units (kg/acre, ₹/quintal, °C, km/h, %). "
+        "Always write agricultural dosages in plain farmer-friendly units such as g/litre, ml/litre, kg/acre, and g/acre (NEVER use superscripts like L⁻¹ or acre⁻¹). "
         "Keep direct_answer concise (2-3 short sentences covering all parts) and action_steps to max 3 short steps under 15 words each."
     )
 
@@ -142,13 +171,15 @@ async def _gather_satellite_ml(
     soil_data: dict[str, Any] | None,
     language: str,
     force_offline: bool,
+    include_ml: bool = True,
 ) -> str:
-    """Fetch compact Open-Meteo/SoilGrids telemetry and distill via crop_model.pkl into 1 line."""
+    """Fetch Open-Meteo/SoilGrids telemetry; include ML crops only when crop suitability is requested."""
     lat = float((location or {}).get("lat", DEFAULT_LOCATION["lat"]))
     lon = float((location or {}).get("lon", DEFAULT_LOCATION["lon"]))
 
     satellite_payload: dict[str, Any] = {}
     merged_soil: dict[str, Any] | None = dict(soil_data) if soil_data else None
+    spray_note = ""
 
     try:
         profile = await get_land_profile(
@@ -185,6 +216,27 @@ async def _gather_satellite_ml(
             if k in {"ndvi", "temperature", "humidity", "rainfall", "rain_chance", "wind_speed_10m"}
         }
 
+    if not include_ml:
+        t = satellite_payload.get("temperature")
+        h = satellite_payload.get("humidity")
+        p = satellite_payload.get("rainfall")
+        rp = satellite_payload.get("precipitation_probability")
+        w = satellite_payload.get("wind_speed_10m")
+        w_parts = [f"Live Weather ({lat:.2f}°, {lon:.2f}°)"]
+        if t is not None:
+            w_parts.append(f"Temp: {float(t):.1f}°C")
+        if h is not None:
+            w_parts.append(f"Humidity: {float(h):.0f}%")
+        if p is not None:
+            w_parts.append(f"Precipitation: {float(p):.1f} mm")
+        if rp is not None:
+            w_parts.append(f"Rain Chance: {float(rp):.0f}%")
+        if w is not None:
+            w_parts.append(f"Wind: {float(w):.1f} km/h")
+        if spray_note:
+            w_parts.append(f"Spray Window: {spray_note}")
+        return " | ".join(w_parts)
+
     summary = await asyncio.to_thread(predict_crop_from_telemetry, satellite_payload, merged_soil)
     prefix = f"Location ({lat:.2f}°, {lon:.2f}°)"
     if spray_note:
@@ -213,10 +265,25 @@ def _call_gemini_structured_sync(
     contents.append(user_prompt)
 
     candidates: list[str] = []
-    for m in ("gemini-3.1-flash-lite", settings.GEMINI_VISION_MODEL, "gemini-3-flash-preview", "gemini-flash-latest"):
+    vision_order = (
+        "gemini-2.5-flash",
+        "gemini-flash-lite-latest",
+        settings.GEMINI_VISION_MODEL,
+        "gemini-3-flash-preview",
+        "gemini-flash-latest",
+    )
+    text_order = (
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite",
+        settings.GEMINI_VISION_MODEL,
+        "gemini-3-flash-preview",
+        "gemini-flash-latest",
+    )
+    for m in (vision_order if image_bytes else text_order):
         if m and m not in candidates:
             candidates.append(m)
 
+    http_ms = 20000 if image_bytes else 12000
     last_exc: Exception | None = None
     for model_name in candidates:
         try:
@@ -228,7 +295,7 @@ def _call_gemini_structured_sync(
                     temperature=0.2,
                     response_mime_type="application/json",
                     response_schema=_GeminiWireOut,
-                    http_options={"timeout": 11000},
+                    http_options={"timeout": http_ms},
                 ),
             )
             raw_text = (getattr(resp, "text", None) or "").strip()
@@ -240,6 +307,108 @@ def _call_gemini_structured_sync(
     raise last_exc or RuntimeError("Empty Gemini structured response")
 
 
+def _parse_json_to_agri_response(raw_text: str, source_used: str) -> AgriResponse:
+    cleaned = (raw_text or "").strip()
+    fence = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned)
+    if fence:
+        cleaned = fence.group(1).strip()
+    data = json.loads(cleaned)
+    raw_metrics = data.get("key_metrics")
+    metrics_dict: dict[str, str] | None = None
+    if isinstance(raw_metrics, dict):
+        metrics_dict = {
+            str(k).strip(): str(v).strip()
+            for k, v in raw_metrics.items()
+            if str(k).strip() and v is not None and str(v).strip()
+        } or None
+    elif isinstance(raw_metrics, list):
+        tmp: dict[str, str] = {}
+        for item in raw_metrics:
+            if isinstance(item, dict) and item.get("label") and item.get("value") is not None:
+                tmp[str(item["label"]).strip()] = str(item["value"]).strip()
+        metrics_dict = tmp or None
+    steps_raw = data.get("action_steps") or []
+    steps = [str(s).strip() for s in steps_raw if str(s).strip()][:3]
+    warn_raw = data.get("warning")
+    warning = str(warn_raw).strip() if warn_raw and str(warn_raw).strip() else None
+    direct = str(data.get("direct_answer") or "").strip()
+    if not direct:
+        raise ValueError("Missing direct_answer in Groq Vision output")
+    return AgriResponse(
+        direct_answer=direct,
+        action_steps=steps,
+        key_metrics=metrics_dict,
+        warning=warning,
+        source_used=source_used,
+    )
+
+
+async def _call_groq_vision_structured(
+    system_prompt: str,
+    user_prompt: str,
+    image_bytes: bytes,
+    source_used: str,
+) -> AgriResponse:
+    api_key = settings.GROQ_API_KEY.strip()
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY not configured")
+    b64 = base64.b64encode(image_bytes).decode("ascii")
+    vision_sys = (
+        f"{system_prompt} Return ONLY valid JSON with keys: "
+        '{"direct_answer": string, "action_steps": [string], "key_metrics": object|null, "warning": string|null}.'
+    )
+    async with AsyncGroq(api_key=api_key, timeout=CLOUD_VISION_TIMEOUT_SEC) as client:
+        completion = await asyncio.wait_for(
+            client.chat.completions.create(
+                model=GROQ_VISION_MODEL,
+                messages=[
+                    {"role": "system", "content": vision_sys},
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": user_prompt},
+                            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                        ],
+                    },
+                ],
+                temperature=0.2,
+                max_tokens=900,
+                response_format={"type": "json_object"},
+            ),
+            timeout=CLOUD_VISION_TIMEOUT_SEC,
+        )
+    raw = (completion.choices[0].message.content or "").strip()
+    return _parse_json_to_agri_response(raw, source_used=source_used)
+
+
+_VISION_UNAVAILABLE: dict[str, dict[str, Any]] = {
+    "en": {
+        "direct_answer": "Live photo analysis is temporarily unavailable right now. Please tap retry or switch to the Describe tab to enter visible symptoms for text guidance.",
+        "action_steps": [
+            "Tap Upload Leaf again to retry cloud photo analysis",
+            "Or switch to the Describe tab and pick visible symptoms for offline guidance",
+        ],
+        "warning": "No disease or chemical dosage can be diagnosed from the photo while cloud Vision is unreachable.",
+    },
+    "te": {
+        "direct_answer": "ప్రస్తుతం లైవ్ ఫోటో విశ్లేషణ తాత్కాలికంగా అందుబాటులో లేదు. దయచేసి మళ్లీ ప్రయత్నించండి లేదా ఆఫ్‌లైన్ సలహా కోసం 'వివరించండి' ట్యాబ్‌లో లక్షణాలను నమోదు చేయండి.",
+        "action_steps": [
+            "క్లౌడ్ ఫోటో విశ్లేషణ కోసం మళ్లీ ఆకు ఫోటో అప్‌లోడ్ చేయండి",
+            "లేదా 'వివరించండి' ట్యాబ్‌కు మారి కనిపించే ఆకు లక్షణాలను ఎంచుకోండి",
+        ],
+        "warning": "క్లౌడ్ విజన్ అందుబాటులో లేనప్పుడు ఫోటో ఆధారంగా వ్యాధి లేదా మందు మోతాదు నిర్ధారించబడదు.",
+    },
+    "hi": {
+        "direct_answer": "लाइव फोटो विश्लेषण अभी अस्थायी रूप से उपलब्ध नहीं है। कृपया पुनः प्रयास करें या ऑफ़लाइन सलाह के लिए 'लक्षण बताएं' टैब में दिख रहे लक्षण चुनें।",
+        "action_steps": [
+            "क्लाउड फोटो जांच के लिए पत्ती की फोटो दोबारा अपलोड करें",
+            "या 'लक्षण बताएं' टैब पर जाकर पत्तियों के लक्षण चुनें",
+        ],
+        "warning": "क्लाउड विज़न अनुपलब्ध होने पर फोटो से किसी रोग या कीटनाशक मात्रा का अनुमान नहीं लगाया जा सकता।",
+    },
+}
+
+
 async def _call_groq_structured(
     system_prompt: str,
     user_prompt: str,
@@ -248,41 +417,41 @@ async def _call_groq_structured(
     if not api_key:
         raise RuntimeError("GROQ_API_KEY not configured")
 
-    client = AsyncGroq(api_key=api_key, timeout=CLOUD_TIMEOUT_SEC)
     candidates: list[str] = []
     for m in (settings.GROQ_MODEL, "openai/gpt-oss-120b", "openai/gpt-oss-20b"):
         if m and m not in candidates:
             candidates.append(m)
 
     last_exc: Exception | None = None
-    for model_name in candidates:
-        try:
-            completion = await asyncio.wait_for(
-                client.chat.completions.create(
-                    model=model_name,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                    temperature=0.2,
-                    max_tokens=1500,
-                    response_format={
-                        "type": "json_schema",
-                        "json_schema": {
-                            "name": "agri_response",
-                            "strict": True,
-                            "schema": _GroqWireOut.model_json_schema(),
+    async with AsyncGroq(api_key=api_key, timeout=CLOUD_TIMEOUT_SEC) as client:
+        for model_name in candidates:
+            try:
+                completion = await asyncio.wait_for(
+                    client.chat.completions.create(
+                        model=model_name,
+                        messages=[
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                        temperature=0.2,
+                        max_tokens=1500,
+                        response_format={
+                            "type": "json_schema",
+                            "json_schema": {
+                                "name": "agri_response",
+                                "strict": True,
+                                "schema": _GroqWireOut.model_json_schema(),
+                            },
                         },
-                    },
-                ),
-                timeout=CLOUD_TIMEOUT_SEC,
-            )
-            raw_content = (completion.choices[0].message.content or "").strip()
-            if raw_content:
-                return _GroqWireOut.model_validate_json(raw_content)
-        except Exception as exc:
-            last_exc = exc
-            continue
+                    ),
+                    timeout=CLOUD_TIMEOUT_SEC,
+                )
+                raw_content = (completion.choices[0].message.content or "").strip()
+                if raw_content:
+                    return _GroqWireOut.model_validate_json(raw_content)
+            except Exception as exc:
+                last_exc = exc
+                continue
     raise last_exc or RuntimeError("Empty Groq structured response")
 
 
@@ -471,13 +640,24 @@ async def generate_agri_response(
         )
 
     # Step B: Selective Context Gathering (run ONLY flagged tools concurrently)
+    photo_only = bool(image_bytes and _is_photo_only_query(query))
+    include_ml = (not photo_only) and (
+        decision.intent == "weather_geo"
+        or bool(_CROP_REC_RE.search(f"{query} {decision.english_query}"))
+    )
+
+    if photo_only:
+        decision.use_rag = False
+        decision.use_satellite = False
+        decision.use_web_search = False
+
     rag_task = (
         asyncio.to_thread(retrieve_and_rerank, decision.english_query)
         if decision.use_rag
         else asyncio.sleep(0, result="")
     )
     sat_task = (
-        _gather_satellite_ml(location, soil_data, decision.language, force_offline)
+        _gather_satellite_ml(location, soil_data, decision.language, force_offline, include_ml=include_ml)
         if decision.use_satellite
         else asyncio.sleep(0, result="")
     )
@@ -507,31 +687,37 @@ async def generate_agri_response(
     if rag_hit:
         tools_used.append("RAG + FlashRank")
     if decision.use_satellite:
-        tools_used.append("Satellite + ML")
+        tools_used.append("Satellite + ML" if include_ml else "Live Weather")
     if web_context:
         tools_used.append(web_source or "Web Search")
     elif rag_missed and not force_offline:
         tools_used.append("General AI")
-    if image_bytes:
+    if image_bytes and not photo_only:
         tools_used.append("Vision")
 
     if not tools_used and decision.intent == "weather_geo":
         tools_used.append("Satellite + ML")
 
     # Step C: Strict System + Context Prompt
-    system_prompt = _build_system_prompt(decision.language, rag_missed=rag_missed)
-    user_prompt = _build_user_prompt(query, rag_context, ml_summary, web_context)
+    system_prompt = _build_system_prompt(decision.language, rag_missed=rag_missed, has_image=bool(image_bytes))
+    user_prompt = (
+        "Inspect the attached uploaded photo honestly and respond in the requested JSON fields."
+        if photo_only
+        else _build_user_prompt(query, rag_context, ml_summary, web_context)
+    )
 
-    # Step D: Model Routing + Strict Schema (Gemini primary for images/non-EN; Groq primary for EN text; cross-cloud fallback for text)
+    # Step D: Model Routing + Strict Schema
     if not force_offline:
         use_gemini_primary = bool(image_bytes) or decision.language.lower() != "en"
+        call_timeout = CLOUD_VISION_TIMEOUT_SEC if image_bytes else CLOUD_TIMEOUT_SEC
         try:
             if use_gemini_primary:
                 wire = await asyncio.wait_for(
                     asyncio.to_thread(_call_gemini_structured_sync, system_prompt, user_prompt, image_bytes),
-                    timeout=CLOUD_TIMEOUT_SEC,
+                    timeout=call_timeout,
                 )
-                source_used = " + ".join([*tools_used, "Gemini"])
+                vision_tools = [*tools_used, "Vision"] if (image_bytes and "Vision" not in tools_used) else tools_used
+                source_used = " + ".join([*vision_tools, "Gemini"])
             else:
                 wire = await _call_groq_structured(system_prompt, user_prompt)
                 source_used = " + ".join([*tools_used, "Groq"])
@@ -543,8 +729,16 @@ async def generate_agri_response(
                 type(exc).__name__,
                 str(exc)[:200],
             )
-            # Cross-cloud fallback for text queries if primary provider had a transient 503/504
-            if not image_bytes:
+            if image_bytes:
+                try:
+                    groq_src = "Groq Vision" if not tools_used else " + ".join([*tools_used, "Groq Vision"])
+                    return await _call_groq_vision_structured(
+                        system_prompt, user_prompt, image_bytes, source_used=groq_src
+                    )
+                except Exception as gexc:
+                    logger.warning("Groq Vision fallback failed (%s): %s", type(gexc).__name__, str(gexc)[:200])
+            else:
+                # Cross-cloud fallback for text queries if primary provider had a transient 503/504
                 try:
                     if use_gemini_primary:
                         wire = await _call_groq_structured(system_prompt, user_prompt)
@@ -559,15 +753,36 @@ async def generate_agri_response(
                 except Exception:
                     pass
 
-    # Step E: Ollama Offline Fallback on cloud timeout / 429 / network error
-    ollama_source = " + ".join([*tools_used, "Offline Ollama"])
+    # Hard Safety Guardrail: NEVER route photo-only uploads to text-only Ollama or fake disease cards
+    if photo_only:
+        lang_key = decision.language.lower().split("-")[0]
+        tpl = _VISION_UNAVAILABLE.get(lang_key, _VISION_UNAVAILABLE["en"])
+        return AgriResponse(
+            direct_answer=tpl["direct_answer"],
+            action_steps=list(tpl["action_steps"]),
+            key_metrics=None,
+            warning=tpl["warning"],
+            source_used="Vision Unavailable",
+        )
+
+    # Step E: Ollama Offline Fallback on cloud timeout / 429 / network error (text/Describe only)
+    offline_tools = [t for t in tools_used if t != "Vision"] if image_bytes else tools_used
+    ollama_source = " + ".join([*offline_tools, "Offline Ollama"])
     try:
-        return await _call_ollama_structured(system_prompt, user_prompt, source_used=ollama_source)
+        res = await _call_ollama_structured(system_prompt, user_prompt, source_used=ollama_source)
+        if image_bytes:
+            notice = "Cloud Vision AI was temporarily unavailable; this guidance is from typed symptom text only."
+            res.warning = f"{notice} {res.warning}".strip() if res.warning else notice
+        return res
     except Exception:
-        fallback_source = " + ".join([*tools_used, "Offline Fallback"])
-        return _build_offline_cards_fallback(
+        fallback_source = " + ".join([*offline_tools, "Offline Fallback"])
+        res = _build_offline_cards_fallback(
             rag_context=rag_context,
             ml_summary=ml_summary,
             web_context=web_context,
             source_used=fallback_source,
         )
+        if image_bytes:
+            notice = "Cloud Vision AI was temporarily unavailable; showing local ICAR text reference."
+            res.warning = f"{notice} {res.warning}".strip() if res.warning else notice
+        return res
