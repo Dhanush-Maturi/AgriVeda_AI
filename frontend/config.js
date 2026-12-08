@@ -6,5 +6,5 @@
   var isLocal = !h || h === 'localhost' || h === '127.0.0.1';
   window.AGRIVEDA_API_BASE = isLocal
     ? ''
-    : 'https://YOUR-RENDER-SERVICE.onrender.com';
+    : 'https://agriveda-ai-3t6i.onrender.com';
 })();
