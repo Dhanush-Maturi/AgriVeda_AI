@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.cache import check_sqlite_ready, init_db
 from backend.core.config import FRONTEND_DIR, FRONTEND_DIST_DIR, settings
 from backend.land_service import get_land_profile
+from backend.routes.voice import router as voice_router
 from backend.router import (
     _validate_and_prepare_image,
     check_ollama_available,
@@ -215,6 +216,9 @@ async def recommend_crops(request: CropRecommendRequest) -> CropRecommendRespons
 
     top = predict_top_crops_from_telemetry(sat_data, soil_data or None, top_k=3)
     return CropRecommendResponse(top_crops=top, source="crop_model.pkl")
+
+
+app.include_router(voice_router)
 
 
 # Serve custom `frontend/` (or compiled `frontend/dist/` if present) at `/` AFTER all `/api/*` routes

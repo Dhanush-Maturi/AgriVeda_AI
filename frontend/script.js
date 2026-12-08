@@ -199,9 +199,9 @@
     };
 
     const U = {
-        en: { ph: 'Photo', ds: 'Describe', up: 'Tap to upload or take a leaf photo', lite: 'Snap or choose a clear photo for instant diagnosis', tipDay: 'Daylight', tipOne: 'One leaf', tipClose: 'Close up', smp: 'Or try a sample', sym: 'What do you see?', wh: 'What it is', td: 'What to do', sv: 'Severity', cf: 'Confidence', dl: 'Detect my location', or: 'or enter values', sl: 'Soil type', tp: 'Temperature', rn: 'Rain chance', pH: 'Soil pH', cr: 'Best crops now', rt: 'Rain timing', ft: 'Fertilizing time', cp: 'Crop', sg: 'Growth stage', ac: 'Land (acres)', bg: 'Budget (₹)', cs: 'Estimated cost', ok: 'Within budget', ask: 'Ask', act: 'Active', end: 'Last date', el: 'Who can apply', dc: 'Documents', bn: 'Benefit', ap: 'How to apply', ty: 'Type your question…', ex: 'Try asking', lng: 'Language', sp: 'Speak', tapSpeak: 'Tap microphone to speak', listenEmptyTip: 'Ask a question first to hear the answer', or2: 'Or just ask', sc: 'Pick a scheme', tpk: 'Pick a topic', copy: 'Copy', copied: 'Copied', speakOne: 'Read aloud', voiceListening: 'Listening… speak clearly', voiceStop: 'Stop', voiceUnsupported: 'Voice input is not supported in this browser. Type or tap a prompt below.', voiceDenied: 'Microphone permission was denied. Allow mic access or type your question.', voiceNetErr: 'Voice recognition requires an internet connection. Type your question or use offline suggestions.', voiceFail: 'Could not start microphone. Please try again or type your question.', voiceWelcomeTitle: 'Ask AgriVeda anything about your farm', voiceWelcomeSub: 'Tap the microphone orb or choose a question below in Telugu, Hindi, or English.' },
-        te: { ph: 'ఫోటో', ds: 'వివరించండి', up: 'ఆకు ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి', lite: 'తక్షణ AI నిర్ధారణ కోసం స్పష్టమైన ఫోటో ఎంచుకోండి', tipDay: 'పగటి వెలుగు', tipOne: 'ఒక ఆకు', tipClose: 'దగ్గరగా', smp: 'లేదా నమూనా చూడండి', sym: 'మీకు ఏమి కనిపిస్తోంది?', wh: 'ఇది ఏమిటి', td: 'ఏం చేయాలి', sv: 'తీవ్రత', cf: 'నమ్మకం', dl: 'నా లొకేషన్ గుర్తించు', or: 'లేదా విలువలు ఇవ్వండి', sl: 'నేల రకం', tp: 'ఉష్ణోగ్రత', rn: 'వర్ష అవకాశం', pH: 'నేల pH', cr: 'ఇప్పుడు అనుకూల పంటలు', rt: 'వర్షం సమయం', ft: 'ఎరువు వేసే సమయం', cp: 'పంట', sg: 'దశ', ac: 'భూమి (ఎకరాలు)', bg: 'బడ్జెట్ (₹)', cs: 'అంచనా ఖర్చు', ok: 'బడ్జెట్‌లో ఉంది', ask: 'అడగండి', act: 'అందుబాటులో', end: 'చివరి తేదీ', el: 'ఎవరు అర్హులు', dc: 'పత్రాలు', bn: 'లాభం', ap: 'ఎలా దరఖాస్తు చేయాలి', ty: 'మీ ప్రశ్న టైప్ చేయండి…', ex: 'ఇలా అడగండి', lng: 'భాష', sp: 'మాట్లాడండి', tapSpeak: 'మాట్లాడటానికి మైక్ నొక్కండి', listenEmptyTip: 'సమాధానం వినడానికి ముందు ప్రశ్న అడగండి', or2: 'లేదా ప్రశ్న అడగండి', sc: 'ఎంచుకోండి', tpk: 'అంశం ఎంచుకోండి', copy: 'కాపీ', copied: 'కాపీ అయింది', speakOne: 'వినండి', voiceListening: 'వింటోంది… స్పష్టంగా మాట్లాడండి', voiceStop: 'ఆపండి', voiceUnsupported: 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. టైప్ చేయండి లేదా సూచన ఎంచుకోండి.', voiceDenied: 'మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. టైప్ చేసి అడగండి.', voiceNetErr: 'వాయిస్ గుర్తింపుకు ఇంటర్నెట్ అవసరం. టైప్ చేసి ఆఫ్‌లైన్ సమాధానం పొందండి.', voiceFail: 'మైక్రోఫోన్ ప్రారంభం కాలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.', voiceWelcomeTitle: 'మీ పొలం గురించి అగ్రివేదను ఏదైనా అడగండి', voiceWelcomeSub: 'కింది మైక్ నొక్కండి లేదా మీ ప్రశ్నను ఎంచుకోండి.' },
-        hi: { ph: 'फोटो', ds: 'बताइए', up: 'पत्ती की फोटो खींचें या अपलोड करें', lite: 'तुरंत AI जांच के लिए साफ़ फोटो चुनें', tipDay: 'दिन की रोशनी', tipOne: 'एक पत्ती', tipClose: 'नज़दीक से', smp: 'या नमूना देखें', sym: 'आपको क्या दिख रहा है?', wh: 'यह क्या है', td: 'क्या करें', sv: 'गंभीरता', cf: 'भरोसा', dl: 'मेरी लोकेशन पता करें', or: 'या मान दर्ज करें', sl: 'मिट्टी का प्रकार', tp: 'तापमान', rn: 'बारिश की संभावना', pH: 'मिट्टी pH', cr: 'अभी उपयुक्त फसलें', rt: 'बारिश का समय', ft: 'खाद देने का समय', cp: 'फसल', sg: 'अवस्था', ac: 'ज़मीन (एकड़)', bg: 'बजट (₹)', cs: 'अनुमानित खर्च', ok: 'बजट के अंदर', ask: 'पूछें', act: 'चालू', end: 'अंतिम तिथि', el: 'कौन पात्र है', dc: 'दस्तावेज़', bn: 'लाभ', ap: 'आवेदन कैसे करें', ty: 'अपना सवाल लिखें…', ex: 'ऐसे पूछें', lng: 'भाषा', sp: 'बोलें', tapSpeak: 'बोलने के लिए माइक दबाएं', listenEmptyTip: 'जवाब सुनने के लिए पहले एक सवाल पूछें', or2: 'या सीधे पूछें', sc: 'चुनें', tpk: 'विषय चुनें', copy: 'कॉपी', copied: 'कॉपी हुआ', speakOne: 'सुनें', voiceListening: 'सुन रहा है… साफ़ बोलें', voiceStop: 'रोकें', voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। लिखें या नीचे का सुझाव चुनें।', voiceDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया टाइप करके पूछें।', voiceNetErr: 'वॉइस पहचान के लिए इंटरनेट चाहिए। अपना सवाल लिखें या ऑफ़लाइन सुझाव चुनें।', voiceFail: 'माइक्रोफ़ोन शुरू नहीं हो सका। दोबारा प्रयास करें या लिखकर पूछें।', voiceWelcomeTitle: 'अपनी खेती से जुड़ा कोई भी सवाल पूछें', voiceWelcomeSub: 'नीचे माइक दबाएं या कोई भी सवाल चुनें।' }
+        en: { ph: 'Photo', ds: 'Describe', up: 'Tap to upload or take a leaf photo', lite: 'Snap or choose a clear photo for instant diagnosis', tipDay: 'Daylight', tipOne: 'One leaf', tipClose: 'Close up', smp: 'Or try a sample', sym: 'What do you see?', wh: 'What it is', td: 'What to do', sv: 'Severity', cf: 'Confidence', dl: 'Detect my location', or: 'or enter values', sl: 'Soil type', tp: 'Temperature', rn: 'Rain chance', pH: 'Soil pH', cr: 'Best crops now', rt: 'Rain timing', ft: 'Fertilizing time', cp: 'Crop', sg: 'Growth stage', ac: 'Land (acres)', bg: 'Budget (₹)', cs: 'Estimated cost', ok: 'Within budget', ask: 'Ask', act: 'Active', end: 'Last date', el: 'Who can apply', dc: 'Documents', bn: 'Benefit', ap: 'How to apply', ty: 'Type your question…', ex: 'Try asking', lng: 'Language', sp: 'Speak', tapSpeak: 'Tap microphone to speak', listenEmptyTip: 'Ask a question first to hear the answer', or2: 'Or just ask', sc: 'Pick a scheme', tpk: 'Pick a topic', copy: 'Copy', copied: 'Copied', speakOne: 'Read aloud', voiceListening: 'Listening… speak clearly', voiceRecPrompt: 'Recording… tap microphone to send', voiceTranscribing: 'Transcribing…', voiceEmptyToast: "Didn't catch that — please try speaking again", voicePermDeniedToast: 'Microphone access blocked — allow mic permission or type your question', voiceAutoplayToast: 'Tap Listen Aloud to hear the answer', voiceStop: 'Stop', voiceUnsupported: 'Voice input is not supported in this browser. Type or tap a prompt below.', voiceDenied: 'Microphone permission was denied. Allow mic access or type your question.', voiceNetErr: 'Voice recognition requires an internet connection. Type your question or use offline suggestions.', voiceFail: 'Could not start microphone. Please try again or type your question.', voiceWelcomeTitle: 'Ask AgriVeda anything about your farm', voiceWelcomeSub: 'Tap the microphone orb or choose a question below in Telugu, Hindi, or English.' },
+        te: { ph: 'ఫోటో', ds: 'వివరించండి', up: 'ఆకు ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి', lite: 'తక్షణ AI నిర్ధారణ కోసం స్పష్టమైన ఫోటో ఎంచుకోండి', tipDay: 'పగటి వెలుగు', tipOne: 'ఒక ఆకు', tipClose: 'దగ్గరగా', smp: 'లేదా నమూనా చూడండి', sym: 'మీకు ఏమి కనిపిస్తోంది?', wh: 'ఇది ఏమిటి', td: 'ఏం చేయాలి', sv: 'తీవ్రత', cf: 'నమ్మకం', dl: 'నా లొకేషన్ గుర్తించు', or: 'లేదా విలువలు ఇవ్వండి', sl: 'నేల రకం', tp: 'ఉష్ణోగ్రత', rn: 'వర్ష అవకాశం', pH: 'నేల pH', cr: 'ఇప్పుడు అనుకూల పంటలు', rt: 'వర్షం సమయం', ft: 'ఎరువు వేసే సమయం', cp: 'పంట', sg: 'దశ', ac: 'భూమి (ఎకరాలు)', bg: 'బడ్జెట్ (₹)', cs: 'అంచనా ఖర్చు', ok: 'బడ్జెట్‌లో ఉంది', ask: 'అడగండి', act: 'అందుబాటులో', end: 'చివరి తేదీ', el: 'ఎవరు అర్హులు', dc: 'పత్రాలు', bn: 'లాభం', ap: 'ఎలా దరఖాస్తు చేయాలి', ty: 'మీ ప్రశ్న టైప్ చేయండి…', ex: 'ఇలా అడగండి', lng: 'భాష', sp: 'మాట్లాడండి', tapSpeak: 'మాట్లాడటానికి మైక్ నొక్కండి', listenEmptyTip: 'సమాధానం వినడానికి ముందు ప్రశ్న అడగండి', or2: 'లేదా ప్రశ్న అడగండి', sc: 'ఎంచుకోండి', tpk: 'అంశం ఎంచుకోండి', copy: 'కాపీ', copied: 'కాపీ అయింది', speakOne: 'వినండి', voiceListening: 'వింటోంది… స్పష్టంగా మాట్లాడండి', voiceRecPrompt: 'రికార్డింగ్… పంపడానికి మైక్ నొక్కండి', voiceTranscribing: 'టెక్స్ట్‌గా మారుస్తోంది…', voiceEmptyToast: 'సరిగ్గా వినిపించలేదు — దయచేసి మళ్లీ మాట్లాడండి', voicePermDeniedToast: 'మైక్రోఫోన్ అనుమతి నిలిపివేయబడింది — అనుమతి ఇవ్వండి లేదా టైప్ చేయండి', voiceAutoplayToast: 'సమాధానం వినడానికి "వినండి" నొక్కండి', voiceStop: 'ఆపండి', voiceUnsupported: 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. టైప్ చేయండి లేదా సూచన ఎంచుకోండి.', voiceDenied: 'మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. టైప్ చేసి అడగండి.', voiceNetErr: 'వాయిస్ గుర్తింపుకు ఇంటర్నెట్ అవసరం. టైప్ చేసి ఆఫ్‌లైన్ సమాధానం పొందండి.', voiceFail: 'మైక్రోఫోన్ ప్రారంభం కాలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.', voiceWelcomeTitle: 'మీ పొలం గురించి అగ్రివేదను ఏదైనా అడగండి', voiceWelcomeSub: 'కింది మైక్ నొక్కండి లేదా మీ ప్రశ్నను ఎంచుకోండి.' },
+        hi: { ph: 'फोटो', ds: 'बताइए', up: 'पत्ती की फोटो खींचें या अपलोड करें', lite: 'तुरंत AI जांच के लिए साफ़ फोटो चुनें', tipDay: 'दिन की रोशनी', tipOne: 'एक पत्ती', tipClose: 'नज़दीक से', smp: 'या नमूना देखें', sym: 'आपको क्या दिख रहा है?', wh: 'यह क्या है', td: 'क्या करें', sv: 'गंभीरता', cf: 'भरोसा', dl: 'मेरी लोकेशन पता करें', or: 'या मान दर्ज करें', sl: 'मिट्टी का प्रकार', tp: 'तापमान', rn: 'बारिश की संभावना', pH: 'मिट्टी pH', cr: 'अभी उपयुक्त फसलें', rt: 'बारिश का समय', ft: 'खाद देने का समय', cp: 'फसल', sg: 'अवस्था', ac: 'ज़मीन (एकड़)', bg: 'बजट (₹)', cs: 'अनुमानित खर्च', ok: 'बजट के अंदर', ask: 'पूछें', act: 'चालू', end: 'अंतिम तिथि', el: 'कौन पात्र है', dc: 'दस्तावेज़', bn: 'लाभ', ap: 'आवेदन कैसे करें', ty: 'अपना सवाल लिखें…', ex: 'ऐसे पूछें', lng: 'भाषा', sp: 'बोलें', tapSpeak: 'बोलने के लिए माइक दबाएं', listenEmptyTip: 'जवाब सुनने के लिए पहले एक सवाल पूछें', or2: 'या सीधे पूछें', sc: 'चुनें', tpk: 'विषय चुनें', copy: 'कॉपी', copied: 'कॉपी हुआ', speakOne: 'सुनें', voiceListening: 'सुन रहा है… साफ़ बोलें', voiceRecPrompt: 'रिकॉर्डिंग… भेजने के लिए माइक दबाएं', voiceTranscribing: 'आवाज़ को लिखा जा रहा है…', voiceEmptyToast: 'आवाज़ साफ़ नहीं मिली — कृपया फिर से बोलें', voicePermDeniedToast: 'माइक्रोफ़ोन अनुमति बंद है — अनुमति दें या अपना सवाल लिखें', voiceAutoplayToast: 'जवाब सुनने के लिए "सुनें" दबाएं', voiceStop: 'रोकें', voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। लिखें या नीचे का सुझाव चुनें।', voiceDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया टाइप करके पूछें।', voiceNetErr: 'वॉइस पहचान के लिए इंटरनेट चाहिए। अपना सवाल लिखें या ऑफ़लाइन सुझाव चुनें।', voiceFail: 'माइक्रोफ़ोन शुरू नहीं हो सका। दोबारा प्रयास करें या लिखकर पूछें।', voiceWelcomeTitle: 'अपनी खेती से जुड़ा कोई भी सवाल पूछें', voiceWelcomeSub: 'नीचे माइक दबाएं या कोई भी सवाल चुनें।' }
     };
 
     const VOICE_CHIPS = {
@@ -628,6 +628,7 @@
     moreBackdrop?.addEventListener('click', () => setMoreOpen(false));
 
     let sbText = '';
+    let sbSpeakText = '';
     const escDisIcon = {
         paddy: () => assetIcon('icon-leaf.webp', 'leaf', true),
         tomato: () => assetIcon('icon-leaf.webp', 'leaf', true),
@@ -753,6 +754,12 @@
         { method: 'GET' },
         12000
     );
+    const apiVoiceTranscribe = (audioBlob, ext = 'webm') => {
+        const fd = new FormData();
+        fd.append('file', audioBlob, `voice.${ext}`);
+        fd.append('language', lang);
+        return apiJson('/api/voice/transcribe', { method: 'POST', body: fd }, 25000);
+    };
     const apiRecommendCrops = () => apiJson('/api/crops/recommend', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -960,21 +967,54 @@
     const empty = (e, t) => `<div class="empty"><span>${e}</span><p>${t}</p></div>`;
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const voiceRec = { active: false, rec: null, btn: null, cb: null, interim: '', toastMsg: '', toastTimer: null };
+    const voiceRec = {
+        state: 'idle',
+        active: false,
+        rec: null,
+        mediaRec: null,
+        stream: null,
+        chunks: [],
+        maxTimer: null,
+        _cancelled: false,
+        btn: null,
+        cb: null,
+        interim: '',
+        toastMsg: '',
+        toastTimer: null
+    };
+    const cleanupMediaStream = () => {
+        if (voiceRec.maxTimer) { clearTimeout(voiceRec.maxTimer); voiceRec.maxTimer = null; }
+        if (voiceRec.stream) {
+            try { voiceRec.stream.getTracks().forEach(t => t.stop()); } catch { }
+            voiceRec.stream = null;
+        }
+        voiceRec.mediaRec = null;
+        voiceRec.chunks = [];
+    };
     const syncVoiceUI = () => {
         const strip = $('#voiceLiveStrip');
         const interimEl = $('#voiceInterim');
         const toastEl = $('#voiceToast');
+        const isRec = voiceRec.state === 'recording' || (voiceRec.active && !voiceRec.mediaRec);
+        const isTrans = voiceRec.state === 'transcribing';
         const micBtns = $$('.sb-mic, #phMic');
         micBtns.forEach(b => {
-            const act = voiceRec.active && (!voiceRec.btn || b === voiceRec.btn || (tab === 'voice' && b.classList.contains('sb-mic')));
+            const matches = !voiceRec.btn || b === voiceRec.btn || (tab === 'voice' && b.classList.contains('sb-mic'));
+            const act = isRec && matches;
             b.classList.toggle('is-listening', act);
             b.classList.toggle('listening', act);
+            b.classList.toggle('is-transcribing', isTrans && matches);
+            b.disabled = isTrans;
             b.setAttribute('aria-pressed', String(act));
         });
         if (strip) {
-            strip.hidden = !voiceRec.active;
-            if (interimEl) interimEl.textContent = voiceRec.interim || u('voiceListening');
+            strip.hidden = !(isRec || isTrans);
+            strip.classList.toggle('is-transcribing', isTrans);
+            if (interimEl) {
+                interimEl.textContent = isTrans
+                    ? u('voiceTranscribing')
+                    : (voiceRec.interim || (voiceRec.mediaRec ? u('voiceRecPrompt') : u('voiceListening')));
+            }
         }
         if (toastEl) {
             toastEl.hidden = !voiceRec.toastMsg;
@@ -1009,7 +1049,23 @@
         }
     };
     const stopMic = (cancel = false) => {
+        const mr = voiceRec.mediaRec;
         const r = voiceRec.rec;
+        if (mr && mr.state === 'recording') {
+            voiceRec._cancelled = !!cancel;
+            if (cancel) {
+                voiceRec.state = 'idle';
+                voiceRec.active = false;
+                voiceRec.interim = '';
+                try { mr.stop(); } catch { cleanupMediaStream(); }
+                syncVoiceUI();
+            } else {
+                try { mr.stop(); } catch { cleanupMediaStream(); voiceRec.state = 'idle'; syncVoiceUI(); }
+            }
+            return;
+        }
+        cleanupMediaStream();
+        voiceRec.state = 'idle';
         voiceRec.active = false;
         voiceRec.rec = null;
         voiceRec.btn = null;
@@ -1105,6 +1161,7 @@
     const renderOut = () => {
         const el = $('#sbOut'), s = S[tab], lx = l();
         let h = '';
+        sbSpeakText = '';
         if (tab === 'voice') {
             const m = s.msgs;
             const pending = m.some(x => x.loading);
@@ -1137,6 +1194,7 @@
             h = `<div class="thread" id="thread">${body}</div>${compactStrip}${liveStrip}${toastHtml}<div class="voice-bar">${qform(pending)}</div>`;
             const lastDone = [...m].reverse().find(x => x.res || x.a);
             sbText = lastDone ? (lastDone.res ? agriToSpeechText(lastDone.res) : lastDone.a) : '';
+            sbSpeakText = lastDone ? (lastDone.res?.direct_answer || sbText) : '';
         } else if (tab === 'disease') {
             if (s.loading) {
                 const disSkel = `<div class="skeleton-card" role="status" aria-label="${esc(loadingText())}"><div style="display:flex;gap:14px;align-items:center"><div class="skeleton skeleton-circle"></div><div class="skeleton skeleton-circle"></div><div style="flex:1;display:grid;gap:8px"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div>`;
@@ -1241,6 +1299,7 @@
             });
             S.soil.prevCropPcts = nextPcts;
         }
+        if (!sbSpeakText) sbSpeakText = S[tab]?.apiRes?.direct_answer || sbText;
         syncVoiceUI();
         requestAnimationFrame(() => {
             const th = $('#thread');
@@ -1353,9 +1412,11 @@
 
     const both = () => { renderIn(); renderOut(); showOut(); };
 
-    const submitQ = async v => {
+    const submitQ = async (v, opts = {}) => {
         const s = S[tab];
         const reqId = ++apiReqSeq;
+        const fromVoice = !!opts?.fromVoice;
+        stopAudioPlayback(false);
         if (tab === 'voice') {
             if (s.msgs.some(x => x.loading)) return;
             const nowTs = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -1381,7 +1442,13 @@
                     entry.err = err?.message || 'Unable to reach AgriVeda backend';
                 }
             }
-            if (tab === 'voice') renderOut();
+            if (tab === 'voice') {
+                renderOut();
+                if (fromVoice && !entry.err) {
+                    const spoken = entry.res?.direct_answer || entry.a || '';
+                    if (spoken) say(spoken, { auto: true });
+                }
+            }
             return;
         }
         if (tab === 'disease') {
@@ -1471,7 +1538,7 @@
         else if (d.act === 'speak-msg') {
             const idx = Number(d.msgIdx);
             const entry = S.voice.msgs[idx];
-            const txt = entry ? (entry.res ? agriToSpeechText(entry.res) : (entry.a || '')) : '';
+            const txt = entry ? (entry.res ? (entry.res.direct_answer || agriToSpeechText(entry.res)) : (entry.a || '')) : '';
             if (txt) say(txt);
         }
         else if (d.chip) {
@@ -1639,29 +1706,100 @@
         probeHealth();
     };
 
-    const say = txt => {
-        if (!('speechSynthesis' in window)) return;
-        if (spk) {
-            speechSynthesis.cancel();
-            spk = 0;
-            $('#listenBtn').classList.remove('speaking');
-            $('#sbListen')?.classList.remove('speaking');
-            return render();
+    let currentAudio = null;
+    let currentAudioUrl = null;
+    let speakSeq = 0;
+
+    const stopAudioPlayback = (rerender = false) => {
+        speakSeq++;
+        if (currentAudio) {
+            try { currentAudio.onended = null; currentAudio.onerror = null; currentAudio.pause(); } catch { }
+            currentAudio = null;
         }
-        speechSynthesis.cancel();
+        if (currentAudioUrl) {
+            try { URL.revokeObjectURL(currentAudioUrl); } catch { }
+            currentAudioUrl = null;
+        }
+        if ('speechSynthesis' in window) {
+            try { speechSynthesis.cancel(); } catch { }
+        }
+        spk = 0;
+        $('#listenBtn')?.classList.remove('speaking');
+        $('#sbListen')?.classList.remove('speaking');
+        if (rerender) render();
+    };
+
+    const playBrowserSpeech = (txt, seq) => {
+        if (!('speechSynthesis' in window) || seq !== speakSeq) {
+            if (seq === speakSeq) stopAudioPlayback(true);
+            return;
+        }
+        try { speechSynthesis.cancel(); } catch { }
+        const targetLang = T[lang].lang;
+        const voices = typeof speechSynthesis.getVoices === 'function' ? speechSynthesis.getVoices() : [];
+        const prefix = targetLang.split('-')[0].toLowerCase();
+        const matchVoice = voices.find(v => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase())
+            || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
         const u2 = new SpeechSynthesisUtterance(txt);
-        u2.lang = T[lang].lang;
-        spk = 1;
-        $('#listenBtn').classList.add('speaking');
-        $('#sbListen')?.classList.add('speaking');
-        render();
+        u2.lang = targetLang;
+        if (matchVoice) u2.voice = matchVoice;
         u2.onend = u2.onerror = () => {
-            spk = 0;
-            $('#listenBtn').classList.remove('speaking');
-            $('#sbListen')?.classList.remove('speaking');
-            render();
+            if (seq === speakSeq) stopAudioPlayback(true);
         };
         speechSynthesis.speak(u2);
+    };
+
+    const say = async (txt, { auto = false } = {}) => {
+        const cleanTxt = String(txt || '').trim();
+        if (!cleanTxt) return;
+        if (spk && !auto) {
+            stopAudioPlayback(true);
+            return;
+        }
+        stopAudioPlayback(false);
+        const seq = ++speakSeq;
+        spk = 1;
+        $('#listenBtn')?.classList.add('speaking');
+        $('#sbListen')?.classList.add('speaking');
+        render();
+
+        if (!on) {
+            playBrowserSpeech(cleanTxt, seq);
+            return;
+        }
+        try {
+            const res = await fetch(apiUrl('/api/voice/speak'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: cleanTxt, language: lang })
+            });
+            if (seq !== speakSeq) return;
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const mp3Blob = await res.blob();
+            if (seq !== speakSeq) return;
+            const objUrl = URL.createObjectURL(mp3Blob);
+            currentAudioUrl = objUrl;
+            const audio = new Audio(objUrl);
+            currentAudio = audio;
+            audio.onended = () => { if (seq === speakSeq) stopAudioPlayback(true); };
+            audio.onerror = () => {
+                if (seq !== speakSeq) return;
+                if (currentAudioUrl) { try { URL.revokeObjectURL(currentAudioUrl); } catch { } currentAudioUrl = null; }
+                currentAudio = null;
+                playBrowserSpeech(cleanTxt, seq);
+            };
+            await audio.play();
+        } catch (err) {
+            if (seq !== speakSeq) return;
+            if (err && (err.name === 'NotAllowedError' || /notallowed/i.test(String(err.message || '')))) {
+                stopAudioPlayback(true);
+                if (auto) showToast(u('voiceAutoplayToast'));
+                return;
+            }
+            if (currentAudioUrl) { try { URL.revokeObjectURL(currentAudioUrl); } catch { } currentAudioUrl = null; }
+            currentAudio = null;
+            playBrowserSpeech(cleanTxt, seq);
+        }
     };
 
     const kb = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
@@ -1762,20 +1900,16 @@
     };
 
     $('#phCam').addEventListener('click', () => $('#leafFile').click());
-    const runMic = (btn, cb) => {
-        if (voiceRec.active) {
-            stopMic(true);
-            return;
-        }
-        showVoiceToast('');
+    const runSpeechFallback = (btn, cb) => {
         if (!SR) {
-            showVoiceToast(u('voiceUnsupported'));
+            showToast(u('voiceUnsupported'));
             return;
         }
         const rc = new SR();
         rc.lang = T[lang].lang;
         rc.interimResults = true;
         rc.maxAlternatives = 1;
+        voiceRec.state = 'recording';
         voiceRec.active = true;
         voiceRec.rec = rc;
         voiceRec.btn = btn;
@@ -1798,7 +1932,7 @@
                 const handler = voiceRec.cb;
                 stopMic(false);
                 if (formInp) formInp.value = '';
-                if (handler) handler(clean);
+                if (handler) handler(clean, { fromVoice: true });
                 else submitHeroChat(clean);
             }
         };
@@ -1807,11 +1941,11 @@
             stopMic(false);
             if (code !== 'aborted') {
                 const msg = (code === 'not-allowed' || code === 'service-not-allowed')
-                    ? u('voiceDenied')
+                    ? u('voicePermDeniedToast')
                     : code === 'network'
                         ? u('voiceNetErr')
                         : u('voiceFail');
-                showVoiceToast(msg);
+                showToast(msg);
             }
         };
         rc.onend = () => {
@@ -1821,7 +1955,135 @@
             rc.start();
         } catch {
             stopMic(false);
-            showVoiceToast(u('voiceFail'));
+            showToast(u('voiceFail'));
+        }
+    };
+
+    const runMic = async (btn, cb) => {
+        if (voiceRec.state === 'transcribing') return;
+        if (voiceRec.state === 'recording' || voiceRec.active) {
+            stopMic(voiceRec.mediaRec ? false : true);
+            return;
+        }
+        showVoiceToast('');
+        stopAudioPlayback(false);
+
+        const canCloudStt = !!on && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof MediaRecorder !== 'undefined';
+        if (!canCloudStt) {
+            runSpeechFallback(btn, cb);
+            return;
+        }
+
+        let stream = null;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+            const name = err?.name || '';
+            if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+                showToast(u('voicePermDeniedToast'));
+                return;
+            }
+            runSpeechFallback(btn, cb);
+            return;
+        }
+
+        const mimeCandidates = [
+            ['audio/webm;codecs=opus', 'webm'],
+            ['audio/webm', 'webm'],
+            ['audio/mp4', 'mp4'],
+            ['audio/ogg;codecs=opus', 'ogg'],
+            ['audio/ogg', 'ogg']
+        ];
+        let chosenMime = '', chosenExt = 'webm';
+        for (const [m, ext] of mimeCandidates) {
+            if (typeof MediaRecorder.isTypeSupported !== 'function' || MediaRecorder.isTypeSupported(m)) {
+                chosenMime = m; chosenExt = ext; break;
+            }
+        }
+
+        let mr;
+        try {
+            mr = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        } catch {
+            try { stream.getTracks().forEach(t => t.stop()); } catch { }
+            runSpeechFallback(btn, cb);
+            return;
+        }
+
+        voiceRec.state = 'recording';
+        voiceRec.active = true;
+        voiceRec.stream = stream;
+        voiceRec.mediaRec = mr;
+        voiceRec.chunks = [];
+        voiceRec._cancelled = false;
+        voiceRec.btn = btn;
+        voiceRec.cb = cb || null;
+        voiceRec.interim = '';
+
+        mr.ondataavailable = ev => {
+            if (ev?.data && ev.data.size > 0) voiceRec.chunks.push(ev.data);
+        };
+        mr.onerror = () => {
+            cleanupMediaStream();
+            voiceRec.state = 'idle';
+            voiceRec.active = false;
+            syncVoiceUI();
+            showToast(u('voiceFail'));
+        };
+        mr.onstop = async () => {
+            const wasCancelled = voiceRec._cancelled;
+            const recordedChunks = voiceRec.chunks.slice();
+            const recordedMime = mr.mimeType || chosenMime || 'audio/webm';
+            const handler = voiceRec.cb;
+            cleanupMediaStream();
+            voiceRec.active = false;
+            voiceRec.interim = '';
+            if (wasCancelled || !recordedChunks.length) {
+                voiceRec.state = 'idle';
+                voiceRec.btn = null;
+                voiceRec.cb = null;
+                syncVoiceUI();
+                if (!wasCancelled) showToast(u('voiceEmptyToast'));
+                return;
+            }
+            const blob = new Blob(recordedChunks, { type: recordedMime });
+            voiceRec.state = 'transcribing';
+            syncVoiceUI();
+            try {
+                const res = await apiVoiceTranscribe(blob, chosenExt);
+                voiceRec.state = 'idle';
+                voiceRec.btn = null;
+                voiceRec.cb = null;
+                syncVoiceUI();
+                const transcript = (res?.text || '').trim();
+                if (res?.empty || !transcript) {
+                    showToast(u('voiceEmptyToast'));
+                    return;
+                }
+                const formInp = btn?.closest?.('form')?.querySelector('input[name=q], #phIn');
+                if (formInp) formInp.value = '';
+                if (handler) handler(transcript, { fromVoice: true });
+                else submitHeroChat(transcript);
+            } catch {
+                voiceRec.state = 'idle';
+                voiceRec.btn = null;
+                voiceRec.cb = null;
+                syncVoiceUI();
+                if (SR) runSpeechFallback(btn, handler);
+                else showToast(u('voiceFail'));
+            }
+        };
+
+        try {
+            mr.start(250);
+            voiceRec.maxTimer = setTimeout(() => stopMic(false), 15000);
+            syncVoiceUI();
+        } catch {
+            cleanupMediaStream();
+            voiceRec.state = 'idle';
+            voiceRec.active = false;
+            syncVoiceUI();
+            runSpeechFallback(btn, cb);
         }
     };
 
@@ -1838,10 +2100,7 @@
     });
     $$('#langMenu [data-lang]').forEach(li => li.addEventListener('click', e => {
         e.stopPropagation();
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
-        spk = 0;
-        $('#listenBtn').classList.remove('speaking');
-        $('#sbListen')?.classList.remove('speaking');
+        stopAudioPlayback(false);
         cq = null;
         lang = li.dataset.lang;
         setLangMenu(false);
@@ -1874,11 +2133,10 @@
         submitHeroChat(v);
     });
 
-    $('#listenBtn').addEventListener('click', () => say(cq?.res ? agriToSpeechText(cq.res) : $('#answer').textContent));
-    $('#sbListen').addEventListener('click', () => { if (sbText) say(sbText); });
+    $('#listenBtn').addEventListener('click', () => say(cq?.res?.direct_answer || $('#answer').textContent));
+    $('#sbListen').addEventListener('click', () => { const t2 = sbSpeakText || sbText; if (t2) say(t2); });
     $('#voiceClear').addEventListener('click', () => {
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
-        spk = 0;
+        stopAudioPlayback(false);
         S.voice.msgs = [];
         renderView();
     });

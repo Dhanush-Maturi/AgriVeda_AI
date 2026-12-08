@@ -181,3 +181,19 @@ class AgriResponse(BaseModel):
     source_used: str = Field(
         description="Pipeline sources used, e.g., 'Satellite + ML + Gemini' or 'Offline Ollama'."
     )
+
+
+class VoiceTranscribeResponse(BaseModel):
+    """Cloud STT response contract for POST /api/voice/transcribe."""
+
+    text: str
+    language: str
+    model_used: str
+    empty: bool = False
+
+
+class VoiceSpeakRequest(BaseModel):
+    """TTS synthesis request contract for POST /api/voice/speak."""
+
+    text: str = Field(..., min_length=1, max_length=3000)
+    language: str = Field(default="en")

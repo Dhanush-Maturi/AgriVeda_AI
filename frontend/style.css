@@ -1798,6 +1798,16 @@ button.cmd-badge.ph-ic:hover { border-color: var(--accent-lime); background: var
 .voice-orb.is-listening .ui-icon { display: none; }
 .voice-orb.is-listening .voice-orb-wave { display: inline-flex; }
 .voice-orb.is-listening .voice-orb-ring { border-color: var(--accent-amber); animation: micRipple 1.4s ease-out infinite; }
+.voice-orb.is-transcribing,
+.sb-mic.is-transcribing,
+#phMic.is-transcribing {
+  opacity: 0.78;
+  cursor: wait !important;
+  box-shadow: 0 0 0 4px rgba(225, 241, 46, 0.35);
+}
+#voiceLiveStrip.is-transcribing {
+  border-top-color: var(--accent-lime);
+}
 .voice-orb-cap { font: 700 var(--text-sm)/1.2 var(--fb); color: var(--text-secondary); }
 
 .voice-welcome .voice-chips {
