@@ -320,20 +320,42 @@
       <div class="about-stack">
         <div class="arch-box">
           <div class="arch-head">
-            <div><p class="eyebrow" data-i="he">RELIABLE BY DESIGN</p><h2 data-i="ht">How your question gets answered - online or offline</h2></div>
-            <p class="arch-sub" data-i="hs">Live cloud AI with instant offline fallback.</p>
+            <div><p class="eyebrow" data-i="he">HOW IT HELPS</p><h2 data-i="ht">Simple, trustworthy answers in 4 steps</h2></div>
+            <p class="arch-sub" data-i="hs">Works online and stays helpful offline.</p>
           </div>
-          <ol class="tiers">
-            <li class="tier"><span class="step-num">01</span><h3 data-i="t1t">Smart Routing</h3><p data-i="t1d">Groq intent router &amp; multilingual translation.</p><span class="tech-note" data-i="t1n">gpt-oss-20b · EN / TE / HI</span></li>
-            <li class="tier"><span class="step-num">02</span><h3 data-i="t2t">Verified Knowledge</h3><p data-i="t2d">ChromaDB + FlashRank reranker &amp; live DuckDuckGo mandi search.</p><span class="tech-note" data-i="t2n">E5-Small · MultiBERT · ddgs</span></li>
-            <li class="tier"><span class="step-num">03</span><h3 data-i="t3t">Geo &amp; ML Engine</h3><p data-i="t3d">Live weather/satellite telemetry + Kaggle ML crop recommendation model.</p><span class="tech-note" data-i="t3n">Open-Meteo · crop_model.pkl</span></li>
-            <li class="tier"><span class="step-num">04</span><h3 data-i="t4t">Resilient AI</h3><p data-i="t4d">Gemini multimodal/regional answers with Groq speed &amp; Ollama offline fallback.</p>
+          <ol class="about-pipeline">
+            <li class="pipe-step">
+              <div class="pipe-node"><span class="pipe-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-mic"></use></svg></span><span class="pipe-num">01</span></div>
+              <div class="pipe-body"><h3 data-i="t1t">Ask</h3><p data-i="t1d">Speak, type your question, or upload a leaf photo.</p></div>
+            </li>
+            <li class="pipe-step">
+              <div class="pipe-node"><span class="pipe-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-book"></use></svg></span><span class="pipe-num">02</span></div>
+              <div class="pipe-body"><h3 data-i="t2t">Verify</h3><p data-i="t2d">Checks ICAR-backed farming guides and verified sheets.</p></div>
+            </li>
+            <li class="pipe-step">
+              <div class="pipe-node"><span class="pipe-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-cloud"></use></svg></span><span class="pipe-num">03</span></div>
+              <div class="pipe-body"><h3 data-i="t3t">Check weather &amp; soil</h3><p data-i="t3d">Uses local weather, rain chance, and soil conditions.</p></div>
+            </li>
+            <li class="pipe-step">
+              <div class="pipe-node"><span class="pipe-ic" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><span class="pipe-num">04</span></div>
+              <div class="pipe-body"><h3 data-i="t4t">Answer</h3><p data-i="t4d">Clear action steps in your language, even offline.</p></div>
+            </li>
+          </ol>
+
+          <details class="dev-details">
+            <summary><span data-i="dev_btn">For developers</span><svg class="ui-icon chev" aria-hidden="true"><use href="#icon-chevron"></use></svg></summary>
+            <div class="dev-body">
+              <ul class="dev-list">
+                <li><strong>FastAPI Backend:</strong> Async REST endpoints (<code>/api/chat</code>, <code>/api/chat/upload</code>, <code>/api/land</code>, <code>/api/crops/recommend</code>) with SQLite exact Q&amp;A and geospatial caches.</li>
+                <li><strong>Routing &amp; LLM Tiering:</strong> Groq intent routing &amp; multilingual translation, Gemini multimodal vision &amp; synthesis, and local Ollama offline fallback.</li>
+                <li><strong>RAG &amp; Soil/Crop Stack:</strong> ChromaDB + <code>intfloat/multilingual-e5-small</code> + FlashRank reranker, Open-Meteo + ISRIC SoilGrids telemetry, and <code>crop_model.pkl</code> RandomForest predictor.</li>
+              </ul>
               <div class="routes">
                 <p class="route r-on on"><svg class="ui-icon" aria-hidden="true"><use href="#icon-wifi"></use></svg><span data-i="ro">Online: Gemini + Groq</span><em class="st">Active</em></p>
                 <p class="route r-off"><svg class="ui-icon" aria-hidden="true"><use href="#icon-offline"></use></svg><span data-i="rf">Offline: Ollama Local</span><em class="st">Standby</em></p>
               </div>
-            </li>
-          </ol>
+            </div>
+          </details>
         </div>
 
         <ul class="specs">

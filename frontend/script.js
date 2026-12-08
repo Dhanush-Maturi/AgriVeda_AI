@@ -49,6 +49,12 @@
             lang: 'en-IN', sa: 'Active', ss: 'Standby', td: 'Dark Mode', ts: 'Sunlight Mode',
             ls: 'Listen', sp: 'Playing…', lb: 'Listen Aloud', sb2: 'Stop',
             vo: 'Verified · ICAR', vf: 'Verified · Offline', bo: 'Live AI + Weather', bf: 'Offline · Saved',
+            ht: 'Simple, trustworthy answers in 4 steps', hs: 'Works online and stays helpful offline.',
+            t1t: 'Ask', t1d: 'Speak, type your question, or upload a leaf photo.',
+            t2t: 'Verify', t2d: 'Checks ICAR-backed farming guides and verified sheets.',
+            t3t: 'Check weather & soil', t3d: 'Uses local weather, rain chance, and soil conditions.',
+            t4t: 'Answer', t4d: 'Clear action steps in your language, even offline.',
+            dev_btn: 'For developers',
             do: 'Fast AI photo scan', df: 'Offline ready', up: 'Upload Leaf',
             opt_menu: 'Menu Options', nd: 'Dashboard', bkd: 'Dashboard', no: 'Online', nf2: 'Offline', more_btn: 'More',
             bl: 'Leaf Scan', bs: 'Soil & Weather', bl_dock: 'Leaf', bs_dock: 'Weather', na: 'About',
@@ -109,11 +115,12 @@
             about_eye: 'అగ్రివేద గురించి', about_title: 'అగ్రివేద గురించి',
             about_desc: 'తెలుగు, హిందీ మరియు ఇంగ్లీష్‌లో భారతీయ రైతుల కోసం ఆన్‌లైన్ మరియు ఆఫ్‌లైన్ AI వ్యవసాయ సహాయకుడు.',
             sr: '0 KB · ఆఫ్‌లైన్', up: 'ఫోటో',
-            he: 'నమ్మకమైన విధానం', ht: 'మీ ప్రశ్నకు సమాధానం ఎలా వస్తుంది — ఆన్‌లైన్ లేదా ఆఫ్‌లైన్', hs: 'లైవ్ క్లౌడ్ AI & తక్షణ ఆఫ్‌లైన్ బ్యాకప్.',
-            t1t: 'స్మార్ట్ రూటింగ్', t1d: 'Groq ఇంటెంట్ రౌటర్ & బహుభాషా అనువాదం.', t1n: 'gpt-oss-20b · EN / TE / HI',
-            t2t: 'ధృవీకరించబడిన జ్ఞానం', t2d: 'ChromaDB + FlashRank రీర్యాంకర్ & లైవ్ DuckDuckGo మండి శోధన.', t2n: 'E5-Small · MultiBERT · ddgs',
-            t3t: 'జియో & ML ఇంజిన్', t3d: 'లైవ్ వాతావరణ/శాటిలైట్ టెలిమెట్రీ + Kaggle ML పంట సిఫార్సు మోడల్.', t3n: 'Open-Meteo · crop_model.pkl',
-            t4t: 'నమ్మకమైన AI', t4d: 'Gemini మల్టీమోడల్/ప్రాంతీయ సమాధానాలు, Groq వేగం & Ollama ఆఫ్‌లైన్ బ్యాకప్.', ro: 'ఆన్‌లైన్: Gemini + Groq', rf: 'ఆఫ్‌లైన్: Ollama లోకల్', sa: 'సక్రియం', ss: 'సిద్ధం',
+            he: 'ఇది ఎలా సహాయపడుతుంది', ht: '4 సులభమైన దశల్లో నమ్మకమైన సలహా', hs: 'ఆన్‌లైన్‌లో పనిచేస్తుంది, ఆఫ్‌లైన్‌లోనూ తోడుగా ఉంటుంది.',
+            t1t: 'అడగండి', t1d: 'మాట్లాడండి, టైప్ చేయండి లేదా ఆకు ఫోటో అప్‌లోడ్ చేయండి.',
+            t2t: 'ధృవీకరించండి', t2d: 'ICAR ఆమోదించిన వ్యవసాయ గైడ్లను పరిశీలిస్తుంది.',
+            t3t: 'వాతావరణం & నేల', t3d: 'స్థానిక వాతావరణం, వర్ష అవకాశం & నేల పరిస్థితులు చూస్తుంది.',
+            t4t: 'సమాధానం', t4d: 'మీ భాషలో స్పష్టమైన చర్యలు — ఆఫ్‌లైన్‌లో కూడా.',
+            dev_btn: 'డెవలపర్ల కోసం', ro: 'ఆన్‌లైన్: Gemini + Groq', rf: 'ఆఫ్‌లైన్: Ollama లోకల్', sa: 'సక్రియం', ss: 'సిద్ధం',
             s1: 'వేగవంతమైన ఫోటో అప్‌లోడ్', s2: 'ఆఫ్‌లైన్ డేటా', s3: 'తెలుగు, హిందీ, ఇంగ్లీష్', s4: 'రైతులకు ఉచితం', s4b: '100% ఉచితం',
             fn: 'భారతీయ రైతుల కోసం · తెలుగు, హిందీ & ఇంగ్లీష్',
             pk: {
@@ -166,11 +173,12 @@
             about_eye: 'एग्रीवेदा के बारे में', about_title: 'एग्रीवेदा के बारे में',
             about_desc: 'तेलुगु, हिन्दी और अंग्रेज़ी में भारतीय किसानों के लिए ऑनलाइन और ऑफ़लाइन AI कृषि सहायक।',
             sr: 'ऑफ़लाइन · 0 KB', up: 'फोटो',
-            he: 'विश्वसनीय डिज़ाइन', ht: 'आपका सवाल कैसे हल होता है — ऑनलाइन या ऑफ़लाइन', hs: 'लाइव क्लाउड AI और तुरंत ऑफ़लाइन बैकअप।',
-            t1t: 'स्मार्ट रूटिंग', t1d: 'Groq इंटेंट राउटर और बहुभाषी अनुवाद।', t1n: 'gpt-oss-20b · EN / TE / HI',
-            t2t: 'सत्यापित ज्ञान', t2d: 'ChromaDB + FlashRank रीरैंकर और लाइव DuckDuckGo मंडी खोज।', t2n: 'E5-Small · MultiBERT · ddgs',
-            t3t: 'जियो और ML इंजन', t3d: 'लाइव मौसम/सैटेलाइट टेलीमेट्री + Kaggle ML फसल सुझाव मॉडल।', t3n: 'Open-Meteo · crop_model.pkl',
-            t4t: 'विश्वसनीय AI', t4d: 'Gemini मल्टीमोडल/क्षेत्रीय उत्तर, Groq गति और Ollama ऑफ़लाइन बैकअप।', ro: 'ऑनलाइन: Gemini + Groq', rf: 'ऑफ़लाइन: Ollama लोकल', sa: 'चालू', ss: 'तैयार',
+            he: 'यह कैसे मदद करता है', ht: '4 आसान चरणों में भरोसेमंद सलाह', hs: 'ऑनलाइन चले और ऑफ़लाइन भी साथ दे।',
+            t1t: 'पूछें', t1d: 'बोलें, लिखें या फसल की पत्ती की फोटो डालें।',
+            t2t: 'जाँचें', t2d: 'ICAR से प्रमाणित कृषि गाइड और सलाह मिलाता है।',
+            t3t: 'मौसम व मिट्टी देखें', t3d: 'स्थानीय मौसम, बारिश की संभावना और मिट्टी देखता है।',
+            t4t: 'जवाब पाएं', t4d: 'आपकी भाषा में साफ़ और आसान कदम — ऑफ़लाइन भी।',
+            dev_btn: 'डेवलपर्स के लिए', ro: 'ऑनलाइन: Gemini + Groq', rf: 'ऑफ़लाइन: Ollama लोकल', sa: 'चालू', ss: 'तैयार',
             s1: 'तेज़ पत्ती अपलोड', s2: 'ऑफ़लाइन डेटा', s3: 'तेलुगु, हिन्दी, अंग्रेज़ी', s4: 'किसानों के लिए मुफ़्त', s4b: '100% मुफ़्त',
             fn: 'भारतीय किसानों के लिए · तेलुगु, हिन्दी और अंग्रेज़ी',
             pk: {
@@ -191,9 +199,9 @@
     };
 
     const U = {
-        en: { ph: 'Photo', ds: 'Describe', up: 'Tap to upload or take a leaf photo', lite: 'Auto-compressed for fast upload', smp: 'Or try a sample', sym: 'What do you see?', wh: 'What it is', td: 'What to do', sv: 'Severity', cf: 'Confidence', dl: 'Detect my location', or: 'or enter values', sl: 'Soil type', tp: 'Temperature', rn: 'Rain chance', pH: 'Soil pH', cr: 'Best crops now', rt: 'Rain timing', ft: 'Fertilizing time', cp: 'Crop', sg: 'Growth stage', ac: 'Land (acres)', bg: 'Budget (₹)', cs: 'Estimated cost', ok: 'Within budget', ask: 'Ask', act: 'Active', end: 'Last date', el: 'Who can apply', dc: 'Documents', bn: 'Benefit', ap: 'How to apply', ty: 'Type your question…', ex: 'Try asking', lng: 'Language', sp: 'Speak', or2: 'Or just ask', sc: 'Pick a scheme', tpk: 'Pick a topic', copy: 'Copy', copied: 'Copied', speakOne: 'Read aloud', voiceListening: 'Listening… speak clearly', voiceStop: 'Stop', voiceUnsupported: 'Voice input is not supported in this browser. Type or tap a prompt below.', voiceDenied: 'Microphone permission was denied. Allow mic access or type your question.', voiceNetErr: 'Voice recognition requires an internet connection. Type your question or use offline suggestions.', voiceFail: 'Could not start microphone. Please try again or type your question.', voiceWelcomeTitle: 'Ask AgriVeda anything about your farm', voiceWelcomeSub: 'Tap a quick suggestion below, type in Telugu, Hindi, or English, or press Speak.' },
-        te: { ph: 'ఫోటో', ds: 'వివరించండి', up: 'ఆకు ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి', lite: 'వేగవంతమైన అప్‌లోడ్ కోసం కుదించబడుతుంది', smp: 'లేదా నమూనా చూడండి', sym: 'మీకు ఏమి కనిపిస్తోంది?', wh: 'ఇది ఏమిటి', td: 'ఏం చేయాలి', sv: 'తీవ్రత', cf: 'నమ్మకం', dl: 'నా లొకేషన్ గుర్తించు', or: 'లేదా విలువలు ఇవ్వండి', sl: 'నేల రకం', tp: 'ఉష్ణోగ్రత', rn: 'వర్ష అవకాశం', pH: 'నేల pH', cr: 'ఇప్పుడు అనుకూల పంటలు', rt: 'వర్షం సమయం', ft: 'ఎరువు వేసే సమయం', cp: 'పంట', sg: 'దశ', ac: 'భూమి (ఎకరాలు)', bg: 'బడ్జెట్ (₹)', cs: 'అంచనా ఖర్చు', ok: 'బడ్జెట్‌లో ఉంది', ask: 'అడగండి', act: 'అందుబాటులో', end: 'చివరి తేదీ', el: 'ఎవరు అర్హులు', dc: 'పత్రాలు', bn: 'లాభం', ap: 'ఎలా దరఖాస్తు చేయాలి', ty: 'మీ ప్రశ్న టైప్ చేయండి…', ex: 'ఇలా అడగండి', lng: 'భాష', sp: 'మాట్లాడండి', or2: 'లేదా ప్రశ్న అడగండి', sc: 'ఎంచుకోండి', tpk: 'అంశం ఎంచుకోండి', copy: 'కాపీ', copied: 'కాపీ అయింది', speakOne: 'వినండి', voiceListening: 'వింటోంది… స్పష్టంగా మాట్లాడండి', voiceStop: 'ఆపండి', voiceUnsupported: 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. టైప్ చేయండి లేదా సూచన ఎంచుకోండి.', voiceDenied: 'మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. టైప్ చేసి అడగండి.', voiceNetErr: 'వాయిస్ గుర్తింపుకు ఇంటర్నెట్ అవసరం. టైప్ చేసి ఆఫ్‌లైన్ సమాధానం పొందండి.', voiceFail: 'మైక్రోఫోన్ ప్రారంభం కాలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.', voiceWelcomeTitle: 'మీ పొలం గురించి అగ్రివేదను ఏదైనా అడగండి', voiceWelcomeSub: 'కింది సూచనను ఎంచుకోండి, తెలుగు/హిందీ/ఇంగ్లీష్‌లో టైప్ చేయండి లేదా మాట్లాడండి.' },
-        hi: { ph: 'फोटो', ds: 'बताइए', up: 'पत्ती की फोटो खींचें या अपलोड करें', lite: 'तेज़ अपलोड के लिए तैयार', smp: 'या नमूना देखें', sym: 'आपको क्या दिख रहा है?', wh: 'यह क्या है', td: 'क्या करें', sv: 'गंभीरता', cf: 'भरोसा', dl: 'मेरी लोकेशन पता करें', or: 'या मान दर्ज करें', sl: 'मिट्टी का प्रकार', tp: 'तापमान', rn: 'बारिश की संभावना', pH: 'मिट्टी pH', cr: 'अभी उपयुक्त फसलें', rt: 'बारिश का समय', ft: 'खाद देने का समय', cp: 'फसल', sg: 'अवस्था', ac: 'ज़मीन (एकड़)', bg: 'बजट (₹)', cs: 'अनुमानित खर्च', ok: 'बजट के अंदर', ask: 'पूछें', act: 'चालू', end: 'अंतिम तिथि', el: 'कौन पात्र है', dc: 'दस्तावेज़', bn: 'लाभ', ap: 'आवेदन कैसे करें', ty: 'अपना सवाल लिखें…', ex: 'ऐसे पूछें', lng: 'भाषा', sp: 'बोलें', or2: 'या सीधे पूछें', sc: 'चुनें', tpk: 'विषय चुनें', copy: 'कॉपी', copied: 'कॉपी हुआ', speakOne: 'सुनें', voiceListening: 'सुन रहा है… साफ़ बोलें', voiceStop: 'रोकें', voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। लिखें या नीचे का सुझाव चुनें।', voiceDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया टाइप करके पूछें।', voiceNetErr: 'वॉइस पहचान के लिए इंटरनेट चाहिए। अपना सवाल लिखें या ऑफ़लाइन सुझाव चुनें।', voiceFail: 'माइक्रोफ़ोन शुरू नहीं हो सका। दोबारा प्रयास करें या लिखकर पूछें।', voiceWelcomeTitle: 'अपनी खेती से जुड़ा कोई भी सवाल पूछें', voiceWelcomeSub: 'नीचे दिए सुझाव चुनें, हिन्दी/तेलुगु/अंग्रेज़ी में लिखें या माइक दबाएँ।' }
+        en: { ph: 'Photo', ds: 'Describe', up: 'Tap to upload or take a leaf photo', lite: 'Snap or choose a clear photo for instant diagnosis', tipDay: 'Daylight', tipOne: 'One leaf', tipClose: 'Close up', smp: 'Or try a sample', sym: 'What do you see?', wh: 'What it is', td: 'What to do', sv: 'Severity', cf: 'Confidence', dl: 'Detect my location', or: 'or enter values', sl: 'Soil type', tp: 'Temperature', rn: 'Rain chance', pH: 'Soil pH', cr: 'Best crops now', rt: 'Rain timing', ft: 'Fertilizing time', cp: 'Crop', sg: 'Growth stage', ac: 'Land (acres)', bg: 'Budget (₹)', cs: 'Estimated cost', ok: 'Within budget', ask: 'Ask', act: 'Active', end: 'Last date', el: 'Who can apply', dc: 'Documents', bn: 'Benefit', ap: 'How to apply', ty: 'Type your question…', ex: 'Try asking', lng: 'Language', sp: 'Speak', tapSpeak: 'Tap microphone to speak', listenEmptyTip: 'Ask a question first to hear the answer', or2: 'Or just ask', sc: 'Pick a scheme', tpk: 'Pick a topic', copy: 'Copy', copied: 'Copied', speakOne: 'Read aloud', voiceListening: 'Listening… speak clearly', voiceStop: 'Stop', voiceUnsupported: 'Voice input is not supported in this browser. Type or tap a prompt below.', voiceDenied: 'Microphone permission was denied. Allow mic access or type your question.', voiceNetErr: 'Voice recognition requires an internet connection. Type your question or use offline suggestions.', voiceFail: 'Could not start microphone. Please try again or type your question.', voiceWelcomeTitle: 'Ask AgriVeda anything about your farm', voiceWelcomeSub: 'Tap the microphone orb or choose a question below in Telugu, Hindi, or English.' },
+        te: { ph: 'ఫోటో', ds: 'వివరించండి', up: 'ఆకు ఫోటో తీయండి లేదా అప్‌లోడ్ చేయండి', lite: 'తక్షణ AI నిర్ధారణ కోసం స్పష్టమైన ఫోటో ఎంచుకోండి', tipDay: 'పగటి వెలుగు', tipOne: 'ఒక ఆకు', tipClose: 'దగ్గరగా', smp: 'లేదా నమూనా చూడండి', sym: 'మీకు ఏమి కనిపిస్తోంది?', wh: 'ఇది ఏమిటి', td: 'ఏం చేయాలి', sv: 'తీవ్రత', cf: 'నమ్మకం', dl: 'నా లొకేషన్ గుర్తించు', or: 'లేదా విలువలు ఇవ్వండి', sl: 'నేల రకం', tp: 'ఉష్ణోగ్రత', rn: 'వర్ష అవకాశం', pH: 'నేల pH', cr: 'ఇప్పుడు అనుకూల పంటలు', rt: 'వర్షం సమయం', ft: 'ఎరువు వేసే సమయం', cp: 'పంట', sg: 'దశ', ac: 'భూమి (ఎకరాలు)', bg: 'బడ్జెట్ (₹)', cs: 'అంచనా ఖర్చు', ok: 'బడ్జెట్‌లో ఉంది', ask: 'అడగండి', act: 'అందుబాటులో', end: 'చివరి తేదీ', el: 'ఎవరు అర్హులు', dc: 'పత్రాలు', bn: 'లాభం', ap: 'ఎలా దరఖాస్తు చేయాలి', ty: 'మీ ప్రశ్న టైప్ చేయండి…', ex: 'ఇలా అడగండి', lng: 'భాష', sp: 'మాట్లాడండి', tapSpeak: 'మాట్లాడటానికి మైక్ నొక్కండి', listenEmptyTip: 'సమాధానం వినడానికి ముందు ప్రశ్న అడగండి', or2: 'లేదా ప్రశ్న అడగండి', sc: 'ఎంచుకోండి', tpk: 'అంశం ఎంచుకోండి', copy: 'కాపీ', copied: 'కాపీ అయింది', speakOne: 'వినండి', voiceListening: 'వింటోంది… స్పష్టంగా మాట్లాడండి', voiceStop: 'ఆపండి', voiceUnsupported: 'ఈ బ్రౌజర్‌లో వాయిస్ ఇన్‌పుట్ అందుబాటులో లేదు. టైప్ చేయండి లేదా సూచన ఎంచుకోండి.', voiceDenied: 'మైక్రోఫోన్ అనుమతి నిరాకరించబడింది. టైప్ చేసి అడగండి.', voiceNetErr: 'వాయిస్ గుర్తింపుకు ఇంటర్నెట్ అవసరం. టైప్ చేసి ఆఫ్‌లైన్ సమాధానం పొందండి.', voiceFail: 'మైక్రోఫోన్ ప్రారంభం కాలేదు. మళ్లీ ప్రయత్నించండి లేదా టైప్ చేయండి.', voiceWelcomeTitle: 'మీ పొలం గురించి అగ్రివేదను ఏదైనా అడగండి', voiceWelcomeSub: 'కింది మైక్ నొక్కండి లేదా మీ ప్రశ్నను ఎంచుకోండి.' },
+        hi: { ph: 'फोटो', ds: 'बताइए', up: 'पत्ती की फोटो खींचें या अपलोड करें', lite: 'तुरंत AI जांच के लिए साफ़ फोटो चुनें', tipDay: 'दिन की रोशनी', tipOne: 'एक पत्ती', tipClose: 'नज़दीक से', smp: 'या नमूना देखें', sym: 'आपको क्या दिख रहा है?', wh: 'यह क्या है', td: 'क्या करें', sv: 'गंभीरता', cf: 'भरोसा', dl: 'मेरी लोकेशन पता करें', or: 'या मान दर्ज करें', sl: 'मिट्टी का प्रकार', tp: 'तापमान', rn: 'बारिश की संभावना', pH: 'मिट्टी pH', cr: 'अभी उपयुक्त फसलें', rt: 'बारिश का समय', ft: 'खाद देने का समय', cp: 'फसल', sg: 'अवस्था', ac: 'ज़मीन (एकड़)', bg: 'बजट (₹)', cs: 'अनुमानित खर्च', ok: 'बजट के अंदर', ask: 'पूछें', act: 'चालू', end: 'अंतिम तिथि', el: 'कौन पात्र है', dc: 'दस्तावेज़', bn: 'लाभ', ap: 'आवेदन कैसे करें', ty: 'अपना सवाल लिखें…', ex: 'ऐसे पूछें', lng: 'भाषा', sp: 'बोलें', tapSpeak: 'बोलने के लिए माइक दबाएं', listenEmptyTip: 'जवाब सुनने के लिए पहले एक सवाल पूछें', or2: 'या सीधे पूछें', sc: 'चुनें', tpk: 'विषय चुनें', copy: 'कॉपी', copied: 'कॉपी हुआ', speakOne: 'सुनें', voiceListening: 'सुन रहा है… साफ़ बोलें', voiceStop: 'रोकें', voiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है। लिखें या नीचे का सुझाव चुनें।', voiceDenied: 'माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया टाइप करके पूछें।', voiceNetErr: 'वॉइस पहचान के लिए इंटरनेट चाहिए। अपना सवाल लिखें या ऑफ़लाइन सुझाव चुनें।', voiceFail: 'माइक्रोफ़ोन शुरू नहीं हो सका। दोबारा प्रयास करें या लिखकर पूछें।', voiceWelcomeTitle: 'अपनी खेती से जुड़ा कोई भी सवाल पूछें', voiceWelcomeSub: 'नीचे माइक दबाएं या कोई भी सवाल चुनें।' }
     };
 
     const VOICE_CHIPS = {
@@ -673,7 +681,7 @@
     const S = {
         health: null,
         disease: { mode: 'photo', resKey: 'paddy', sample: 1, img: null, info: '', loading: false, error: null, apiRes: null },
-        soil: { soil: 'Alluvial', temp: 28, rain: 25, ph: 6.6, humidity: 65, wind: null, precipMm: null, lat: null, lon: null, landData: null, topCrops: null, mlLoading: false, sparkRange: 'today', noteKey: '', coords: '', ans: null, loading: false, error: null, apiRes: null },
+        soil: { soil: 'Alluvial', temp: 28, rain: 25, ph: 6.6, humidity: 65, wind: null, precipMm: null, lat: null, lon: null, landData: null, topCrops: null, mlLoading: false, prevCropPcts: {}, sparkRange: 'today', noteKey: '', coords: '', ans: null, loading: false, error: null, apiRes: null },
         fert: { crop: 'Paddy', stage: 0, acres: 1, budget: 3000, prevTotal: null, ans: null, loading: false, error: null, apiRes: null },
         scheme: { open: 'pmkisan', ans: null, loading: false, error: null, apiRes: null },
         voice: { msgs: [] },
@@ -835,43 +843,42 @@
     };
 
     const ring = (p, c, sm) => `<div class="ring${sm ? ' sm' : ''}" style="--p:${p};--c:${c}" role="img" aria-label="${p}%"><b>${p}%</b></div>`;
-    const ML_RING_COLORS = ['#FFB555', '#E1F12E', '#EDF0C2'];
-    const ML_RING_GEO = [
-        [124, 62, 42],
-        [86, 102, 37],
-        [162, 102, 37]
-    ];
     const getMlCropItems = (s, lx) => {
         if (Array.isArray(s.topCrops) && s.topCrops.length) {
-            return s.topCrops.slice(0, 3).map((x, i) => ({
+            return s.topCrops.slice(0, 3).map(x => ({
+                key: String(x.crop || ''),
                 label: lx.crops[x.crop] || x.crop,
                 pct: Math.min(100, Math.max(0, Math.round(Number(x.confidence_pct) || 0))),
-                color: ML_RING_COLORS[i % 3]
+                reason: typeof x.reason === 'string' ? x.reason.trim() : (typeof x.note === 'string' ? x.note.trim() : '')
             }));
         }
         const defaults = [68, 20, 12];
         return (SOILC[s.soil] || SOILC.Alluvial).slice(0, 3).map((c, i) => ({
+            key: String(c),
             label: lx.crops[c] || c,
             pct: defaults[i] || 10,
-            color: ML_RING_COLORS[i % 3]
+            reason: ''
         }));
     };
-    const buildOverlapRingsHTML = (s, lx) => {
+    const buildRankedCropBarsHTML = (s, lx) => {
         const items = getMlCropItems(s, lx);
-        const circles = items.map((it, i) => {
-            const [cx, cy, r] = ML_RING_GEO[i];
-            const circ = +(2 * Math.PI * r).toFixed(2);
-            const dashOffset = +(circ * (1 - it.pct / 100)).toFixed(2);
-            return `<g>
-                <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.14)" stroke-width="6.5"/>
-                <circle class="ml-ring-arc" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}" transform="rotate(-90 ${cx} ${cy})"/>
-                <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#F3F6EF" font-size="14" font-weight="800" font-family="Plus Jakarta Sans,sans-serif" style="font-variant-numeric:tabular-nums">${it.pct}%</text>
-            </g>`;
+        const rows = items.map((it, i) => {
+            const prevW = typeof s.prevCropPcts?.[it.key] === 'number' ? s.prevCropPcts[it.key] : 0;
+            return `<div class="crop-rank-row${i === 0 ? ' is-top' : ''}" data-crop-key="${esc(it.key)}">
+                <div class="crop-rank-top">
+                    <div class="crop-rank-left">
+                        <span class="crop-rank-badge">#${i + 1}</span>
+                        <span class="crop-rank-name">${esc(it.label)}</span>
+                    </div>
+                    <b class="crop-rank-pct" data-target-pct="${it.pct}" data-prev-pct="${prevW}">${prevW}%</b>
+                </div>
+                <div class="crop-rank-track" role="progressbar" aria-valuenow="${it.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(it.label)} ${it.pct}%">
+                    <div class="crop-rank-fill" style="width:${prevW}%" data-target-w="${it.pct}"></div>
+                </div>
+                ${it.reason ? `<p class="crop-rank-reason">${esc(it.reason)}</p>` : ''}
+            </div>`;
         }).join('');
-        const pills = items.map(it =>
-            `<div class="ml-ring-pill"><span class="ml-ring-dot" style="background:${it.color}"></span><span class="ml-ring-name">${esc(it.label)}</span><span class="ml-ring-pct">${it.pct}%</span></div>`
-        ).join('');
-        return `<div class="ml-rings-wrap"><svg class="ml-rings-svg" viewBox="0 0 248 156" role="img" aria-label="${esc(items.map(it => `${it.label} ${it.pct}%`).join(', '))}">${circles}</svg><div class="ml-ring-list">${pills}</div></div>`;
+        return `<div class="crop-rank-list">${rows}</div>`;
     };
     const buildRainSparklineHTML = (s, lx) => {
         const base = Math.min(100, Math.max(0, Number(s.rain) || 0));
@@ -960,7 +967,7 @@
         const toastEl = $('#voiceToast');
         const micBtns = $$('.sb-mic, #phMic');
         micBtns.forEach(b => {
-            const act = voiceRec.active && (!voiceRec.btn || b === voiceRec.btn);
+            const act = voiceRec.active && (!voiceRec.btn || b === voiceRec.btn || (tab === 'voice' && b.classList.contains('sb-mic')));
             b.classList.toggle('is-listening', act);
             b.classList.toggle('listening', act);
             b.setAttribute('aria-pressed', String(act));
@@ -1039,8 +1046,13 @@
             h = '';
         } else if (tab === 'disease') {
             const m = s.mode;
+            const dropSvg = `<svg class="drop-cam-svg" viewBox="0 0 64 64" width="54" height="54" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22h8l4-6h16l4 6h8a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4Z"/><circle cx="32" cy="36" r="9"/><path d="M29 39c2-5 7-7 10-7-1 4-4 8-10 7Z" fill="currentColor" fill-opacity="0.22"/></svg>`;
+            const sampleCropLbl = { paddy: lx.crops.Paddy, tomato: lx.crops.Tomato, cotton: lx.crops.Cotton };
+            const sampleCards = ['paddy', 'tomato', 'cotton'].map(k =>
+                `<button class="sb-opt sample-card" data-smp="${k}" aria-pressed="${s.resKey === k && !s.img}"><img class="sample-thumb" src="assets/icon-leaf.webp" width="38" height="38" alt="${esc(lx.dis[k].n)}" loading="lazy"><span class="sample-meta"><strong>${esc(lx.dis[k].n.split(' (')[0])}</strong><small>${esc(sampleCropLbl[k])}</small></span></button>`
+            ).join('');
             h = `<div class="seg2"><button data-dm="photo" aria-pressed="${m === 'photo'}">${uiIcon('camera')} ${u('ph')}</button><button data-dm="text" aria-pressed="${m === 'text'}">${uiIcon('chat')} ${u('ds')}</button></div>` + (m === 'photo'
-                ? `<button class="drop" data-act="upload">${uiIcon('camera')}<b>${u('up')}</b><small>${u('lite')}</small></button><p class="sb-l">${u('smp')}</p><div class="opts">${['paddy', 'tomato', 'cotton'].map(k => opt('smp', k, lx.dis[k].n.split(' (')[0], s.resKey === k && !s.img)).join('')}</div>`
+                ? `<button class="drop" data-act="upload">${dropSvg}<b>${u('up')}</b><small>${u('lite')}</small><div class="drop-tips"><span class="drop-tip">${uiIcon('sun')}<span>${esc(u('tipDay'))}</span></span><span class="drop-tip">${uiIcon('leaf')}<span>${esc(u('tipOne'))}</span></span><span class="drop-tip">${uiIcon('search')}<span>${esc(u('tipClose'))}</span></span></div></button><p class="sb-l">${u('smp')}</p><div class="sample-cards">${sampleCards}</div>`
                 : `<p class="sb-l">${u('sym')}</p><div class="opts">${lx.sym.map(([badge, lbl, k]) => opt('sym', k, symBadge(badge) + ' ' + lbl)).join('')}</div>${qform()}`);
         } else if (tab === 'soil') {
             const wPreset = (k, ic, lbl, t2, r2) => `<button class="sb-opt" data-wpre="${k}" aria-pressed="${s.temp === t2 && s.rain === r2}">${uiIcon(ic)} ${lbl}</button>`;
@@ -1104,7 +1116,7 @@
                 ? m.map((x, idx) => {
                     const userBub = `<div class="bub u"><div class="bub-txt">${esc(x.q)}</div>${x.ts ? `<span class="bub-meta">${esc(x.ts)}</span>` : ''}</div>`;
                     if (x.loading) {
-                        return userBub + `<div class="bub a is-typing"><div class="bub-head"><svg class="bub-avatar" aria-hidden="true"><use href="#i-logo"></use></svg><strong>AgriVeda</strong><span class="bub-mode${on ? '' : ' off'}">${on ? T[lang].no : T[lang].nf2}</span></div><div class="typing-bub" role="status" aria-label="${esc(loadingText())}"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(loadingText())}</span></div></div>`;
+                        return userBub + `<div class="bub a is-typing"><div class="bub-head"><svg class="bub-avatar" aria-hidden="true"><use href="#i-logo"></use></svg><strong>AgriVeda</strong><span class="bub-mode${on ? '' : ' off'}">${on ? T[lang].no : T[lang].nf2}</span></div><div class="typing-bub" role="status" aria-label="${esc(loadingText())}"><span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${esc(loadingText())}</span></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div>`;
                     }
                     const isOfflineReply = !on || (x.res?.source_used && /offline|ollama|chromadb/i.test(x.res.source_used));
                     const modeLbl = x.res?.source_used ? x.res.source_used : (x.tag || (on ? T[lang].vo : T[lang].vf));
@@ -1118,7 +1130,7 @@
                         : '';
                     return userBub + `<div class="bub a"><div class="bub-head"><svg class="bub-avatar" aria-hidden="true"><use href="#i-logo"></use></svg><strong>AgriVeda</strong><span class="bub-mode${isOfflineReply ? ' off' : ''}">${esc(modeLbl)}</span>${x.replyTs ? `<span class="bub-time">${esc(x.replyTs)}</span>` : ''}</div>${replyBody}${actionsBar}</div>`;
                 }).join('')
-                : `<div class="voice-welcome"><div class="voice-welcome-head"><h4>${esc(u('voiceWelcomeTitle'))}</h4><p>${esc(u('voiceWelcomeSub'))}</p></div><div class="voice-chips">${chipHtml}</div></div>`;
+                : `<div class="voice-welcome"><img class="voice-hero-icon asset-icon" src="assets/icon-crop.webp" width="76" height="76" alt="AgriVeda crop advisor 3D icon" loading="lazy"><div class="voice-welcome-head"><h4>${esc(u('voiceWelcomeTitle'))}</h4><p>${esc(u('voiceWelcomeSub'))}</p></div><div class="voice-orb-wrap"><button type="button" class="voice-orb sb-mic" id="voiceOrbBtn" data-act="mic" aria-pressed="false" aria-label="${esc(u('sp'))}"><span class="voice-orb-ring" aria-hidden="true"></span><span class="voice-orb-ring voice-orb-ring--2" aria-hidden="true"></span><span class="voice-orb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>${uiIcon('mic')}</button><small class="voice-orb-cap">${esc(u('tapSpeak'))}</small></div><div class="voice-chips">${chipHtml}</div></div>`;
             const compactStrip = m.length ? `<div class="chips-strip is-compact" aria-label="${esc(u('ex'))}">${chipHtml}</div>` : '';
             const liveStrip = `<div class="voice-live-strip" id="voiceLiveStrip" role="status" aria-live="polite" hidden><span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="voice-live-txt" id="voiceInterim">${esc(u('voiceListening'))}</span><button type="button" class="voice-stop-btn" id="voiceStopBtn" data-act="stop-mic">${uiIcon('stop')}<span>${esc(u('voiceStop'))}</span></button></div>`;
             const toastHtml = `<div class="voice-toast" id="voiceToast" role="status" hidden></div>`;
@@ -1127,7 +1139,8 @@
             sbText = lastDone ? (lastDone.res ? agriToSpeechText(lastDone.res) : lastDone.a) : '';
         } else if (tab === 'disease') {
             if (s.loading) {
-                h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${renderLoading()}</div>`;
+                const disSkel = `<div class="skeleton-card" role="status" aria-label="${esc(loadingText())}"><div style="display:flex;gap:14px;align-items:center"><div class="skeleton skeleton-circle"></div><div class="skeleton skeleton-circle"></div><div style="flex:1;display:grid;gap:8px"><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-bar"></div></div>`;
+                h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${renderLoading()}${disSkel}</div>`;
                 sbText = '';
             } else if (s.error || s.apiRes) {
                 h = `<div class="res">${s.img ? `<img class="res-img" src="${s.img}" alt="Leaf">` : ''}${s.info ? `<p class="fine info">${esc(s.info)}</p>` : ''}${s.error ? renderError(s.error) : renderAgriResponseCard(s.apiRes)}</div>`;
@@ -1157,10 +1170,10 @@
                 ? s.topCrops.map(x => `${lx.crops[x.crop] || x.crop} (${x.confidence_pct}%)`)
                 : SOILC[s.soil].map(c => lx.crops[c]);
             const tm = T[lang];
-            const mlPanel = `<div class="bento-ml-dark soil-ml-panel"><div class="bento-head"><div><p class="eyebrow bento-eye-lime">${esc(tm.bento_ml_eye || 'CROP MODEL')}</p><h4 class="bento-title bento-title-light">${esc(tm.bento_ml_title || 'Top Crop Fit')}</h4></div></div>${buildOverlapRingsHTML(s, lx)}</div>`;
+            const cropPanel = `<div class="soil-ml-panel"><div class="bento-head"><div><p class="eyebrow">${esc(u('cr'))}</p><h4 class="bento-title">${esc(tm.bento_ml_title || 'Top Crop Suitability')}</h4></div></div>${buildRankedCropBarsHTML(s, lx)}</div>`;
             const sparkPanel = `<div class="soil-spark-panel"><div class="bento-head"><div><p class="eyebrow">${esc(tm.bento_rain_eye || 'MOISTURE & RAIN')}</p><h4 class="bento-title">${esc(tm.bento_rain_title || 'Spray Window')}</h4></div><div class="spark-seg" role="group"><button type="button" class="spark-tab${s.sparkRange === 'today' ? ' on' : ''}" data-spark-range="today" aria-pressed="${s.sparkRange === 'today'}">${esc(tm.spark_today || 'Today')}</button><button type="button" class="spark-tab${s.sparkRange === '3day' ? ' on' : ''}" data-spark-range="3day" aria-pressed="${s.sparkRange === '3day'}">${esc(tm.spark_3day || '3-Day')}</button></div></div>${buildRainSparklineHTML(s, lx)}</div>`;
             const extraAns = s.loading ? `<div class="ans">${renderLoading()}</div>` : s.error ? `<div class="ans">${renderError(s.error)}</div>` : s.apiRes ? `<div class="ans">${renderAgriResponseCard(s.apiRes)}</div>` : s.ans ? `<div class="ans">${uiIcon('chat')} ${esc(s.ans)}</div>` : '';
-            h = `<div class="verdict ${v[0]}"><span>${v[1]}</span><div>${v[2]}</div></div><div class="tiles"><div class="tile"><div class="thermo"><i style="height:${Math.round((t - 10) / 35 * 100)}%"></i></div><b>${t}°C</b><small>${tl}</small></div><div class="tile">${ring(r, r >= 60 ? '#3B7FB5' : '#6FA8D6', 1)}<small>${rl}</small></div><div class="tile"><div class="ph"><i style="left:${Math.round((p - 4.5) / 4.5 * 100)}%"></i></div><b>pH ${p.toFixed(1)}</b><small>${ps}</small></div></div>${mlPanel}${sparkPanel}<div class="sug"><div><em>${assetIcon('icon-weather.webp', 'drop')}</em><span><small>${u('rt')}</small><p>${rt}</p></span></div><div><em>${assetIcon('icon-soil.webp', 'flask')}</em><span><small>${u('ft')}</small><p>${ft}</p></span></div></div>${extraAns}`;
+            h = `<div class="verdict ${v[0]}"><span>${v[1]}</span><div>${v[2]}</div></div><div class="tiles"><div class="tile"><div class="thermo"><i style="height:${Math.round((t - 10) / 35 * 100)}%"></i></div><b>${t}°C</b><small>${tl}</small></div><div class="tile">${ring(r, r >= 60 ? '#3B7FB5' : '#6FA8D6', 1)}<small>${rl}</small></div><div class="tile"><div class="ph"><i style="left:${Math.round((p - 4.5) / 4.5 * 100)}%"></i></div><b>pH ${p.toFixed(1)}</b><small>${ps}</small></div></div>${cropPanel}${sparkPanel}<div class="sug"><div><em>${assetIcon('icon-weather.webp', 'drop')}</em><span><small>${u('rt')}</small><p>${rt}</p></span></div><div><em>${assetIcon('icon-soil.webp', 'flask')}</em><span><small>${u('ft')}</small><p>${ft}</p></span></div></div>${extraAns}`;
             sbText = s.apiRes ? agriToSpeechText(s.apiRes) : `${v[2]} ${rt} ${u('cr')}: ${cr.join(', ')}. ${u('ft')}: ${ft}`;
         } else if (tab === 'fert') {
             const c = fertCalc(), s2 = S.fert, over = c.total > s2.budget, pc = Math.min(100, Math.round(c.total / s2.budget * 100));
@@ -1214,13 +1227,31 @@
                 });
             }
         }
+        if (tab === 'soil') {
+            const nextPcts = {};
+            $$('#sbOut .crop-rank-row').forEach(row => {
+                const key = row.dataset.cropKey || '';
+                const pctEl = row.querySelector('.crop-rank-pct');
+                const fillEl = row.querySelector('.crop-rank-fill');
+                const tgt = Number(pctEl?.dataset.targetPct || 0);
+                const prev = Number(pctEl?.dataset.prevPct || 0);
+                nextPcts[key] = tgt;
+                if (pctEl) countUp(pctEl, tgt, { from: prev, suffix: '%', duration: 420 });
+                if (fillEl) requestAnimationFrame(() => { if (fillEl.isConnected) fillEl.style.width = `${tgt}%`; });
+            });
+            S.soil.prevCropPcts = nextPcts;
+        }
         syncVoiceUI();
         requestAnimationFrame(() => {
             const th = $('#thread');
             if (th) th.scrollTop = th.scrollHeight;
         });
         const lb = $('#sbListen');
-        if (lb) lb.disabled = !sbText;
+        if (lb) {
+            lb.disabled = !sbText;
+            if (!sbText) lb.setAttribute('title', u('listenEmptyTip'));
+            else lb.removeAttribute('title');
+        }
     };
 
     let lastViewActive = null;
@@ -1677,6 +1708,7 @@
                         S.disease.loading = false;
                         S.disease.error = err?.message || 'Image diagnosis request failed';
                         cq = { q: `${f.name} (${kb(f.size)})`, t: 'Error', err: S.disease.error };
+                        showToast(S.disease.error);
                     }
                     render();
                 };
