@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend.auth import router as auth_router
 from backend.cache import check_sqlite_ready, init_db
 from backend.core.config import FRONTEND_DIR, FRONTEND_DIST_DIR, settings
 from backend.land_service import get_land_profile
@@ -237,6 +238,7 @@ async def recommend_crops(request: CropRecommendRequest) -> CropRecommendRespons
 
 
 app.include_router(voice_router)
+app.include_router(auth_router)
 
 
 # Serve custom `frontend/` (or compiled `frontend/dist/` if present) at `/` AFTER all `/api/*` routes

@@ -63,7 +63,7 @@
             nc_btn: 'New Chat', t1n: 'gpt-oss-20b · EN / TE / HI', t2n: 'E5-Small · MultiBERT · ddgs', s4b: '100% Free',
             netOnSide: 'Online · Live AI', netOffSide: 'Offline · Phone AI',
             netOnSub: 'Offline fallback ready', netOffSub: 'Offline mode active',
-            kb_lbl: 'Verified knowledge base',
+            kb_lbl: 'Verified knowledge base', logout_btn: 'Logout',
             toastOffline: 'Offline mode on — using local AI & saved data',
             toastOnline: 'Back online',
             pk: {
@@ -122,7 +122,7 @@
             t3t: 'వాతావరణం & నేల', t3d: 'స్థానిక వాతావరణం, వర్ష అవకాశం & నేల పరిస్థితులు చూస్తుంది.',
             t4t: 'సమాధానం', t4d: 'మీ భాషలో స్పష్టమైన చర్యలు — ఆఫ్‌లైన్‌లో కూడా.',
             dev_btn: 'డెవలపర్ల కోసం', ro: 'ఆన్‌లైన్: Gemini + Groq', rf: 'ఆఫ్‌లైన్: Ollama లోకల్', sa: 'సక్రియం', ss: 'సిద్ధం',
-            s1: 'వేగవంతమైన ఫోటో అప్‌లోడ్', s2: 'ఆఫ్‌లైన్ డేటా', kb_lbl: 'ధృవీకరించిన విజ్ఞాన స్థావరం', s3: 'తెలుగు, హిందీ, ఇంగ్లీష్', s4: 'రైతులకు ఉచితం', s4b: '100% ఉచితం',
+            s1: 'వేగవంతమైన ఫోటో అప్‌లోడ్', s2: 'ఆఫ్‌లైన్ డేటా', kb_lbl: 'ధృవీకరించిన విజ్ఞాన స్థావరం', logout_btn: 'లాగ్అవుట్', s3: 'తెలుగు, హిందీ, ఇంగ్లీష్', s4: 'రైతులకు ఉచితం', s4b: '100% ఉచితం',
             fn: 'భారతీయ రైతుల కోసం · తెలుగు, హిందీ & ఇంగ్లీష్',
             pk: {
                 leaf: { q: 'వరి ఆకు మచ్చలు. మందు కొట్టాలా?', t: 'leaf.jpg · 74 KB', a: 'ఉదయం 11 గంటలోపు మాంకోజెబ్ 2గ్రా/లీటర్ పిచికారీ చేయండి.' },
@@ -180,7 +180,7 @@
             t3t: 'मौसम व मिट्टी देखें', t3d: 'स्थानीय मौसम, बारिश की संभावना और मिट्टी देखता है।',
             t4t: 'जवाब पाएं', t4d: 'आपकी भाषा में साफ़ और आसान कदम — ऑफ़लाइन भी।',
             dev_btn: 'डेवलपर्स के लिए', ro: 'ऑनलाइन: Gemini + Groq', rf: 'ऑफ़लाइन: Ollama लोकल', sa: 'चालू', ss: 'तैयार',
-            s1: 'तेज़ पत्ती अपलोड', s2: 'ऑफ़लाइन डेटा', kb_lbl: 'सत्यापित कृषि ज्ञान आधार', s3: 'तेलुगु, हिन्दी, अंग्रेज़ी', s4: 'किसानों के लिए मुफ़्त', s4b: '100% मुफ़्त',
+            s1: 'तेज़ पत्ती अपलोड', s2: 'ऑफ़लाइन डेटा', kb_lbl: 'सत्यापित कृषि ज्ञान आधार', logout_btn: 'लॉगआउट', s3: 'तेलुगु, हिन्दी, अंग्रेज़ी', s4: 'किसानों के लिए मुफ़्त', s4b: '100% मुफ़्त',
             fn: 'भारतीय किसानों के लिए · तेलुगु, हिन्दी और अंग्रेज़ी',
             pk: {
                 leaf: { q: 'धान की पत्ती पर भूरे धब्बे हैं. दवा?', t: 'leaf.jpg · 74 KB', a: 'सुबह 11 बजे से पहले मैंकोज़ेब 2g/लीटर छिड़कें।' },
@@ -479,7 +479,33 @@
     const l = () => L[lang] || L.en;
     const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-    let lang = 'en';
+    let sessionUser = null;
+    try {
+        const qs = new URLSearchParams(location.search);
+        if (qs.get('guest') === '1') {
+            sessionUser = { name: 'Guest Farmer', role: 'guest' };
+            localStorage.setItem('agriveda_user', JSON.stringify(sessionUser));
+            localStorage.removeItem('agriveda_token');
+            localStorage.removeItem('aa-lang-manual');
+        } else {
+            const rawU = localStorage.getItem('agriveda_user');
+            sessionUser = rawU ? JSON.parse(rawU) : null;
+        }
+    } catch { sessionUser = null; }
+    if (!sessionUser || !sessionUser.name) {
+        location.replace('login.html');
+        return;
+    }
+
+    let initialLang = 'en';
+    try {
+        const manualLang = localStorage.getItem('aa-lang-manual');
+        const prefLang = sessionUser?.lang;
+        if (manualLang && T[manualLang]) initialLang = manualLang;
+        else if (prefLang && T[prefLang]) initialLang = prefLang;
+    } catch { }
+
+    let lang = initialLang;
     let on = navigator.onLine !== false ? 1 : 0;
     let spk = 0;
     let pk = 'leaf';
@@ -2414,6 +2440,7 @@
         stopAudioPlayback(false);
         cq = null;
         lang = li.dataset.lang;
+        try { localStorage.setItem('aa-lang-manual', lang); } catch { }
         setLangMenu(false);
         renderNet();
     }));
@@ -2524,7 +2551,35 @@
         }
     };
 
+    const initSessionUI = () => {
+        if (!sessionUser?.name) return;
+        const badge = $('#userBadge');
+        const badgeName = $('#userBadgeName');
+        const moreBar = $('#moreUserBar');
+        const moreName = $('#moreUserName');
+        if (badge && badgeName) {
+            badgeName.textContent = sessionUser.name;
+            badgeName.title = sessionUser.name;
+            badge.hidden = false;
+        }
+        if (moreBar && moreName) {
+            moreName.textContent = sessionUser.name;
+            moreBar.hidden = false;
+        }
+        const performLogout = () => {
+            try {
+                localStorage.removeItem('agriveda_user');
+                localStorage.removeItem('agriveda_token');
+                localStorage.removeItem('aa-lang-manual');
+            } catch { }
+            location.href = 'login.html';
+        };
+        $('#logoutBtn')?.addEventListener('click', performLogout);
+        $('#moreLogoutBtn')?.addEventListener('click', performLogout);
+    };
+
     uiReady = true;
+    initSessionUI();
     applyHash();
     renderNet();
     runCloudWarmupPing();

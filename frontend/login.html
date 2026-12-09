@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign In · AgriVeda AI</title>
+<meta name="description" content="Sign in or continue as Guest on AgriVeda AI — multilingual agricultural advisory.">
+<meta name="theme-color" content="#0B1210">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312372A'/%3E%3Cpath d='M6 18c0-7 4-11 12-11 0 8-4 12-11 12M6 18l6-6' fill='none' stroke='%2310B981' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=2.1">
+</head>
+<body class="auth-page">
+<svg style="display:none" aria-hidden="true"><defs>
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#10B981"/><path d="M8 23C8 13.5 13.5 8 24 8c0 10.5-5.5 16-16 16M8 23l9-9" fill="none" stroke="#081C14" stroke-width="2.4" stroke-linecap="round"/><circle cx="22.5" cy="22.5" r="2.8" fill="#EAB308"/></symbol>
+  <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-3.17 4.49"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+  <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+  <symbol id="icon-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+</defs></svg>
+
+<header class="auth-topbar">
+  <a class="brand" href="login.html">
+    <svg class="logo" aria-hidden="true"><use href="#i-logo"></use></svg>
+    <span>AgriVeda</span>
+  </a>
+  <button class="btn btn-ghost" id="authThemeBtn" type="button" aria-pressed="true" aria-label="Toggle Sunlight or Dark theme">
+    <svg class="ui-icon" aria-hidden="true"><use id="authThemeIcon" href="#icon-sun"></use></svg>
+    <span id="authThemeLabel">Sunlight Mode</span>
+  </button>
+</header>
+
+<main class="auth-shell">
+  <section class="auth-card" aria-labelledby="authTitle">
+    <div class="auth-head">
+      <div class="auth-badge"><span class="auth-badge-dot" aria-hidden="true"></span><span>Multilingual Farmer Companion</span></div>
+      <h1 id="authTitle">AgriVeda <span class="auth-title-em">AI</span></h1>
+      <p class="auth-tagline">Grow Smarter. Farm Better. With AI.</p>
+    </div>
+
+    <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+      <button type="button" class="auth-tab" id="tabLogin" role="tab" aria-selected="true" aria-controls="panelLogin">Login</button>
+      <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="panelRegister">Register</button>
+    </div>
+
+    <div class="auth-feedback" id="authFeedback" role="status" aria-live="polite" hidden></div>
+
+    <form class="auth-form" id="panelLogin" role="tabpanel" aria-labelledby="tabLogin" novalidate>
+      <div class="auth-field">
+        <div class="auth-label-row">
+          <label for="loginIdentifier">Phone or Email</label>
+          <button type="button" class="auth-demo-link" id="fillDemoBtn">Fill Demo Credentials</button>
+        </div>
+        <input id="loginIdentifier" name="identifier" type="text" placeholder="farmer@agriveda.ai or 9876543210" autocomplete="username" required>
+      </div>
+
+      <div class="auth-field">
+        <label for="loginPassword">Password</label>
+        <div class="pw-wrap">
+          <input id="loginPassword" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="pw-eye" data-pw-target="loginPassword" aria-label="Show password" aria-pressed="false">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-eye"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn auth-submit" id="loginSubmitBtn">
+        <span>Sign In</span>
+        <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+      </button>
+    </form>
+
+    <form class="auth-form" id="panelRegister" role="tabpanel" aria-labelledby="tabRegister" hidden novalidate>
+      <div class="auth-field">
+        <label for="regName">Full Name</label>
+        <input id="regName" name="name" type="text" placeholder="e.g., Ramesh Kumar" autocomplete="name" required>
+      </div>
+
+      <div class="auth-field">
+        <label for="regIdentifier">Phone or Email</label>
+        <input id="regIdentifier" name="identifier" type="text" placeholder="e.g., ramesh@farm.in or 9123456789" autocomplete="username" required>
+      </div>
+
+      <div class="auth-field">
+        <label for="regPassword">Password</label>
+        <div class="pw-wrap">
+          <input id="regPassword" name="password" type="password" placeholder="Minimum 4 characters" autocomplete="new-password" minlength="4" required>
+          <button type="button" class="pw-eye" data-pw-target="regPassword" aria-label="Show password" aria-pressed="false">
+            <svg class="ui-icon" aria-hidden="true"><use href="#icon-eye"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-field">
+        <label for="regLang">Preferred Language</label>
+        <select id="regLang" name="lang">
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="en" selected>English</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn auth-submit" id="regSubmitBtn">
+        <span>Create Account</span>
+        <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+      </button>
+    </form>
+
+    <div class="auth-divider"><span>Quick Demo Access</span></div>
+
+    <button type="button" class="btn auth-guest-btn" id="guestDemoBtn">
+      <svg class="ui-icon" aria-hidden="true"><use href="#icon-zap"></use></svg>
+      <span>Continue as Guest (Instant Demo)</span>
+    </button>
+
+    <p class="auth-foot-note">Supports instant demo credentials: <code>farmer@agriveda.ai</code> / <code>agriveda123</code></p>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const R = document.documentElement;
+  const API_BASE = String(window.AGRIVEDA_API_BASE || '').replace(/\/$/, '');
+  const apiUrl = p => `${API_BASE}${p}`;
+
+  // Theme sync with index.html
+  const setTheme = t => {
+    const isDark = t !== 'sun';
+    R.dataset.theme = isDark ? 'dark' : 'sun';
+    $('#authThemeIcon').setAttribute('href', isDark ? '#icon-sun' : '#icon-moon');
+    $('#authThemeLabel').textContent = isDark ? 'Sunlight Mode' : 'Dark Mode';
+    $('#authThemeBtn').setAttribute('aria-pressed', String(isDark));
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = isDark ? '#0B1210' : '#F7F6F0';
+    try { localStorage.setItem('aa-theme', R.dataset.theme); } catch {}
+  };
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('aa-theme') || 'dark'; } catch {}
+  setTheme(savedTheme === 'sun' ? 'sun' : 'dark');
+  $('#authThemeBtn').addEventListener('click', () => setTheme(R.dataset.theme === 'dark' ? 'sun' : 'dark'));
+
+  // Tabs
+  const tabLogin = $('#tabLogin'), tabRegister = $('#tabRegister');
+  const panelLogin = $('#panelLogin'), panelRegister = $('#panelRegister');
+  const feedback = $('#authFeedback');
+
+  const showFeedback = (msg, kind = 'error') => {
+    if (!msg) {
+      feedback.hidden = true;
+      feedback.textContent = '';
+      feedback.className = 'auth-feedback';
+      return;
+    }
+    feedback.hidden = false;
+    feedback.className = `auth-feedback is-${kind}`;
+    feedback.textContent = msg;
+  };
+
+  const switchTab = mode => {
+    const isLogin = mode === 'login';
+    tabLogin.setAttribute('aria-selected', String(isLogin));
+    tabRegister.setAttribute('aria-selected', String(!isLogin));
+    panelLogin.hidden = !isLogin;
+    panelRegister.hidden = isLogin;
+    showFeedback('');
+  };
+  tabLogin.addEventListener('click', () => switchTab('login'));
+  tabRegister.addEventListener('click', () => switchTab('register'));
+
+  // Show/hide password toggle
+  document.querySelectorAll('.pw-eye').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const inp = document.getElementById(btn.dataset.pwTarget);
+      if (!inp) return;
+      const reveal = inp.type === 'password';
+      inp.type = reveal ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(reveal));
+      btn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+      btn.querySelector('use')?.setAttribute('href', reveal ? '#icon-eye-off' : '#icon-eye');
+    });
+  });
+
+  // 1-click Fill Demo Credentials
+  $('#fillDemoBtn').addEventListener('click', () => {
+    $('#loginIdentifier').value = 'farmer@agriveda.ai';
+    $('#loginPassword').value = 'agriveda123';
+    showFeedback('Demo credentials filled. Tap Sign In to continue.', 'info');
+    $('#loginSubmitBtn').focus();
+  });
+
+  const saveSessionAndGo = (user, token) => {
+    try {
+      localStorage.setItem('agriveda_user', JSON.stringify(user));
+      if (token) localStorage.setItem('agriveda_token', token);
+      else localStorage.removeItem('agriveda_token');
+      localStorage.removeItem('aa-lang-manual');
+    } catch {}
+    window.location.href = 'index.html';
+  };
+
+  // Guest Instant Demo
+  $('#guestDemoBtn').addEventListener('click', () => {
+    saveSessionAndGo({ name: 'Guest Farmer', role: 'guest' }, null);
+  });
+
+  const submitAuth = async (path, payload, btn) => {
+    showFeedback('');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    let slowTimer = setTimeout(() => {
+      showFeedback('Warming up server (~45s on free tier)...', 'warn');
+    }, 3500);
+    try {
+      const ctl = new AbortController();
+      const abortTid = setTimeout(() => ctl.abort(), 55000);
+      const res = await fetch(apiUrl(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctl.signal,
+      });
+      clearTimeout(abortTid);
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch {}
+      if (!res.ok) {
+        const msg = (data && (data.detail || data.message)) || `Request failed (HTTP ${res.status})`;
+        throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg));
+      }
+      if (!data || !data.user || !data.token) {
+        throw new Error('Unexpected authentication response.');
+      }
+      saveSessionAndGo(data.user, data.token);
+    } catch (err) {
+      const msg = err?.name === 'AbortError'
+        ? 'Server request timed out. Try Continue as Guest or retry.'
+        : (err?.message || 'Unable to connect to authentication server.');
+      showFeedback(msg, 'error');
+    } finally {
+      clearTimeout(slowTimer);
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  };
+
+  panelLogin.addEventListener('submit', e => {
+    e.preventDefault();
+    const identifier = $('#loginIdentifier').value.trim();
+    const password = $('#loginPassword').value;
+    if (!identifier || !password) {
+      showFeedback('Please enter both your phone/email and password.', 'error');
+      return;
+    }
+    submitAuth('/api/auth/login', { identifier, password }, $('#loginSubmitBtn'));
+  });
+
+  panelRegister.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#regName').value.trim();
+    const identifier = $('#regIdentifier').value.trim();
+    const password = $('#regPassword').value;
+    const lang = $('#regLang').value || 'en';
+    if (!name || !identifier || password.length < 4) {
+      showFeedback('Enter your name, phone/email, and a password (at least 4 characters).', 'error');
+      return;
+    }
+    submitAuth('/api/auth/register', { name, identifier, password, lang }, $('#regSubmitBtn'));
+  });
+
+  // Silent Render warmup ping on remote hosts so Sign In responds fast
+  const h = location.hostname || '';
+  if (API_BASE && h !== 'localhost' && h !== '127.0.0.1' && navigator.onLine !== false) {
+    fetch(apiUrl('/api/health')).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
